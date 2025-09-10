@@ -1,0 +1,331 @@
+<!-- home.component.html - Modified to include new hero section and maintain existing functionality -->
+
+<!-- Hero Section adapté selon le rôle -->
+<section class="hero" id="home">
+    <div class="hero-content" *ngIf="currentUser">
+        <div class="hero-text">
+            <h1>
+                {{ isAdministrator ? 'Plateforme Administrative Marsa Maroc' : 'Plateforme Opérationnelle Marsa Maroc' }}
+            </h1>
+            <p class="hero-subtitle">
+                {{ isAdministrator ? 'Centre de Contrôle et de Gestion' : 'Excellence Portuaire à votre service' }}
+            </p>
+            <p class="hero-description">
+                <span *ngIf="isAdministrator">
+                    Bienvenue {{ userDisplayName }}, 
+                    votre interface d'administration centralisée pour la gestion des utilisateurs, des rôles et de la supervision globale du système. 
+                    Contrôlez et administrez tous les aspects de la plateforme portuaire.
+                </span>
+                <span *ngIf="!isAdministrator">
+                    Bienvenue {{ userDisplayName }}, 
+                    votre espace de travail dédié pour la gestion des visites maritimes. 
+                    Accédez à tous vos outils opérationnels depuis cette interface centralisée.
+                </span>
+            </p>
+            
+            <!-- Indicateur de chargement des statistiques -->
+            <div class="stats-loading" *ngIf="isLoadingStats">
+                <div class="loading-spinner"></div>
+                <span>Chargement des statistiques en temps réel...</span>
+            </div>
+            
+            <!-- Message d'erreur stats -->
+            <div class="stats-error" *ngIf="statsError && !isLoadingStats">
+                <span class="error-icon">⚠️</span>
+                <span>{{ statsError }}</span>
+                <button class="retry-btn" (click)="refreshStats()">Réessayer</button>
+            </div>
+            
+            <!-- Actions Rapides Supplémentaires -->
+            <div class="quick-actions-grid" [style.display]="showQuickActions ? 'grid' : 'none'">
+                <button 
+                    *ngFor="let action of quickActions"
+                    class="quick-action-btn" 
+                    (click)="executeQuickAction(action.id)"
+                    [disabled]="!isServiceAvailable(action.serviceRequired)"
+                    [title]="getActionTooltip(action)">
+                    {{ action.icon }} {{ action.title }}
+                    <span class="action-status" *ngIf="!isServiceAvailable(action.serviceRequired)">❌</span>
+                    <span class="action-status" *ngIf="isServiceAvailable(action.serviceRequired)">✅</span>
+                </button>
+                
+                <!-- Action Profil toujours disponible -->
+                <button 
+                    class="quick-action-btn" 
+                    (click)="navigateToProfile()"
+                    title="Accéder à votre profil utilisateur">
+                    👤 Mon Profil
+                    <span class="action-status">✅</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Widget Météo - seulement pour les non-administrateurs -->
+        <div class="weather-widget" *ngIf="!isAdministrator">
+            <div class="widget-header">
+                <span class="widget-title">🌊 Conditions Portuaires</span>
+                <div class="header-controls">
+                    <!-- Indicateur GPS -->
+                    <div class="gps-indicator" [class]="getLocationStatusClass()" [title]="getLocationStatus()">
+                        <span class="gps-icon" [class.spinning]="isGpsLoading">{{ getLocationIcon() }}</span>
+                        <span class="gps-text" *ngIf="!isGpsLoading">{{ getLocationStatus() }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Information de localisation -->
+            <div class="location-info" *ngIf="currentLocation">
+                <div class="location-display">
+                    <span class="location-icon">{{ getLocationIcon() }}</span>
+                    <span class="location-text">{{ getLocationInfo() }}</span>
+                    <span class="location-status" [class]="getLocationStatusClass()">
+                        {{ isUsingGPS ? 'GPS' : 'Défaut' }}
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Message de permission refusée -->
+            <div class="permission-denied" *ngIf="locationPermissionDenied && !currentLocation">
+                <div class="permission-message">
+                    <span class="permission-icon">🚫</span>
+                    <span class="permission-text">Géolocalisation refusée</span>
+                    <button class="permission-retry" (click)="requestLocationPermission()">
+                        Autoriser
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Chargement GPS -->
+            <div class="gps-loading" *ngIf="isGpsLoading && !currentLocation">
+                <div class="loading-spinner"></div>
+                <span>Recherche de votre position...</span>
+            </div>
+            
+            <!-- Chargement météo -->
+            <div class="weather-loading" *ngIf="isWeatherLoading && !currentWeather">
+                <div class="loading-spinner"></div>
+                <span>Chargement des conditions météo...</span>
+            </div>
+            
+            <!-- Erreur -->
+            <div class="weather-error" *ngIf="weatherError && !currentWeather && !isWeatherLoading">
+                <span class="error-icon">⚠️</span>
+                <span>{{ weatherError }}</span>
+                <button class="retry-btn" (click)="refreshWeather()">Réessayer</button>
+            </div>
+            
+            <!-- Données météo actuelles -->
+            <div class="weather-current" *ngIf="currentWeather">
+                <div class="weather-main">
+                    <div class="weather-icon-section">
+                        <img [src]="getWeatherIconUrl(currentWeather.icon)" 
+                             [alt]="currentWeather.description"
+                             class="weather-icon">
+                        <div class="location">
+                            <span class="city">{{ currentWeather.city }}</span>
+                            <span class="country">{{ currentWeather.country }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="weather-temp-section">
+                        <div class="temperature" [class]="getTemperatureClass(currentWeather.temperature)">
+                            {{ currentWeather.temperature }}°C
+                        </div>
+                        <div class="description">{{ currentWeather.description }}</div>
+                        <div class="feels-like">Ressenti {{ currentWeather.feelsLike }}°C</div>
+                    </div>
+                </div>
+                
+                <!-- Détails météo -->
+                <div class="weather-details">
+                    <div class="detail-item">
+                        <span class="detail-icon">💨</span>
+                        <div class="detail-info">
+                            <span class="detail-value" [class]="getWindSpeedClass(currentWeather.windSpeed)">
+                                {{ currentWeather.windSpeed }} m/s
+                            </span>
+                            <span class="detail-label">
+                                {{ getWindDirection(currentWeather.windDirection) }} 
+                                ({{ convertToKnots(currentWeather.windSpeed) }} nœuds)
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <span class="detail-icon">👁️</span>
+                        <div class="detail-info">
+                            <span class="detail-value">{{ currentWeather.visibility }} km</span>
+                            <span class="detail-label">Visibilité</span>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <span class="detail-icon">💧</span>
+                        <div class="detail-info">
+                            <span class="detail-value">{{ currentWeather.humidity }}%</span>
+                            <span class="detail-label">Humidité</span>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <span class="detail-icon">🌡️</span>
+                        <div class="detail-info">
+                            <span class="detail-value">{{ currentWeather.pressure }} hPa</span>
+                            <span class="detail-label">Pression</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Échelle de Beaufort -->
+                <div class="beaufort-scale" *ngIf="getBeaufortScale() as beaufort">
+                    <div class="beaufort-info">
+                        <span class="beaufort-number">Beaufort {{ beaufort.scale }}</span>
+                        <span class="beaufort-desc">{{ beaufort.description }}</span>
+                    </div>
+                </div>
+                
+                <!-- Conditions maritimes -->
+                <div class="maritime-conditions" *ngIf="getMaritimeConditions() as conditions">
+                    <div class="maritime-header">
+                        <span class="maritime-icon">🚢</span>
+                        <span class="maritime-title">Conditions Maritimes</span>
+                        <span class="danger-indicator" [class]="getDangerLevel()">
+                            {{ getDangerLevel() === 'critical' ? '🔴' : getDangerLevel() === 'high' ? '🟡' : '🟢' }}
+                        </span>
+                    </div>
+                    
+                    <div class="maritime-info">
+                        <div class="sea-state">
+                            <span class="state-label">État de la mer:</span>
+                            <span class="state-value" [style.color]="conditions.color">{{ conditions.seaState }}</span>
+                        </div>
+                        
+                        <div class="warning" *ngIf="conditions.warning">
+                            <span class="warning-icon">⚠️</span>
+                            <span class="warning-text">{{ conditions.warning }}</span>
+                        </div>
+                        
+                        <div class="recommendation">
+                            <span class="rec-icon">💡</span>
+                            <span class="rec-text">{{ conditions.recommendation }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Lever/Coucher du soleil -->
+                <div class="sun-times">
+                    <div class="sun-time">
+                        <span class="sun-icon">🌅</span>
+                        <span class="sun-label">Lever:</span>
+                        <span class="sun-value">{{ formatTime(currentWeather.sunrise) }}</span>
+                    </div>
+                    <div class="sun-time">
+                        <span class="sun-icon">🌇</span>
+                        <span class="sun-label">Coucher:</span>
+                        <span class="sun-value">{{ formatTime(currentWeather.sunset) }}</span>
+                    </div>
+                </div>
+                
+                <!-- Bouton prévisions -->
+                <div class="forecast-toggle">
+                    <button class="forecast-btn" (click)="loadForecast()">
+                        {{ showForecast ? '📊 Masquer prévisions' : '📈 Voir prévisions 5j' }}
+                    </button>
+                </div>
+                
+                <!-- Prévisions 5 jours -->
+                <div class="weather-forecast" *ngIf="showForecast && weatherForecast.length > 0">
+                    <div class="forecast-header">Prévisions 5 jours</div>
+                    <div class="forecast-list">
+                        <div class="forecast-item" *ngFor="let forecast of weatherForecast">
+                            <div class="forecast-date">{{ formatForecastDate(forecast.date) }}</div>
+                            <img [src]="getWeatherIconUrl(forecast.icon)" 
+                                 [alt]="forecast.description"
+                                 class="forecast-icon">
+                            <div class="forecast-temps">
+                                <span class="temp-max">{{ forecast.tempMax }}°</span>
+                                <span class="temp-min">{{ forecast.tempMin }}°</span>
+                            </div>
+                            <div class="forecast-wind">
+                                💨 {{ forecast.windSpeed }}m/s
+                            </div>
+                            <div class="forecast-humidity">
+                                💧 {{ forecast.humidity }}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Timestamp dernière mise à jour -->
+                <div class="weather-timestamp">
+                    <span class="timestamp-text">
+                        Mis à jour: {{ formatTime(currentWeather.timestamp) }}
+                        <span *ngIf="isUsingGPS" class="gps-badge">GPS</span>
+                        <span *ngIf="!isUsingGPS" class="default-badge">Défaut</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Message de chargement si currentUser pas encore chargé -->
+    <div class="hero-content" *ngIf="!currentUser">
+        <div class="hero-text">
+            <h1>Chargement...</h1>
+            <p>Initialisation de votre session...</p>
+        </div>
+    </div>
+</section>
+
+<!-- Notification Toast -->
+<div class="notification-container" id="notification-container">
+    <div 
+        *ngFor="let notification of notifications" 
+        class="notification"
+        [class]="'notification-' + notification.type"
+        [@slideInOut]>
+        <span class="notification-icon">{{ getNotificationIcon(notification.type) }}</span>
+        <span class="notification-message">{{ notification.message }}</span>
+        <button class="notification-close" (click)="removeNotification(notification.id)">×</button>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <img src="/assets/Marsamaroc-logo.png" alt="Marsa Maroc" class="footer-logo">
+      </div>
+      <div class="footer-info">
+        <p>&copy; 2025 Marsa Maroc - Plateforme {{ isAdministrator ? 'Administrative' : 'Opérationnelle' }}</p>
+        <div class="footer-stats">
+          <span class="footer-stat">Session: {{ userDisplayName }} ({{ userRole }})</span>
+          <span class="footer-stat">|</span>
+          <span class="footer-stat">Système: {{ getSystemStatus() === 'healthy' ? '✅ Opérationnel' : '⚠️ Dégradé' }}</span>
+          <span class="footer-stat" *ngIf="!isLoadingStats">|</span>
+          <span class="footer-stat" *ngIf="!isLoadingStats">
+            Activité: {{ realStats.visitesEnCours }} visites en cours
+          </span>
+          <!-- Weather info only for operators -->
+          <ng-container *ngIf="!isAdministrator && currentWeather">
+            <span class="footer-stat">|</span>
+            <span class="footer-stat">
+              Météo: {{ currentWeather.temperature }}°C {{ currentWeather.description }}
+              <span class="location-footer">{{ getLocationInfo() }}</span>
+              <span *ngIf="isUsingGPS" class="gps-footer-badge">📍</span>
+            </span>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+
+    <!-- Raccourcis clavier -->
+    <div class="footer-shortcuts" *ngIf="isLoggedIn">
+      <small>
+        Raccourcis: Ctrl+1-5 (Modules), Ctrl+D (Dashboard), Ctrl+S (Stats)
+        <ng-container *ngIf="isOperator && !isAdministrator">, Ctrl+W (Météo), Ctrl+L (GPS)</ng-container>
+      </small>
+    </div>
+  </div>
+</footer>

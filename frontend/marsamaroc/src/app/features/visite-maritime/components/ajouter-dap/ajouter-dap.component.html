@@ -1,0 +1,562 @@
+<!-- src/app/features/visite-maritime/components/ajouter-dap/ajouter-dap.component.html -->
+<div class="ajouter-dap-container">
+  <div class="content-wrapper">
+    <!-- Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <button class="back-button" (click)="goBack()" title="Retour">
+          <span class="back-icon">←</span>
+        </button>
+        
+        <div class="header-info">
+          <h1 class="page-title">
+            <!-- ✅ CHANGEMENT: Titre dynamique et icône selon le mode -->
+            <span class="title-icon">{{ isEditMode ? '' : '' }}</span>
+            {{ pageTitle }}
+          </h1>
+          <p class="page-subtitle" *ngIf="visite">
+            Visite Maritime {{ visite.numeroVisite }} - {{ getNavireDisplayName(visite.navire!) }}
+          </p>
+          <!-- FIX: Add null checks for visite.ad -->
+          <div class="page-context" *ngIf="visite?.ad?.numeroAd && !isEditMode">
+            <span class="context-label">Basé sur l'AD:</span>
+            <span class="context-value">{{ visite?.ad?.numeroAd }}</span>
+          </div>
+          <!-- ✅ AJOUT: Affichage du DAP original en mode modification -->
+          <div class="page-context" *ngIf="originalDAP && isEditMode">
+            <span class="context-label">DAP à modifier:</span>
+            <span class="context-value">{{ originalDAP.numeroDap }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="messages-section" *ngIf="errorMessage || successMessage">
+      <div class="error-message" *ngIf="errorMessage">
+        <span class="error-icon"></span>
+        {{ errorMessage }}
+      </div>
+      
+      <div class="success-message" *ngIf="successMessage">
+        <span class="success-icon"></span>
+        {{ successMessage }}
+      </div>
+    </div>
+
+    <!-- Formulaire -->
+    <div class="form-container" *ngIf="!isLoading">
+      <form [formGroup]="dapForm" (ngSubmit)="onSubmit()" class="dap-form">
+        
+        <!-- Alerte validation dates -->
+        <div class="form-alert error" *ngIf="hasDateOrderError">
+          <span class="alert-icon"></span>
+          <span class="alert-text">
+            La date ETD (départ) doit être postérieure à la date ETA (arrivée).
+          </span>
+        </div>
+
+        <!-- ✅ SECTION 1: Numéro DAP et Informations de Base -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <span class="section-icon"></span>
+            Numéro DAP et Informations de Base
+          </h3>
+          
+          <div class="form-grid">
+            <!-- Numéro DAP -->
+            <div class="form-group">
+              <label for="numeroDap" class="form-label">
+                Numéro DAP *
+                <!-- ✅ CHANGEMENT: Hint différent selon le mode -->
+                <span class="field-hint" *ngIf="!isEditMode">Numéro de demande d'autorisation de port (généré automatiquement)</span>
+                <span class="field-hint" *ngIf="isEditMode">Le numéro DAP ne peut pas être modifié</span>
+              </label>
+              
+              <div style="display: flex; gap: 10px;">
+                <input
+                  id="numeroDap"
+                  type="text"
+                  formControlName="numeroDap"
+                  class="form-input"
+                  [class.error]="isFieldInvalid('numeroDap')"
+                  placeholder="Ex: DAP-20250811-182034"
+                  style="flex: 1;"
+                  [readonly]="isEditMode"
+                />
+                
+                <!-- ✅ CHANGEMENT: Bouton seulement en mode ajout -->
+                <button
+                  *ngIf="!isEditMode"
+                  type="button"
+                  class="btn btn-secondary"
+                  (click)="generateNewNumeroDap()"
+                  style="padding: 8px 12px; font-size: 12px;"
+                  title="Générer un nouveau numéro DAP"
+                >
+                  🔄 Nouveau
+                </button>
+              </div>
+              
+              <div class="field-error" *ngIf="isFieldInvalid('numeroDap')">
+                {{ getFieldError('numeroDap') }}
+              </div>
+            </div>
+
+            <!-- Informations de la visite associée -->
+            <div class="form-group" *ngIf="visite">
+              <label class="form-label">Visite Maritime Associée</label>
+              <div class="info-box" style="padding: 12px; background-color: #f3f4f6; border-radius: 8px; border: 1px solid #e5e7eb;">
+                <div class="info-row" style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                  <span class="info-label" style="font-weight: 500; color: #6b7280;">Numéro de visite:</span>
+                  <span class="info-value" style="color: #1f2937;">{{ visite.numeroVisite }}</span>
+                </div>
+                <div class="info-row" style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                  <span class="info-label" style="font-weight: 500; color: #6b7280;">Statut actuel:</span>
+                  <span class="status-badge" 
+                        style="padding: 2px 8px; border-radius: 12px; font-size: 12px; color: white;"
+                        [style.background-color]="getStatutColor(visite.statut)">
+                    {{ getStatutDisplayName(visite.statut) }}
+                  </span>
+                </div>
+                <div class="info-row" style="display: flex; justify-content: space-between;" *ngIf="visite.ad">
+                  <span class="info-label" style="font-weight: 500; color: #6b7280;">Numéro AD:</span>
+                  <span class="info-value" style="color: #1f2937;">{{ visite.ad.numeroAd }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Informations Navire -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <span class="section-icon"></span>
+            Informations Navire
+            <!-- ✅ CHANGEMENT: Badge différent selon le mode -->
+            <span class="section-badge" style="background-color: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 12px; font-size: 12px;">
+              {{ isEditMode ? 'Modifiable' : 'Pré-rempli depuis l\'AD' }}
+            </span>
+          </h3>
+          
+          <div class="form-grid">
+            <!-- Navire (Autocomplete) -->
+            <div class="form-group">
+              <label for="navireSearch" class="form-label">
+                Navire *
+                <span class="field-hint">Modifiable si nécessaire</span>
+              </label>
+              
+              <div class="autocomplete-container">
+                <input
+                  id="navireSearch"
+                  type="text"
+                  formControlName="navireSearch"
+                  class="form-input"
+                  [class.error]="isFieldInvalid('navireSearch')"
+                  placeholder="Tapez le nom du navire ou numéro Lloyd..."
+                  autocomplete="off"
+                />
+                
+                <!-- Dropdown des suggestions -->
+                <div class="autocomplete-dropdown" *ngIf="filteredNavires$ | async as navires">
+                  <div 
+                    class="autocomplete-item"
+                    *ngFor="let navire of navires"
+                    (click)="onNavireSelected(navire)"
+                  >
+                    <div class="item-main">{{ navire.nom || 'Nom inconnu' }}</div>
+                    <div class="item-subtitle">Lloyd: {{ navire.numeroLloyd || 'Lloyd inconnu' }}</div>
+                    <div class="item-details" *ngIf="navire.longueur">
+                      Longueur: {{ navire.longueur }}m
+                    </div>
+                  </div>
+                  
+                  <div class="no-results" *ngIf="navires.length === 0 && navireSearchControl?.value?.length >= 2">
+                    Aucun navire trouvé
+                  </div>
+                </div>
+              </div>
+              
+              <div class="field-error" *ngIf="isFieldInvalid('navireSearch')">
+                {{ getFieldError('navireSearch') }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Terminal et Agent -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <span class="section-icon"></span>
+            Terminal et Agent Maritime
+            <!-- ✅ CHANGEMENT: Badge différent selon le mode -->
+            <span class="section-badge" style="background-color: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 12px; font-size: 12px;">
+              {{ isEditMode ? 'Modifiable' : 'Pré-rempli depuis l\'AD' }}
+            </span>
+          </h3>
+          
+          <div class="form-grid">
+            <!-- Terminal -->
+            <div class="form-group">
+              <label for="terminalId" class="form-label">Terminal *</label>
+              <select
+                id="terminalId"
+                formControlName="terminalId"
+                class="form-select"
+                [class.error]="isFieldInvalid('terminalId')"
+              >
+                <option value="">Sélectionnez un terminal</option>
+                <option 
+                  *ngFor="let terminal of terminals" 
+                  [value]="terminal.id"
+                >
+                  {{ getTerminalDisplayName(terminal) }}
+                  <span *ngIf="terminal.portDesignation"> - {{ terminal.portDesignation }}</span>
+                </option>
+              </select>
+              
+              <div class="field-error" *ngIf="isFieldInvalid('terminalId')">
+                {{ getFieldError('terminalId') }}
+              </div>
+            </div>
+
+            <!-- Agent Maritime (Autocomplete) -->
+            <div class="form-group">
+              <label for="agentSearch" class="form-label">
+                Agent Maritime *
+                <span class="field-hint">Modifiable si nécessaire</span>
+              </label>
+              
+              <div class="autocomplete-container">
+                <input
+                  id="agentSearch"
+                  type="text"
+                  formControlName="agentSearch"
+                  class="form-input"
+                  [class.error]="isFieldInvalid('agentSearch')"
+                  placeholder="Tapez la raison sociale ou le code..."
+                  autocomplete="off"
+                />
+                
+                <!-- Dropdown des suggestions -->
+                <div class="autocomplete-dropdown" *ngIf="filteredAgents$ | async as agents">
+                  <div 
+                    class="autocomplete-item"
+                    *ngFor="let agent of agents"
+                    (click)="onAgentSelected(agent)"
+                  >
+                    <div class="item-main">{{ agent.raisonSociale || 'Raison sociale inconnue' }}</div>
+                    <div class="item-subtitle">Code: {{ agent.code || 'Code inconnu' }}</div>
+                    <div class="item-details" *ngIf="agent.email">
+                      {{ agent.email }}
+                    </div>
+                  </div>
+                  
+                  <div class="no-results" *ngIf="agents.length === 0 && agentSearchControl?.value?.length >= 2">
+                    Aucun agent trouvé
+                  </div>
+                </div>
+              </div>
+              
+              <div class="field-error" *ngIf="isFieldInvalid('agentSearch')">
+                {{ getFieldError('agentSearch') }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: Dates de la Visite (ETA/ETD) -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <span class="section-icon"></span>
+            <!-- ✅ CHANGEMENT: Titre différent selon le mode -->
+            {{ isEditMode ? 'Dates de la Visite (Modification)' : 'Dates de la Visite (Confirmation)' }}
+            <span class="section-badge important" style="background-color: #fecaca; color: #991b1b; padding: 2px 8px; border-radius: 12px; font-size: 12px;">ETD requise pour le DAP</span>
+          </h3>
+          
+          <div class="form-grid">
+            <!-- Date ETA -->
+            <div class="form-group">
+              <label for="dateEta" class="form-label">
+                Date ETA (Estimated Time of Arrival) *
+                <!-- ✅ CHANGEMENT: Hint différent selon le mode -->
+                <span class="field-hint">{{ isEditMode ? 'Date d\'arrivée modifiable' : 'Date d\'arrivée confirmée' }}</span>
+              </label>
+              <input
+                id="dateEta"
+                type="datetime-local"
+                formControlName="dateEta"
+                class="form-input"
+                [class.error]="isFieldInvalid('dateEta')"
+                [min]="getMinDate()"
+              />
+              
+              <div class="field-error" *ngIf="isFieldInvalid('dateEta')">
+                {{ getFieldError('dateEta') }}
+              </div>
+            </div>
+
+            <!-- Date ETD -->
+            <div class="form-group">
+              <label for="dateEtd" class="form-label">
+                Date ETD (Estimated Time of Departure) *
+                <!-- ✅ CHANGEMENT: Hint différent selon le mode -->
+                <span class="field-hint">{{ isEditMode ? 'Date de départ modifiable' : 'Date de départ prévue' }}</span>
+              </label>
+              <input
+                id="dateEtd"
+                type="datetime-local"
+                formControlName="dateEtd"
+                class="form-input"
+                [class.error]="isFieldInvalid('dateEtd') || hasDateOrderError"
+                [min]="getMinETDDate()"
+              />
+              
+              <div class="field-error" *ngIf="isFieldInvalid('dateEtd')">
+                {{ getFieldError('dateEtd') }}
+              </div>
+              
+              <!-- Affichage de la durée calculée -->
+              <div class="field-info" *ngIf="getDuration()" style="margin-top: 8px; padding: 8px; background-color: #ecfdf5; border-radius: 6px; display: flex; align-items: center; gap: 8px;">
+                <span class="info-icon"></span>
+                <span class="info-text" style="color: #065f46; font-size: 14px;">Durée prévue: {{ getDuration() }}</span>
+              </div>
+            </div>
+
+            <!-- Type de Visite -->
+            <div class="form-group">
+              <label class="form-label">
+                Type de Visite *
+                <!-- ✅ CHANGEMENT: Hint différent selon le mode -->
+                <span class="field-hint">{{ isEditMode ? 'Modifiable' : 'Repris de l\'AD' }}</span>
+              </label>
+              <div class="radio-group">
+                <label class="radio-option">
+                  <input
+                    type="radio"
+                    formControlName="typeVisite"
+                    [value]="TypeVisite.IMPORT"
+                    class="radio-input"
+                  />
+                  <span class="radio-label">
+                    <span class="radio-icon"></span>
+                    Import
+                  </span>
+                </label>
+                
+                <label class="radio-option">
+                  <input
+                    type="radio"
+                    formControlName="typeVisite"
+                    [value]="TypeVisite.EXPORT"
+                    class="radio-input"
+                  />
+                  <span class="radio-label">
+                    <span class="radio-icon"></span>
+                    Export
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 5: Ports -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <span class="section-icon"></span>
+            Ports de Chargement et Déchargement
+            <span class="section-badge" style="background-color: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 12px; font-size: 12px;">Modifiables si nécessaire</span>
+          </h3>
+          
+          <div class="form-grid">
+            <!-- Port de Chargement -->
+            <div class="form-group">
+              <label for="portChargementId" class="form-label">
+                Port de Chargement *
+                <span class="field-hint">Port d'origine de la marchandise</span>
+              </label>
+              <select
+                id="portChargementId"
+                formControlName="portChargementId"
+                class="form-select"
+                [class.error]="isFieldInvalid('portChargementId')"
+              >
+                <option value="">Sélectionnez un port</option>
+                <option 
+                  *ngFor="let port of ports" 
+                  [value]="port.id"
+                >
+                  {{ getPortDisplayName(port) }}
+                  <span *ngIf="port.pays"> - {{ port.pays }}</span>
+                </option>
+              </select>
+              
+              <div class="field-error" *ngIf="isFieldInvalid('portChargementId')">
+                {{ getFieldError('portChargementId') }}
+              </div>
+            </div>
+
+            <!-- Port de Déchargement -->
+            <div class="form-group">
+              <label for="portDechargementId" class="form-label">
+                Port de Déchargement *
+                <span class="field-hint">Port de destination de la marchandise</span>
+              </label>
+              <select
+                id="portDechargementId"
+                formControlName="portDechargementId"
+                class="form-select"
+                [class.error]="isFieldInvalid('portDechargementId')"
+              >
+                <option value="">Sélectionnez un port</option>
+                <option 
+                  *ngFor="let port of ports" 
+                  [value]="port.id"
+                >
+                  {{ getPortDisplayName(port) }}
+                  <span *ngIf="port.pays"> - {{ port.pays }}</span>
+                </option>
+              </select>
+              
+              <div class="field-error" *ngIf="isFieldInvalid('portDechargementId')">
+                {{ getFieldError('portDechargementId') }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="form-actions">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="goBack()"
+            [disabled]="isSubmitting"
+          >
+            <span class="btn-icon"></span>
+            Annuler
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="resetForm()"
+            [disabled]="isSubmitting"
+            *ngIf="!isEditMode"
+          >
+            <span class="btn-icon"></span>
+            Réinitialiser
+          </button>
+          
+          <!-- ✅ BOUTON DEBUG TEMPORAIRE (à retirer en production) -->
+          
+          
+          <!-- ✅ CHANGEMENT: Bouton de soumission dynamique -->
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="!isFormValid || isSubmitting"
+          >
+            <span class="btn-icon" *ngIf="!isSubmitting">{{ isEditMode ? '' : '' }}</span>
+            <span class="spinner" *ngIf="isSubmitting"></span>
+            {{ submitButtonText }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ✅ AJOUT: Informations sur le DAP original en mode modification -->
+   
+
+    <!-- Informations sur le processus -->
+    <div class="info-panel">
+      <h4 class="info-title">
+        <span class="info-icon">ℹ</span>
+        <!-- ✅ CHANGEMENT: Titre différent selon le mode -->
+        {{ isEditMode ? 'Informations sur la modification d\'un DAP' : 'Informations sur l\'ajout d\'un DAP' }}
+      </h4>
+      
+      <ul class="info-list">
+        <!-- ✅ CHANGEMENT: Informations différentes selon le mode -->
+        <li *ngIf="!isEditMode">Le DAP confirme définitivement la visite maritime</li>
+        <li *ngIf="!isEditMode">Une fois le DAP ajouté, le statut de la visite passera automatiquement à "Validée"</li>
+        <li *ngIf="isEditMode">Vous pouvez modifier tous les détails du DAP</li>
+        <li *ngIf="isEditMode">Le numéro DAP ne peut pas être modifié</li>
+        <li>La date ETD (départ) est obligatoire et doit être postérieure à l'ETA</li>
+        <li>Vous pouvez modifier les informations {{ isEditMode ? 'selon vos besoins' : 'par rapport à l\'AD si nécessaire' }}</li>
+        <li *ngIf="!isEditMode">Une fois validée, la visite pourra être activée pour commencer les opérations</li>
+      </ul>
+      
+      <!-- ✅ Workflow seulement en mode ajout -->
+      <div class="workflow-info" *ngIf="!isEditMode">
+        <h5 class="workflow-title">Workflow des statuts:</h5>
+        <div class="workflow-steps">
+          <div class="workflow-step completed">
+            <span class="step-icon">📄</span>
+            <span class="step-text">AD créé → Prévue</span>
+          </div>
+          <div class="workflow-arrow">→</div>
+          <div class="workflow-step current">
+            <span class="step-icon">📋</span>
+            <span class="step-text">DAP ajouté → Validée</span>
+          </div>
+          <div class="workflow-arrow">→</div>
+          <div class="workflow-step future">
+            <span class="step-icon">✅</span>
+            <span class="step-text">Activation → Activée</span>
+          </div>
+          <div class="workflow-arrow">→</div>
+          <div class="workflow-step future">
+            <span class="step-icon">🏁</span>
+            <span class="step-text">Fin → Clôturée</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ✅ Résumé de l'AD existant seulement en mode ajout -->
+    <div class="ad-summary" *ngIf="visite?.ad && !isEditMode">
+      <h4 class="summary-title">
+        <span class="summary-icon"></span>
+        Résumé de l'AD existant
+      </h4>
+      
+      <div class="summary-content">
+        <div class="summary-item">
+          <span class="summary-label">Numéro AD:</span>
+          <!-- FIX: Add null check for numeroAd -->
+          <span class="summary-value">{{ visite?.ad?.numeroAd || 'Non défini' }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Date ETA AD:</span>
+          <!-- FIX: Add null check for dateEta -->
+          <span class="summary-value">{{ visite?.ad?.dateEta | date:'short' }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Type:</span>
+          <span class="summary-value">
+            <!-- FIX: Add null check for typeVisite -->
+            {{ getTypeVisiteDisplayName(visite?.ad?.typeVisite) }}
+          </span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Statut visite:</span>
+          <!-- FIX: Add null check for statut -->
+          <span class="summary-value status" [style.color]="getStatutColor(visite?.statut)">
+            {{ getStatutDisplayName(visite?.statut) }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" *ngIf="isLoading">
+  <div class="loading-content">
+    <div class="spinner large"></div>
+    <p>{{ isEditMode ? 'Chargement des données du DAP...' : 'Chargement des données de la visite...' }}</p>
+  </div>
+</div>

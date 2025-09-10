@@ -1,0 +1,946 @@
+// Style MARSA pour la gestion des quais dans terminals - Compatible avec le design moderne des ports
+
+// Variables MARSA
+:root {
+  --marsa-blue-dark: #2C5282;
+  --marsa-blue: #4A90C2;
+  --marsa-blue-light: #E3F2FD;
+  --marsa-blue-sky: #BBDEFB;
+  --marsa-orange: #FF6B35;
+  --marsa-green: #10B981;
+  --marsa-gray: #6B7280;
+  --marsa-gray-light: #F3F4F6;
+  --marsa-white: #FFFFFF;
+  --marsa-text-dark: #1A202C;
+  --marsa-text-light: #4A5568;
+  --marsa-border: rgba(255, 255, 255, 0.3);
+  --marsa-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  --marsa-shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+  --marsa-radius: 20px;
+  --marsa-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+// Container principal - Background exactement comme ports
+.quai-management-container {
+  background: 
+    linear-gradient(to bottom, 
+      #2C5282 0%, 
+      #2C5282 35%, 
+      #7BB3F0 35%, 
+      #7BB3F0 100%
+    );
+  min-height: 100vh;
+  padding: 40px;
+  margin: 0;
+  position: relative;
+
+  .container {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  // Card principale - COULEUR BLEU CIEL comme ports
+  .main-card {
+    background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 
+      0 20px 40px rgba(0, 0, 0, 0.15),
+      0 10px 20px rgba(44, 82, 130, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    position: relative;
+    z-index: 10;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  // === EN-TÊTE MODERNE ===
+  .page-header {
+    background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+    backdrop-filter: blur(20px);
+    border: none;
+    box-shadow: none;
+    margin-bottom: 0;
+    padding: 0;
+    border-radius: 0;
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 40px 48px 32px 48px;
+      gap: 24px;
+
+      @media (max-width: 768px) {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 32px 24px;
+      }
+    }
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex: 1;
+
+      // Logo MARSA moderne
+      .marsa-logo {
+        width: 72px;
+        height: 72px;
+        background: linear-gradient(135deg, #4A90C2 0%, #3182CE 100%);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 36px;
+        box-shadow: 
+          0 8px 20px rgba(74, 144, 194, 0.3),
+          0 4px 8px rgba(49, 130, 206, 0.2),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        flex-shrink: 0;
+
+        @media (max-width: 768px) {
+          width: 60px;
+          height: 60px;
+          font-size: 30px;
+        }
+      }
+
+      .title-info {
+        flex: 1;
+
+        h1 {
+          font-size: 42px;
+          font-weight: 800;
+          color: #1A202C;
+          margin: 0 0 8px 0;
+          letter-spacing: -1px;
+          text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+          line-height: 1.2;
+
+          @media (max-width: 768px) {
+            font-size: 32px;
+          }
+        }
+
+        p {
+          font-size: 18px;
+          color: #4A5568;
+          margin: 0;
+          font-weight: 500;
+
+          strong {
+            color: #4A90C2;
+            font-weight: 700;
+          }
+        }
+      }
+    }
+
+    // Breadcrumb simplifié
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+      margin-bottom: 16px;
+
+      .breadcrumb-link {
+        color: #4A90C2;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.2s;
+
+        &:hover {
+          color: #2C5282;
+          text-decoration: underline;
+        }
+      }
+
+      .breadcrumb-separator {
+        color: #6B7280;
+        font-weight: 600;
+      }
+
+      .breadcrumb-current {
+        color: #1A202C;
+        font-weight: 700;
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+
+      @media (max-width: 768px) {
+        justify-content: center;
+        margin-top: 24px;
+      }
+    }
+  }
+
+  // === INFORMATIONS TERMINAL ===
+  .terminal-info {
+    background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+    backdrop-filter: blur(20px);
+    padding: 0 48px 40px 48px;
+    margin: 0;
+    border-radius: 0;
+
+    @media (max-width: 768px) {
+      padding: 0 24px 32px 24px;
+    }
+
+    .terminal-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+
+      @media (max-width: 768px) {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .terminal-details {
+        flex: 1;
+
+        h2 {
+          font-size: 1.5rem;
+          font-weight: 700;
+          margin: 0 0 8px 0;
+          color: #1A202C;
+        }
+
+        .terminal-code {
+          background: linear-gradient(135deg, var(--marsa-blue) 0%, #3182CE 100%);
+          color: white;
+          padding: 8px 16px;
+          border-radius: 12px;
+          font-weight: 700;
+          font-size: 0.875rem;
+          text-transform: uppercase;
+          display: inline-block;
+          margin: 0 0 8px 0;
+          box-shadow: 0 4px 12px rgba(74, 144, 194, 0.3);
+        }
+
+        .terminal-port {
+          font-size: 0.875rem;
+          color: #4A5568;
+          margin: 0;
+          font-weight: 500;
+        }
+      }
+
+      .terminal-stats {
+        display: flex;
+        gap: 24px;
+
+        @media (max-width: 768px) {
+          justify-content: center;
+        }
+
+        .stat-item {
+          text-align: center;
+          background: rgba(255, 255, 255, 0.8);
+          border-radius: 16px;
+          padding: 20px;
+          box-shadow: 0 8px 20px rgba(74, 144, 194, 0.15);
+          border: 1px solid rgba(255, 255, 255, 0.4);
+          backdrop-filter: blur(10px);
+          min-width: 120px;
+
+          .stat-value {
+            display: block;
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 8px;
+            color: #4A90C2;
+            text-shadow: 0 2px 4px rgba(74, 144, 194, 0.2);
+          }
+
+          .stat-label {
+            font-size: 0.875rem;
+            color: #4A5568;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+          }
+        }
+      }
+    }
+  }
+
+  // === MESSAGES D'ÉTAT ===
+  .error-message {
+    background: rgba(255, 255, 255, 0.9);
+    border: 2px solid #EF4444;
+    color: #dc2626;
+    padding: 24px;
+    border-radius: 16px;
+    margin: 0 48px 24px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.15);
+
+    @media (max-width: 768px) {
+      margin: 0 24px 20px 24px;
+    }
+
+    .error-icon {
+      font-size: 1.5rem;
+    }
+
+    .error-actions {
+      display: flex;
+      gap: 12px;
+    }
+  }
+
+  .loading-container {
+    background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+    backdrop-filter: blur(20px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 100px;
+    margin: 0;
+    border-radius: 0;
+
+    .loading-spinner {
+      width: 56px;
+      height: 56px;
+      border: 5px solid rgba(226, 232, 240, 0.3);
+      border-top: 5px solid #4A90C2;
+      border-right: 5px solid #3182CE;
+      border-radius: 50%;
+      animation: spin 1.2s linear infinite;
+      margin-bottom: 24px;
+    }
+
+    p {
+      color: #4A5568;
+      font-size: 18px;
+      margin: 0;
+      font-weight: 600;
+    }
+  }
+
+  // === SECTION FILTRES ===
+  .filters-section {
+    background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+    backdrop-filter: blur(20px);
+    padding: 20px 48px;
+    margin: 0;
+    border-radius: 0;
+
+    @media (max-width: 768px) {
+      padding: 16px 24px;
+    }
+
+    .search-bar,
+    .filters-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+
+      @media (max-width: 768px) {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        position: relative;
+      }
+
+      .search-input,
+      .filter-select {
+        padding: 16px 20px;
+        border: 2px solid rgba(74, 144, 194, 0.2);
+        border-radius: 12px;
+        font-size: 16px;
+        transition: var(--marsa-transition);
+        background: rgba(255, 255, 255, 0.8);
+        font-weight: 500;
+        min-width: 250px;
+
+        &:focus {
+          outline: none;
+          border-color: #4A90C2;
+          box-shadow: 0 0 0 4px rgba(74, 144, 194, 0.1);
+          background: white;
+        }
+
+        &::placeholder {
+          color: #A0AEC0;
+        }
+      }
+
+      .clear-search-btn {
+        position: absolute;
+        right: 12px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 8px;
+        font-size: 1rem;
+        color: #EF4444;
+        transition: var(--marsa-transition);
+
+        &:hover {
+          background: rgba(239, 68, 68, 0.1);
+          transform: scale(1.1);
+        }
+      }
+    }
+
+    .results-info {
+      font-size: 0.875rem;
+      color: #4A5568;
+      font-weight: 600;
+
+      .filter-info {
+        color: #4A90C2;
+        font-weight: 700;
+      }
+    }
+  }
+
+  // === GRILLES DES CARTES ===
+  .quais-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 24px;
+    padding: 0 48px 40px 48px;
+    background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+      padding: 0 24px 32px 24px;
+    }
+  }
+
+  // === CARTES QUAI ===
+  .quai-card {
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 16px;
+    box-shadow: 0 8px 20px rgba(74, 144, 194, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-left: 4px solid var(--marsa-blue);
+    transition: var(--marsa-transition);
+    overflow: hidden;
+    position: relative;
+    backdrop-filter: blur(10px);
+
+    &:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(74, 144, 194, 0.25);
+      background: rgba(255, 255, 255, 0.95);
+      border-left-width: 6px;
+    }
+
+    .quai-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 24px;
+      background: rgba(255, 255, 255, 0.5);
+
+      .quai-info {
+        flex: 1;
+
+        .quai-designation {
+          font-size: 1.2rem;
+          font-weight: 700;
+          color: #1A202C;
+          margin: 0 0 8px 0;
+          line-height: 1.3;
+        }
+
+        .quai-code {
+          background: linear-gradient(135deg, var(--marsa-blue) 0%, #3182CE 100%);
+          color: white;
+          padding: 6px 12px;
+          border-radius: 8px;
+          font-size: 0.8rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          display: inline-block;
+          box-shadow: 0 4px 12px rgba(74, 144, 194, 0.3);
+        }
+      }
+
+      .quai-actions {
+        display: flex;
+        gap: 8px;
+        margin-left: 12px;
+      }
+    }
+
+    .quai-stats {
+      padding: 0 24px 16px;
+
+      .stat {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 16px;
+        background: linear-gradient(135deg, rgba(74, 144, 194, 0.1) 0%, rgba(74, 144, 194, 0.05) 100%);
+        border-radius: 12px;
+        font-size: 0.9rem;
+        color: #1A202C;
+        font-weight: 600;
+        border: 1px solid rgba(74, 144, 194, 0.2);
+
+        .stat-icon {
+          font-size: 1.2rem;
+        }
+
+        .stat-text {
+          font-weight: 700;
+        }
+      }
+    }
+
+    .quai-meta {
+      padding: 0 24px 24px;
+      font-size: 0.8rem;
+      color: #6B7280;
+      line-height: 1.4;
+
+      .created-info,
+      .updated-info {
+        display: block;
+        margin-bottom: 4px;
+        font-weight: 500;
+      }
+
+      .updated-info {
+        color: #10B981;
+        font-weight: 600;
+      }
+    }
+  }
+
+  // === ÉTATS VIDES ===
+  .no-quais {
+    background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+    backdrop-filter: blur(20px);
+    padding: 100px 48px;
+    text-align: center;
+    margin: 0;
+    border-radius: 0;
+
+    @media (max-width: 768px) {
+      padding: 80px 24px;
+    }
+
+    .no-quais-content {
+      max-width: 600px;
+      margin: 0 auto;
+
+      .no-quais-icon {
+        font-size: 80px;
+        display: block;
+        margin-bottom: 32px;
+        opacity: 0.6;
+      }
+
+      h3 {
+        color: #1A202C;
+        margin: 0 0 20px 0;
+        font-size: 28px;
+        font-weight: 700;
+      }
+
+      p {
+        color: #4A5568;
+        margin: 0 0 40px 0;
+        font-size: 18px;
+        font-weight: 500;
+        line-height: 1.6;
+      }
+    }
+  }
+
+  // === BOUTONS MODERNES ===
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 32px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    transition: var(--marsa-transition);
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    &:hover::before {
+      left: 100%;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    &.btn-sm {
+      padding: 10px 20px;
+      font-size: 14px;
+    }
+
+    &.btn-primary {
+      background: linear-gradient(135deg, #4A90C2 0%, #3182CE 100%);
+      color: white;
+      box-shadow: 0 8px 20px rgba(74, 144, 194, 0.3);
+
+      &:hover:not(:disabled) {
+        background: linear-gradient(135deg, #3182CE 0%, #2C5282 100%);
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px rgba(74, 144, 194, 0.4);
+      }
+    }
+
+    &.btn-outline {
+      background: rgba(255, 255, 255, 0.8);
+      color: #4A90C2;
+      border: 2px solid rgba(74, 144, 194, 0.3);
+      box-shadow: none;
+
+      &:hover:not(:disabled) {
+        background: rgba(74, 144, 194, 0.1);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(74, 144, 194, 0.2);
+        border-color: #4A90C2;
+      }
+    }
+
+    &.btn-danger {
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+      color: white;
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+
+      &:hover:not(:disabled) {
+        background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px rgba(239, 68, 68, 0.4);
+      }
+    }
+  }
+
+  .btn-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--marsa-transition);
+    border: none;
+    
+    // TOUS LES BOUTONS SONT BLEUS comme dans ports !
+    background: linear-gradient(135deg, #4A90C2 0%, #3182CE 100%);
+    color: white;
+    box-shadow: 0 4px 12px rgba(74, 144, 194, 0.3);
+
+    &:hover:not(:disabled) {
+      background: linear-gradient(135deg, #3182CE 0%, #2C5282 100%);
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 8px 20px rgba(74, 144, 194, 0.4);
+    }
+
+    &.btn-danger {
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+
+      &:hover:not(:disabled) {
+        background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+        box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+      }
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+  }
+
+  .loading-spinner-sm {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top: 2px solid white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  // === MODAL MODERNE ===
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(44, 82, 130, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+    backdrop-filter: blur(8px);
+  }
+
+  .modal-content {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    max-width: 700px;
+    width: 100%;
+    max-height: 90vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 32px;
+      border-bottom: 3px solid #4A90C2;
+      background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+
+      h2 {
+        margin: 0;
+        color: #1A202C;
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+
+      .modal-close {
+        background: none;
+        border: none;
+        font-size: 2rem;
+        cursor: pointer;
+        color: #4A5568;
+        transition: var(--marsa-transition);
+        padding: 8px;
+        border-radius: 50%;
+
+        &:hover {
+          color: #EF4444;
+          background: rgba(239, 68, 68, 0.1);
+        }
+      }
+    }
+
+    .modal-form {
+      padding: 32px;
+      overflow-y: auto;
+      flex: 1;
+      background: white;
+
+      .form-group {
+        margin-bottom: 24px;
+
+        .form-label {
+          display: block;
+          font-weight: 700;
+          color: #1A202C;
+          margin-bottom: 8px;
+          font-size: 0.9rem;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+
+          &.required::after {
+            content: ' *';
+            color: #DC2626;
+          }
+        }
+
+        .form-control {
+          width: 100%;
+          padding: 16px 20px;
+          border: 2px solid rgba(74, 144, 194, 0.2);
+          border-radius: 12px;
+          font-size: 16px;
+          transition: var(--marsa-transition);
+          box-sizing: border-box;
+          background: white;
+          font-weight: 500;
+
+          &:focus {
+            outline: none;
+            border-color: #4A90C2;
+            box-shadow: 0 0 0 4px rgba(74, 144, 194, 0.1);
+          }
+
+          &.error {
+            border-color: #EF4444;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+          }
+
+          &[readonly] {
+            background: #F3F4F6;
+            color: #6B7280;
+            cursor: not-allowed;
+          }
+
+          &::placeholder {
+            color: #A0AEC0;
+          }
+        }
+
+        .field-error {
+          color: #EF4444;
+          font-size: 0.8rem;
+          margin-top: 6px;
+          font-weight: 600;
+        }
+
+        .field-help {
+          color: #4A5568;
+          font-size: 0.8rem;
+          margin-top: 6px;
+          font-style: italic;
+          font-weight: 500;
+        }
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 16px;
+        justify-content: flex-end;
+        margin-top: 32px;
+        padding-top: 24px;
+        border-top: 2px solid rgba(74, 144, 194, 0.1);
+      }
+    }
+  }
+
+  // === ANIMATIONS ===
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  // === RESPONSIVE ===
+  @media (max-width: 768px) {
+    padding: 20px;
+
+    .page-header .header-content {
+      flex-direction: column;
+      gap: 24px;
+      align-items: stretch;
+      padding: 32px 24px;
+
+      .header-title {
+        justify-content: center;
+        
+        .marsa-logo {
+          width: 60px;
+          height: 60px;
+          font-size: 30px;
+        }
+
+        .title-info h1 {
+          font-size: 32px;
+        }
+      }
+
+      .header-actions {
+        justify-content: center;
+        
+        .btn {
+          flex: 1;
+          justify-content: center;
+        }
+      }
+    }
+
+    .terminal-info {
+      .terminal-stats {
+        .stat-item {
+          min-width: 100px;
+          padding: 16px;
+
+          .stat-value {
+            font-size: 1.5rem;
+          }
+        }
+      }
+    }
+
+    .quais-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .modal-overlay .modal-content {
+      width: 95%;
+      margin: 20px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .page-header .header-content {
+      padding: 1rem;
+
+      .header-title {
+        .marsa-logo {
+          width: 50px;
+          height: 50px;
+          font-size: 24px;
+        }
+
+        .title-info h1 {
+          font-size: 24px;
+        }
+      }
+    }
+
+    .terminal-info .terminal-stats {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+}

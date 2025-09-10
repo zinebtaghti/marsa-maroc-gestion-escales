@@ -1,0 +1,505 @@
+<!-- src/app/features/visite-maritime/components/detail-declaration/detail-declaration.component.html -->
+<div class="detail-declaration-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-info">
+        <div class="breadcrumb">
+          <button class="breadcrumb-btn" (click)="goBack()">
+            <span class="breadcrumb-icon"></span>
+            Déclarations
+          </button>
+          <span class="breadcrumb-separator">›</span>
+          <span class="breadcrumb-current">Détail</span>
+        </div>
+        
+        <h1 class="page-title">
+          <span class="title-icon">{{ getTypeVisiteIcon() }}</span>
+          {{ getVisiteTitle() }}
+        </h1>
+        <p class="page-subtitle">{{ getVisiteSubtitle() }}</p>
+      </div>
+      
+      <div class="header-actions">
+        <button class="btn btn-outline" (click)="printDeclaration()" *ngIf="declaration">
+          <span class="btn-icon"></span>
+          Imprimer
+        </button>
+        
+        <button class="btn btn-secondary" (click)="exportDeclaration()" *ngIf="declaration">
+          <span class="btn-icon"></span>
+          Exporter
+        </button>
+        
+        <button class="btn btn-primary" (click)="goToVisite()">
+          <span class="btn-icon"></span>
+          Voir Visite
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-section" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Chargement de la déclaration...</p>
+  </div>
+
+  <!-- Erreur -->
+  <div class="error-section" *ngIf="errorMessage && !isLoading">
+    <div class="error-content">
+      <span class="error-icon">❌</span>
+      <h3>Erreur</h3>
+      <p>{{ errorMessage }}</p>
+      <button class="btn btn-primary" (click)="goBack()">
+        <span class="btn-icon">←</span>
+        Retour à la liste
+      </button>
+    </div>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="main-content" *ngIf="!isLoading && !errorMessage && visite && declaration">
+    
+    <!-- Informations de la visite -->
+    <div class="visite-info-card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <span class="card-icon"></span>
+          Informations de la visite
+        </h2>
+      </div>
+      
+      <div class="card-content">
+        <div class="info-grid">
+          <div class="info-item">
+            <label class="info-label">Numéro de visite</label>
+            <span class="info-value">{{ visite.numeroVisite }}</span>
+          </div>
+          
+          <div class="info-item">
+            <label class="info-label">Terminal</label>
+            <span class="info-value">
+              {{ visite.terminal?.designation || 'N/A' }}
+              <small *ngIf="visite.terminal?.code">({{ visite.terminal?.code }})</small>
+            </span>
+          </div>
+          
+          <div class="info-item">
+            <label class="info-label">Navire</label>
+            <span class="info-value">
+              {{ visite.navire?.nom || 'N/A' }}
+              <small *ngIf="visite.navire?.numeroLloyd">({{ visite.navire?.numeroLloyd }})</small>
+            </span>
+          </div>
+          
+          <div class="info-item">
+            <label class="info-label">Agent Maritime</label>
+            <span class="info-value">
+              {{ visite.agentMaritime?.raisonSociale || 'N/A' }}
+              <small *ngIf="visite.agentMaritime?.code">({{ visite.agentMaritime?.code }})</small>
+            </span>
+          </div>
+          
+          <div class="info-item">
+            <label class="info-label">Type de visite</label>
+            <span class="info-value">
+              <span class="type-badge" [class]="'type-' + visite.typeVisite.toLowerCase()">
+                {{ getTypeVisiteIcon() }} {{ getTypeVisiteLabel() }}
+              </span>
+            </span>
+          </div>
+          
+          <div class="info-item">
+            <label class="info-label">Statut</label>
+            <span class="info-value">
+              <span class="statut-badge" [style.background-color]="getStatutColor()">
+                {{ getStatutLabel() }}
+              </span>
+            </span>
+          </div>
+          
+          <div class="info-item">
+            <label class="info-label">ETA</label>
+            <span class="info-value">{{ formatDate(visite.dateEta) }}</span>
+          </div>
+          
+          <div class="info-item" *ngIf="visite.dateEtd">
+            <label class="info-label">ETD</label>
+            <span class="info-value">{{ formatDate(visite.dateEtd) }}</span>
+          </div>
+          
+          <div class="info-item full-width">
+            <label class="info-label">Ports</label>
+            <span class="info-value ports-summary">{{ getPortsSummary() }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statistiques de la déclaration -->
+    <div class="declaration-stats-card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <span class="card-icon"></span>
+          Statistiques de la déclaration
+        </h2>
+      </div>
+      
+      <div class="card-content">
+        <div class="stats-grid">
+  <div class="stat-item">
+    <img src="assets/declaration-marchandise.png" class="stat-icon" alt="Connaissements">
+    <div class="stat-content">
+      <div class="stat-number">{{ declaration.totalConnaissements }}</div>
+      <div class="stat-label">Connaissements</div>
+    </div>
+  </div>
+  
+  <div class="stat-item">
+    <img src="assets/conteneur.png" class="stat-icon" alt="Conteneurs">
+    <div class="stat-content">
+      <div class="stat-number">{{ declaration.totalConteneurs }}</div>
+      <div class="stat-label">Conteneurs</div>
+    </div>
+  </div>
+  
+  <div class="stat-item">
+    <img src="assets/camion.png" class="stat-icon" alt="RoRo">
+    <div class="stat-content">
+      <div class="stat-number">{{ declaration.totalRoRos }}</div>
+      <div class="stat-label">RoRo</div>
+    </div>
+  </div>
+  
+  <div class="stat-item">
+    <img src="assets/cargo-types.png" class="stat-icon" alt="Divers">
+    <div class="stat-content">
+      <div class="stat-number">{{ declaration.totalDivers }}</div>
+      <div class="stat-label">Divers</div>
+    </div>
+  </div>
+  
+  <div class="stat-item" *ngIf="getTotalPoids() > 0">
+    <img src="assets/icons/poids.png" class="stat-icon" alt="Poids total">
+    <div class="stat-content">
+      <div class="stat-number">{{ getTotalPoids().toFixed(2) }}</div>
+      <div class="stat-label">Tonnes (Poids total)</div>
+    </div>
+  </div>
+  
+  <div class="stat-item" *ngIf="getTotalVolume() > 0">
+    <img src="assets/icons/volume.png" class="stat-icon" alt="Volume total">
+    <div class="stat-content">
+      <div class="stat-number">{{ getTotalVolume().toFixed(2) }}</div>
+      <div class="stat-label">m³ (Volume total)</div>
+    </div>
+  </div>
+</div>
+      </div>
+    </div>
+
+    <!-- Validation et alertes -->
+    <div class="validation-alerts" *ngIf="hasInvalidElements()">
+      <div class="alert alert-warning">
+        <span class="alert-icon">⚠️</span>
+        <div class="alert-content">
+          <h4>Éléments à corriger</h4>
+          <ul>
+            <li *ngFor="let error of getValidationErrors()">{{ error }}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Onglets de contenu -->
+   <div class="tabs-container">
+  <div class="tabs-header">
+    <button 
+      [class]="getTabClass('connaissements')"
+      (click)="setActiveTab('connaissements')"
+    >
+      <img src="assets/declaration-marchandise.png" class="tab-icon" alt="Connaissements">
+      <span class="tab-label">Connaissements</span>
+      <span class="tab-count" *ngIf="getTabCount('connaissements') > 0">
+        {{ getTabCount('connaissements') }}
+      </span>
+    </button>
+    
+    <button 
+      [class]="getTabClass('conteneurs')"
+      (click)="setActiveTab('conteneurs')"
+    >
+      <img src="assets/conteneur.png" class="tab-icon" alt="Conteneurs">
+      <span class="tab-label">Conteneurs</span>
+      <span class="tab-count" *ngIf="getTabCount('conteneurs') > 0">
+        {{ getTabCount('conteneurs') }}
+      </span>
+    </button>
+    
+    <button 
+      [class]="getTabClass('roros')"
+      (click)="setActiveTab('roros')"
+    >
+      <img src="assets/camion.png" class="tab-icon" alt="RoRo">
+      <span class="tab-label">RoRo</span>
+      <span class="tab-count" *ngIf="getTabCount('roros') > 0">
+        {{ getTabCount('roros') }}
+      </span>
+    </button>
+    
+    <button 
+      [class]="getTabClass('divers')"
+      (click)="setActiveTab('divers')"
+    >
+      <img src="assets/cargo-types.png" class="tab-icon" alt="Divers">
+      <span class="tab-label">Divers</span>
+      <span class="tab-count" *ngIf="getTabCount('divers') > 0">
+        {{ getTabCount('divers') }}
+      </span>
+    </button>
+  </div>
+
+  <!-- Contenu des onglets -->
+  <div class="tabs-content">
+    
+    <!-- Onglet Connaissements -->
+    <div class="tab-panel" *ngIf="activeTab === 'connaissements'">
+      <div class="panel-header">
+        <h3 class="panel-title">
+          <img src="assets/icons/connaissements.png" class="panel-icon" alt="Connaissements">
+          Connaissements ({{ declaration.totalConnaissements }})
+        </h3>
+        <div class="panel-actions">
+          <button class="btn btn-primary" (click)="navigateToGestionConnaissement()" *ngIf="canAddElements()">
+            <span class="btn-icon"></span>
+            Gérer les connaissements
+          </button>
+        </div>
+      </div>
+      
+      <div class="panel-content">
+        <div class="empty-state" *ngIf="declaration.connaissements.length === 0">
+         
+          <h4>Aucun connaissement</h4>
+          <p>Aucun connaissement n'a été créé pour cette déclaration.</p>
+          <button class="btn btn-primary" (click)="navigateToGestionConnaissement()" *ngIf="canAddElements()">
+            <span class="btn-icon"></span>
+            Créer le premier connaissement
+          </button>
+        </div>
+        
+        <div class="connaissements-list" *ngIf="declaration.connaissements.length > 0">
+          <div 
+            class="connaissement-card"
+            *ngFor="let connaissement of declaration.connaissements; trackBy: trackByConnaissement"
+          >
+            <div class="card-header">
+              <div class="header-info">
+                <div class="type-indicator" [style.background-color]="getTypeContenantColor(connaissement.typeContenant)">
+                  {{ getTypeContenantIcon(connaissement.typeContenant) }}
+                </div>
+                <div class="header-text">
+                  <h4 class="connaissement-numero">{{ connaissement.numeroConnaissement }}</h4>
+                  <span class="connaissement-type">{{ getTypeContenantLabel(connaissement.typeContenant) }}</span>
+                </div>
+              </div>
+              <div class="header-actions" *ngIf="canEdit()">
+                <button class="action-btn edit-btn" (click)="editConnaissement(connaissement)" title="Modifier">
+                  <span class="action-icon">✏️</span>
+                </button>
+                <button class="action-btn delete-btn" (click)="deleteConnaissement(connaissement)" title="Supprimer">
+                  <span class="action-icon">🗑️</span>
+                </button>
+              </div>
+            </div>
+            
+            <div class="card-content">
+              <div class="connaissement-details">
+                <div class="detail-item">
+                  <label>Quantité</label>
+                  <span>{{ getQuantiteDisplay(connaissement) }}</span>
+                </div>
+                <div class="detail-item">
+                  <label>Éléments</label>
+                  <span>
+                    <ng-container *ngIf="connaissement.typeContenant === TypeContenant.CONTENEUR">
+                      {{ connaissement.conteneurs?.length || 0 }} conteneur(s)
+                    </ng-container>
+                    <ng-container *ngIf="connaissement.typeContenant === TypeContenant.RORO">
+                      {{ connaissement.roRos?.length || 0 }} RoRo(s)
+                    </ng-container>
+                    <ng-container *ngIf="connaissement.typeContenant === TypeContenant.DIVERS">
+                      {{ connaissement.divers?.length || 0 }} divers
+                    </ng-container>
+                  </span>
+                </div>
+                <div class="detail-item">
+                  <label>Créé le</label>
+                  <span>{{ formatDate(connaissement.createdAt) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Onglet Conteneurs -->
+    <div class="tab-panel" *ngIf="activeTab === 'conteneurs'">
+      <div class="panel-header">
+        <h3 class="panel-title">
+          <img src="assets/conteneur.png" class="panel-icon" alt="Conteneurs">
+          Conteneurs ({{ declaration.totalConteneurs }})
+        </h3>
+        <div class="panel-actions">
+          <button class="btn btn-primary" (click)="navigateToGestionConteneur()">
+            <span class="btn-icon"></span>
+            Gérer les conteneurs
+          </button>
+        </div>
+      </div>
+      
+      <div class="panel-content">
+        <div class="empty-state" *ngIf="!hasTabContent('conteneurs')">
+         
+          <h4>Aucun conteneur</h4>
+          <p>Aucun conteneur n'a été déclaré. Créez d'abord un connaissement de type "Conteneur".</p>
+          <button class="btn btn-primary" (click)="navigateToGestionConnaissement()" *ngIf="canAddElements()">
+          
+            Créer un connaissement conteneur
+          </button>
+        </div>
+        
+        <!-- Affichage en résumé avec navigation -->
+        <div class="conteneurs-summary" *ngIf="hasTabContent('conteneurs')">
+          <div 
+            class="summary-card"
+            *ngFor="let conteneur of getAllConteneurs() | slice:0:5; trackBy: trackByConteneur"
+            (click)="viewConteneurDetails(conteneur)"
+          >
+            <div class="summary-info">
+              <h4>{{ conteneur.numeroConteneur }}</h4>
+              <span>{{ getQuodISOLabel(conteneur) }} - {{ getEtatChargementLabel(conteneur) }}</span>
+              <div class="summary-details">
+                <small *ngIf="conteneur.poidsBrut">{{ conteneur.poidsBrut }} T</small>
+                <small *ngIf="conteneur.horsGabarit" class="hors-gabarit">⚠️ Hors gabarit</small>
+              </div>
+            </div>
+          </div>
+          
+          <div class="view-all-card" *ngIf="getAllConteneurs().length > 5" (click)="navigateToGestionConteneur()">
+            <span class="view-all-icon">👁️</span>
+            <span>Voir tous les {{ getAllConteneurs().length }} conteneurs</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Onglet RoRo -->
+    <div class="tab-panel" *ngIf="activeTab === 'roros'">
+      <div class="panel-header">
+        <h3 class="panel-title">
+          <img src="assets/camion.png" class="panel-icon" alt="RoRo">
+          RoRo - Véhicules ({{ declaration.totalRoRos }})
+        </h3>
+        <div class="panel-actions">
+          <button class="btn btn-primary" (click)="navigateToGestionRoRo()">
+           
+            Gérer les RoRo
+          </button>
+        </div>
+      </div>
+      
+      <div class="panel-content">
+        <div class="empty-state" *ngIf="!hasTabContent('roros')">
+          
+          <h4>Aucun RoRo</h4>
+          <p>Aucun véhicule RoRo n'a été déclaré. Créez d'abord un connaissement de type "RoRo".</p>
+          <button class="btn btn-primary" (click)="navigateToGestionConnaissement()" *ngIf="canAddElements()">
+          
+            Créer un connaissement RoRo
+          </button>
+        </div>
+        
+        <!-- Affichage en résumé avec navigation -->
+        <div class="roros-summary" *ngIf="hasTabContent('roros')">
+          <div 
+            class="summary-card"
+            *ngFor="let roro of getAllRoRos() | slice:0:5; trackBy: trackByRoRo"
+            (click)="viewRoRoDetails(roro)"
+          >
+            <div class="summary-info">
+              <h4>{{ roro.numeroVNM }}</h4>
+              <span>{{ getVehiculeDescription(roro) }}</span>
+              <div class="summary-details">
+                <small *ngIf="roro.poids">{{ roro.poids }} kg</small>
+                <small *ngIf="roro.nombreUnite">{{ roro.nombreUnite }} unité(s)</small>
+              </div>
+            </div>
+          </div>
+          
+          <div class="view-all-card" *ngIf="getAllRoRos().length > 5" (click)="navigateToGestionRoRo()">
+            <span class="view-all-icon">👁️</span>
+            <span>Voir tous les {{ getAllRoRos().length }} RoRo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Onglet Divers -->
+    <div class="tab-panel" *ngIf="activeTab === 'divers'">
+      <div class="panel-header">
+        <h3 class="panel-title">
+          <img src="assets/cargo-types.png" class="panel-icon" alt="Divers">
+          Marchandises Diverses ({{ declaration.totalDivers }})
+        </h3>
+        <div class="panel-actions">
+          <button class="btn btn-primary" (click)="navigateToGestionDivers()">
+            <span class="btn-icon"></span>
+            Gérer les marchandises
+          </button>
+        </div>
+      </div>
+      
+      <div class="panel-content">
+        <div class="empty-state" *ngIf="!hasTabContent('divers')">
+        
+          <h4>Aucune marchandise diverse</h4>
+          <p>Aucune marchandise diverse n'a été déclarée. Créez d'abord un connaissement de type "Divers".</p>
+          <button class="btn btn-primary" (click)="navigateToGestionConnaissement()" *ngIf="canAddElements()">
+            
+            Créer un connaissement divers
+          </button>
+        </div>
+        
+        <!-- Affichage en résumé avec navigation -->
+        <div class="divers-summary" *ngIf="hasTabContent('divers')">
+          <div 
+            class="summary-card"
+            *ngFor="let divers of getAllDivers() | slice:0:5; trackBy: trackByDivers"
+            (click)="viewDiversDetails(divers)"
+          >
+            <div class="summary-info">
+              <h4>{{ divers.codeMarchandise }}</h4>
+              <span class="nature-badge" [style.color]="getNatureMarchandiseColor(divers)">
+                {{ getNatureMarchandiseIcon(divers) }} {{ getNatureMarchandiseLabel(divers) }}
+              </span>
+              <div class="summary-details">
+                <small *ngIf="divers.poids">{{ divers.poids }} kg</small>
+                <small *ngIf="divers.volume">{{ divers.volume }} m³</small>
+              </div>
+            </div>
+          </div>
+          
+          <div class="view-all-card" *ngIf="getAllDivers().length > 5" (click)="navigateToGestionDivers()">
+            <span class="view-all-icon">👁️</span>
+            <span>Voir toutes les {{ getAllDivers().length }} marchandises</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+  </div>
+</div>

@@ -1,0 +1,318 @@
+<div class="terminal-detail-container">
+  <div class="content-wrapper">
+    <!-- En-tête avec navigation -->
+    <div class="page-header">
+      <div class="breadcrumb">
+        <a routerLink="/terminals" class="breadcrumb-link">Terminaux</a>
+        <span class="breadcrumb-separator">›</span>
+        <span class="breadcrumb-current">
+          {{ terminal?.designation || 'Chargement...' }}
+        </span>
+      </div>
+      
+      <div class="header-actions">
+        <button 
+          class="btn btn-outline"
+          (click)="refreshTerminal()"
+          title="Actualiser">
+          Actualiser
+        </button>
+        
+        <button 
+          class="btn btn-outline"
+          (click)="shareTerminal()"
+          title="Partager">
+          Partager
+        </button>
+        
+        <button 
+          class="btn btn-outline"
+          (click)="printTerminal()"
+          title="Imprimer">
+          Imprimer
+        </button>
+        
+        <button 
+          *ngIf="canEditTerminal()"
+          class="btn btn-primary"
+          (click)="editTerminal()">
+          Modifier
+        </button>
+      </div>
+    </div>
+
+    <!-- Message d'erreur -->
+    <div *ngIf="error" class="error-message">
+      {{ error }}
+      <div class="error-actions">
+        <button class="btn btn-sm btn-outline" (click)="goBackToList()">
+          Retour à la liste
+        </button>
+        <button *ngIf="terminalId" class="btn btn-sm btn-outline" (click)="refreshTerminal()">
+          Réessayer
+        </button>
+      </div>
+    </div>
+
+    <!-- Indicateur de chargement -->
+    <div *ngIf="loading" class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>Chargement des détails du terminal...</p>
+    </div>
+
+    <!-- Contenu principal -->
+    <div *ngIf="!loading && !error && terminal" class="terminal-content">
+      
+      <!-- En-tête du terminal -->
+      <div class="terminal-header">
+        <div class="terminal-title">
+          <h1 class="title">
+            {{ terminal.designation }}
+          </h1>
+          <div class="subtitle">
+            <span class="code">{{ terminal.code }}</span>
+<span class="port">{{ terminal.portCode }}</span>          </div>
+        </div>
+        
+        <div class="terminal-status">
+          <span 
+            class="status-badge"
+            [style.background-color]="getStatusColor(terminal.statut)"
+            [style.color]="'white'">
+            {{ getStatusDisplayName(terminal.statut) }}
+          </span>
+          <div class="status-info">
+            <small>Créé il y a {{ terminalAge }}</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statistiques rapides -->
+      <div class="quick-stats">
+        <div class="stat-card">
+          <div class="stat-content">
+            <div class="stat-value">{{ formatDimensions() }}</div>
+            <div class="stat-label">Dimensions (L×l×p)</div>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-content">
+            <div class="stat-value">{{ formatVolume(calculateVolume()) }}</div>
+            <div class="stat-label">Volume Total</div>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-content">
+            <div class="stat-value">{{ formatCapacity(terminal.capaciteMaximale) }}</div>
+            <div class="stat-label">Capacité Max</div>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-content">
+            <div class="stat-value" [style.color]="getEfficiencyColor(terminalEfficiency)">
+              {{ terminalEfficiency.toFixed(1) }}%
+            </div>
+            <div class="stat-label">Efficacité</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sections d'informations -->
+      <div class="info-sections">
+        
+        <!-- Informations générales -->
+        <div class="info-section">
+          <h2 class="section-title">
+            Informations Générales
+          </h2>
+          
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="label">Code Terminal</span>
+              <span class="value code">{{ terminal.code }}</span>
+            </div>
+            
+            <div class="info-item">
+              <span class="label">Désignation</span>
+              <span class="value">{{ terminal.designation }}</span>
+            </div>
+            
+            <div class="info-item">
+              <span class="label">Port d'attache</span>
+              <span class="value">
+                <button class="link-button" (click)="viewPortDetails()">
+                  {{ terminal.portDesignation }}
+                  <small>({{ terminal.portCode }})</small>
+                </button>
+              </span>
+            </div>
+            
+            <div class="info-item">
+              <span class="label">Type de Marchandise</span>
+              <span class="value">
+                <div class="cargo-type-info">
+                  {{ getCargoTypeDisplayName(terminal.cargoTypeCode) }}
+                </div>
+              </span>
+            </div>
+            
+            <div class="info-item" *ngIf="terminal.description">
+              <span class="label">Description</span>
+              <span class="value description">{{ terminal.description }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Caractéristiques techniques -->
+        <div class="info-section">
+          <h2 class="section-title">
+            Caractéristiques Techniques
+          </h2>
+          
+          <div class="technical-grid">
+            <div class="technical-card">
+              <h3>Dimensions</h3>
+              <div class="dimension-details">
+                <div class="dimension-item">
+                  <span class="dim-label">Longueur</span>
+                  <span class="dim-value">{{ formatNumber(terminal.longueur) }} m</span>
+                </div>
+                <div class="dimension-item">
+                  <span class="dim-label">Largeur</span>
+                  <span class="dim-value">{{ formatNumber(terminal.largeur) }} m</span>
+                </div>
+                <div class="dimension-item">
+                  <span class="dim-label">Profondeur</span>
+                  <span class="dim-value">{{ formatNumber(terminal.profondeur) }} m</span>
+                </div>
+                <div class="dimension-item total">
+                  <span class="dim-label">Volume total</span>
+                  <span class="dim-value">{{ formatVolume(calculateVolume()) }}</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="technical-card">
+              <h3>Capacité</h3>
+              <div class="capacity-details">
+                <div class="capacity-value">
+                  {{ formatCapacity(terminal.capaciteMaximale) }}
+                </div>
+                <div class="capacity-efficiency">
+                  <div class="efficiency-bar">
+                    <div 
+                      class="efficiency-fill"
+                      [style.width.%]="terminalEfficiency"
+                      [style.background-color]="getEfficiencyColor(terminalEfficiency)">
+                    </div>
+                  </div>
+                  <span class="efficiency-text">
+                    Efficacité: {{ terminalEfficiency.toFixed(1) }}%
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Équipements -->
+        <div class="info-section" *ngIf="terminal.equipements">
+          <h2 class="section-title">
+            Équipements et Infrastructure
+          </h2>
+          
+          <div class="equipment-content">
+            <p class="equipment-description">{{ terminal.equipements }}</p>
+          </div>
+        </div>
+
+        <!-- Informations de traçabilité -->
+        <div class="info-section">
+          <h2 class="section-title">
+            Historique et Traçabilité
+          </h2>
+          
+          <div class="trace-grid">
+            <div class="trace-item">
+              <span class="label">Date de création</span>
+              <span class="value">{{ formatDate(terminal.dateCreation) }}</span>
+            </div>
+            
+            <div class="trace-item" *ngIf="terminal.createdBy">
+              <span class="label">Créé par</span>
+              <span class="value">{{ terminal.createdBy }}</span>
+            </div>
+            
+            <div class="trace-item" *ngIf="terminal.dateModification">
+              <span class="label">Dernière modification</span>
+              <span class="value">{{ formatDate(terminal.dateModification) }}</span>
+            </div>
+            
+            <div class="trace-item" *ngIf="terminal.updatedBy">
+              <span class="label">Modifié par</span>
+              <span class="value">{{ terminal.updatedBy }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions contextuelles -->
+      <div class="contextual-actions">
+        <h2 class="section-title">
+          Actions Connexes
+        </h2>
+        
+        <div class="action-cards">
+          <button class="action-card" (click)="viewTerminalsInSamePort()">
+            <div class="action-content">
+              <h3>Autres terminaux du port</h3>
+              <p>Voir tous les terminaux de {{ terminal.portDesignation }}</p>
+            </div>
+          </button>
+          
+          <button class="action-card" (click)="viewSimilarTerminals()">
+            <div class="action-content">
+              <h3>Terminaux similaires</h3>
+              <p>Terminaux pour {{ getCargoTypeDisplayName(terminal.cargoTypeCode) }}</p>
+            </div>
+          </button>
+          
+          <button class="action-card" (click)="exportTerminalData()">
+            <div class="action-content">
+              <h3>Exporter les données</h3>
+              <p>Télécharger les informations en JSON</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Actions principales -->
+      <div class="main-actions">
+        <button 
+          class="btn btn-outline"
+          (click)="goBackToList()">
+          Retour à la liste
+        </button>
+        
+        <div class="action-group">
+          <button 
+            *ngIf="canEditTerminal()"
+            class="btn btn-primary"
+            (click)="editTerminal()">
+            Modifier le terminal
+          </button>
+          
+          <button 
+            *ngIf="canDeleteTerminal()"
+            class="btn btn-danger"
+            (click)="deleteTerminal()">
+            Supprimer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

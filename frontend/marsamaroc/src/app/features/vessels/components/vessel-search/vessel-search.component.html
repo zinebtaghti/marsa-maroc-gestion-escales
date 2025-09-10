@@ -1,0 +1,297 @@
+<!-- src/app/features/vessels/components/vessel-search/vessel-search.component.html -->
+<div class="vessel-search-container">
+  <!-- En-tête -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <span class="icon">🔍</span>
+        Recherche de Navires
+      </h1>
+      <p class="page-description">
+        Trouvez rapidement un navire par nom, numéro LLOYD ou critères avancés
+      </p>
+    </div>
+  </div>
+
+  <!-- Messages d'erreur -->
+  <div *ngIf="error" class="alert alert-error">
+    <span class="alert-icon">❌</span>
+    {{ error }}
+    <button class="alert-close" (click)="error = null">×</button>
+  </div>
+
+  <!-- Formulaire de recherche -->
+  <div class="search-form-container">
+    <form [formGroup]="searchForm" class="search-form">
+      
+      <!-- Recherche rapide -->
+      <div class="search-section">
+        <h3 class="section-title">
+          <span class="section-icon">⚡</span>
+          Recherche rapide
+        </h3>
+        
+        <div class="quick-search-row">
+          <div class="form-group">
+            <label for="name" class="form-label">Nom du navire</label>
+            <input
+              type="text"
+              id="name"
+              formControlName="name"
+              class="form-input"
+              placeholder="Ex: MSC Splendida">
+            <div class="field-help">Recherche automatique dès 2 caractères</div>
+          </div>
+
+          <div class="form-group">
+            <label for="lloydNumber" class="form-label">Numéro LLOYD</label>
+            <input
+              type="text"
+              id="lloydNumber"
+              formControlName="lloydNumber"
+              class="form-input"
+              placeholder="Ex: LLOYD123456789">
+            <div class="field-help">Recherche automatique dès 3 caractères</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recherche par catégorie -->
+      <div class="search-section">
+        <h3 class="section-title">
+          <span class="section-icon">📊</span>
+          Recherche par catégorie
+        </h3>
+        
+        <div class="category-search-row">
+          <div class="form-group">
+            <label for="category" class="form-label">Catégorie de taille</label>
+            <select
+              id="category"
+              formControlName="category"
+              class="form-select"
+              (change)="onSearchByCategory()">
+              <option *ngFor="let cat of sizeCategories" [value]="cat.value">
+                {{ cat.label }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="maxDraft" class="form-label">Tirant d'eau compatible (m)</label>
+            <div class="input-with-button">
+              <input
+                type="number"
+                id="maxDraft"
+                formControlName="maxDraft"
+                class="form-input"
+                placeholder="Ex: 15.5"
+                step="0.1"
+                min="0">
+              <button
+                type="button"
+                class="btn-search"
+                (click)="onSearchByDraft()"
+                [disabled]="!searchForm.get('maxDraft')?.value">
+                Rechercher
+              </button>
+            </div>
+            <div class="field-help">Navires pouvant naviguer dans cette profondeur</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recherche avancée -->
+      <div class="search-section">
+        <h3 class="section-title">
+          <span class="section-icon">🔧</span>
+          Recherche avancée
+        </h3>
+        
+        <div class="advanced-search-grid">
+          <div class="form-group">
+            <label for="minLength" class="form-label">Longueur minimale (m)</label>
+            <input
+              type="number"
+              id="minLength"
+              formControlName="minLength"
+              class="form-input"
+              placeholder="Ex: 100"
+              min="0"
+              step="0.1">
+          </div>
+
+          <div class="form-group">
+            <label for="maxLength" class="form-label">Longueur maximale (m)</label>
+            <input
+              type="number"
+              id="maxLength"
+              formControlName="maxLength"
+              class="form-input"
+              placeholder="Ex: 300"
+              min="0"
+              step="0.1">
+          </div>
+        </div>
+
+        <div class="search-actions">
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="onAdvancedSearch()"
+            [disabled]="loading">
+            <span class="btn-icon">🔍</span>
+            Recherche avancée
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="loadAllVessels()"
+            [disabled]="loading">
+            <span class="btn-icon">📋</span>
+            Tous les navires
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-outline"
+            (click)="resetForm()"
+            [disabled]="loading">
+            <span class="btn-icon">🔄</span>
+            Réinitialiser
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Indicateur de chargement -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="loading-spinner"></div>
+    <p>Recherche en cours...</p>
+  </div>
+
+  <!-- Résultats de recherche -->
+  <div *ngIf="searchPerformed && !loading" class="results-container">
+    <div class="results-header">
+      <h3 class="results-title">
+        <span class="results-icon">📋</span>
+        Résultats de recherche
+      </h3>
+      <div class="results-summary">
+        <span class="results-count">{{ resultsSummary }}</span>
+        <div *ngIf="hasActiveFilters" class="active-filters">
+          <span class="filter-indicator">🔍 Filtres actifs</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Liste des résultats -->
+    <div *ngIf="searchResults.length > 0" class="results-list">
+      <div 
+        *ngFor="let vessel of searchResults" 
+        class="vessel-result-card"
+        (click)="navigateToDetail(vessel.id)">
+        
+        <div class="vessel-header">
+          <div class="vessel-identity">
+            <h4 class="vessel-name">{{ vessel.name }}</h4>
+            <div class="vessel-lloyd">{{ vessel.lloydNumber }}</div>
+          </div>
+          <div class="vessel-category">
+            <span class="category-badge" [class]="getSizeCategoryClass(vessel)">
+              {{ getSizeCategory(vessel) }}
+            </span>
+          </div>
+        </div>
+
+        <div class="vessel-details">
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label">Longueur:</span>
+              <span class="detail-value">{{ vessel.length }}m</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Largeur:</span>
+              <span class="detail-value">{{ vessel.width }}m</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Tirant d'eau:</span>
+              <span class="detail-value">{{ vessel.maxDraft }}m</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Surface:</span>
+              <span class="detail-value">{{ (vessel.length * vessel.width) | number:'1.0-0' }}m²</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="vessel-meta">
+          <div class="meta-item">
+            <span class="meta-label">Créé le:</span>
+            <span class="meta-value">{{ formatDate(vessel.createdAt) }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Par:</span>
+            <span class="meta-value">{{ vessel.createdBy }}</span>
+          </div>
+        </div>
+
+        <div class="vessel-actions">
+          <button class="action-link" (click)="navigateToDetail(vessel.id); $event.stopPropagation()">
+            Voir les détails →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Message si aucun résultat -->
+    <div *ngIf="searchResults.length === 0" class="no-results">
+      <div class="no-results-icon">🚢</div>
+      <h3>Aucun navire trouvé</h3>
+      <p>Aucun navire ne correspond à vos critères de recherche.</p>
+      <div class="no-results-suggestions">
+        <h4>Suggestions :</h4>
+        <ul>
+          <li>Vérifiez l'orthographe des termes de recherche</li>
+          <li>Utilisez des critères moins restrictifs</li>
+          <li>Essayez une recherche par catégorie</li>
+          <li>Consultez tous les navires disponibles</li>
+        </ul>
+        <button class="btn btn-primary" (click)="loadAllVessels()">
+          <span class="btn-icon">📋</span>
+          Voir tous les navires
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message d'aide initial -->
+  <div *ngIf="!searchPerformed && !loading" class="help-container">
+    <div class="help-content">
+      <div class="help-icon">💡</div>
+      <h3>Comment rechercher un navire ?</h3>
+      <div class="help-methods">
+        <div class="help-method">
+          <h4>⚡ Recherche rapide</h4>
+          <p>Saisissez le nom du navire ou son numéro LLOYD pour une recherche instantanée.</p>
+        </div>
+        <div class="help-method">
+          <h4>📊 Par catégorie</h4>
+          <p>Filtrez par taille de navire ou compatibilité avec un tirant d'eau.</p>
+        </div>
+        <div class="help-method">
+          <h4>🔧 Recherche avancée</h4>
+          <p>Combinez plusieurs critères pour une recherche précise.</p>
+        </div>
+      </div>
+      <div class="help-actions">
+        <button class="btn btn-primary" (click)="loadAllVessels()">
+          <span class="btn-icon">📋</span>
+          Afficher tous les navires
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,514 @@
+// port-form.component.scss - Style Marsa Maroc
+
+.port-form-container {
+  min-height: 100vh;
+ background: 
+    linear-gradient(to bottom, 
+      #2C5282 0%, 
+      #2C5282 35%, 
+      #7BB3F0 35%, 
+      #7BB3F0 100%
+    );
+  padding: 20px 0;
+  
+  // Assurer que le contenu commence sous la navbar
+  padding-top: 90px; // 70px navbar + 20px d'espace
+  margin-top: 0;
+  
+  // Alternative: utiliser la classe globale
+  // Si vous utilisez .main-content dans votre template
+  &.main-content {
+    margin-top: 70px;
+    padding-top: 20px;
+  }
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding: 25px 30px;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  border-radius: 16px;
+  box-shadow: 
+    0 4px 20px rgba(37, 99, 235, 0.1),
+    0 1px 3px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(59, 130, 246, 0.1);
+
+  h1 {
+    color: #1e40af;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 0;
+    text-shadow: 0 1px 2px rgba(30, 64, 175, 0.1);
+  }
+}
+
+.loading-indicator {
+  text-align: center;
+  padding: 50px;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  border-radius: 16px;
+  box-shadow: 
+    0 4px 20px rgba(37, 99, 235, 0.1),
+    0 1px 3px rgba(0, 0, 0, 0.05);
+  margin-bottom: 20px;
+  border: 1px solid rgba(59, 130, 246, 0.1);
+
+  .spinner {
+    width: 45px;
+    height: 45px;
+    margin: 0 auto 20px;
+    border: 4px solid rgba(37, 99, 235, 0.1);
+    border-top: 4px solid #2563eb;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  p {
+    color: #475569;
+    margin: 0;
+    font-weight: 500;
+  }
+}
+
+.error-banner, .success-banner {
+  padding: 18px 25px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  backdrop-filter: blur(10px);
+
+  p {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.error-banner {
+  background: linear-gradient(135deg, rgba(248, 113, 113, 0.1) 0%, rgba(252, 165, 165, 0.05) 100%);
+  border: 1px solid rgba(248, 113, 113, 0.2);
+  color: #dc2626;
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.1);
+}
+
+.success-banner {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(74, 222, 128, 0.05) 100%);
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  color: #16a34a;
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.1);
+}
+
+.port-form {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  border-radius: 16px;
+  box-shadow: 
+    0 8px 32px rgba(37, 99, 235, 0.08),
+    0 2px 8px rgba(0, 0, 0, 0.04);
+  padding: 35px;
+  margin-bottom: 30px;
+  border: 1px solid rgba(59, 130, 246, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  margin-bottom: 35px;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+
+  &.full-width {
+    grid-column: 1 / -1;
+  }
+
+  label {
+    font-weight: 700;
+    color: #1e40af;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .form-control {
+    padding: 15px 20px;
+    border: 2px solid rgba(59, 130, 246, 0.2);
+    border-radius: 12px;
+    font-size: 1rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: linear-gradient(135deg, #ffffff 0%, #fafbff 100%);
+    font-weight: 500;
+    color: #1e293b;
+
+    &::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 
+        0 0 0 4px rgba(37, 99, 235, 0.1),
+        0 2px 8px rgba(37, 99, 235, 0.15);
+      transform: translateY(-1px);
+    }
+
+    &[readonly] {
+      background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+      color: #64748b;
+      cursor: not-allowed;
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    &.error {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    }
+  }
+
+  .form-help {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-top: 8px;
+    font-weight: 500;
+    background: rgba(59, 130, 246, 0.05);
+    padding: 8px 12px;
+    border-radius: 8px;
+    border-left: 3px solid #3b82f6;
+  }
+
+  .error-message {
+    color: #ef4444;
+    font-size: 0.85rem;
+    margin-top: 8px;
+    font-weight: 600;
+    background: rgba(239, 68, 68, 0.05);
+    padding: 8px 12px;
+    border-radius: 8px;
+    border-left: 3px solid #ef4444;
+
+    div {
+      margin-bottom: 4px;
+      
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+}
+
+.form-actions {
+  display: flex;
+  gap: 20px;
+  justify-content: flex-end;
+  padding-top: 25px;
+  border-top: 2px solid rgba(59, 130, 246, 0.1);
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+  }
+}
+
+.btn {
+  padding: 14px 28px;
+  border-radius: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 2px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 140px;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  &:not(:disabled):hover {
+    transform: translateY(-2px);
+  }
+
+  &.btn-primary {
+    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+    color: white;
+    border-color: #2563eb;
+    box-shadow: 
+      0 4px 15px rgba(37, 99, 235, 0.3),
+      0 2px 5px rgba(0, 0, 0, 0.1);
+
+    &:hover:not(:disabled) {
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+      border-color: #1d4ed8;
+      box-shadow: 
+        0 6px 20px rgba(37, 99, 235, 0.4),
+        0 3px 8px rgba(0, 0, 0, 0.15);
+    }
+  }
+
+  &.btn-secondary {
+    background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+    color: white;
+    border-color: #64748b;
+    box-shadow: 
+      0 4px 15px rgba(100, 116, 139, 0.3),
+      0 2px 5px rgba(0, 0, 0, 0.1);
+
+    &:hover:not(:disabled) {
+      background: linear-gradient(135deg, #475569 0%, #334155 100%);
+      border-color: #475569;
+      box-shadow: 
+        0 6px 20px rgba(100, 116, 139, 0.4),
+        0 3px 8px rgba(0, 0, 0, 0.15);
+    }
+  }
+
+  &.btn-outline {
+    background: rgba(255, 255, 255, 0.8);
+    color: #374151;
+    border-color: rgba(59, 130, 246, 0.3);
+    backdrop-filter: blur(10px);
+    box-shadow: 
+      0 2px 8px rgba(59, 130, 246, 0.1),
+      0 1px 3px rgba(0, 0, 0, 0.05);
+
+    &:hover:not(:disabled) {
+      background: rgba(59, 130, 246, 0.1);
+      border-color: #3b82f6;
+      color: #1e40af;
+      box-shadow: 
+        0 4px 15px rgba(59, 130, 246, 0.2),
+        0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+  }
+}
+
+.spinner-inline {
+  width: 18px;
+  height: 18px;
+  border: 2px solid transparent;
+  border-top: 2px solid currentColor;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.code-helper {
+  background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+  border-radius: 16px;
+  box-shadow: 
+    0 4px 20px rgba(59, 130, 246, 0.1),
+    0 1px 3px rgba(0, 0, 0, 0.05);
+  padding: 30px;
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  border-left: 5px solid #3b82f6;
+
+  h3 {
+    color: #1e40af;
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  p {
+    color: #475569;
+    margin-bottom: 18px;
+    line-height: 1.7;
+    font-weight: 500;
+  }
+
+  ul {
+    color: #475569;
+    margin-bottom: 18px;
+    padding-left: 25px;
+
+    li {
+      margin-bottom: 10px;
+      line-height: 1.6;
+      font-weight: 500;
+
+      strong {
+        color: #1e40af;
+        font-weight: 700;
+      }
+    }
+  }
+
+  // Style spécial pour les exemples
+  ul:last-of-type {
+    background: rgba(59, 130, 246, 0.05);
+    padding: 15px 15px 15px 40px;
+    border-radius: 8px;
+    border-left: 3px solid #3b82f6;
+
+    li {
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+      background: rgba(255, 255, 255, 0.7);
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+  }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+// Animations d'entrée
+.port-form {
+  animation: slideInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.form-header {
+  animation: slideInDown 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.code-helper {
+  animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+}
+
+@keyframes slideInUp {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInDown {
+  from {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .port-form-container {
+    padding: 15px 0;
+  }
+
+  .container {
+    padding: 0 15px;
+  }
+
+  .form-header {
+    flex-direction: column;
+    gap: 20px;
+    text-align: center;
+    padding: 20px 25px;
+
+    h1 {
+      font-size: 1.6rem;
+    }
+  }
+
+  .port-form {
+    padding: 25px 20px;
+  }
+
+  .code-helper {
+    padding: 25px 20px;
+  }
+
+  .form-grid {
+    gap: 20px;
+  }
+
+  .form-actions {
+    gap: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .port-form-container {
+    padding: 10px 0;
+  }
+
+  .form-header h1 {
+    font-size: 1.4rem;
+  }
+
+  .btn {
+    padding: 12px 24px;
+    min-width: 120px;
+    font-size: 0.9rem;
+  }
+
+  .port-form {
+    padding: 20px 15px;
+  }
+
+  .form-control {
+    padding: 12px 16px;
+  }
+
+  .form-actions {
+    padding-top: 20px;
+  }
+}
+
+// États focus améliorés pour l'accessibilité
+.btn:focus,
+.form-control:focus {
+  outline: 2px solid #f97316;
+  outline-offset: 2px;
+}
+
+// Micro-interactions
+.form-group:hover .form-control:not(:focus):not([readonly]) {
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+.btn:active {
+  transform: translateY(0px) !important;
+}

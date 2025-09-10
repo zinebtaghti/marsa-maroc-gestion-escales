@@ -1,0 +1,331 @@
+<!-- src/app/features/cargo-types/components/cargo-type-search/cargo-type-search.component.html -->
+
+<div class="cargo-type-search-container">
+  <!-- Header -->
+  <div class="search-header">
+    <div class="header-content">
+      <div class="header-title">
+        <h1>🔍 Recherche Avancée</h1>
+        <p class="subtitle">Trouvez rapidement les types de cargaison recherchés</p>
+      </div>
+      
+      <div class="header-actions">
+        <button class="btn btn-outline" routerLink="/cargo-types">
+          <span class="icon">📋</span>
+          Liste complète
+        </button>
+        
+        <button 
+          class="btn btn-secondary"
+          (click)="exportSearchResults()"
+          [disabled]="!searchResults.length"
+          title="Exporter les résultats">
+          <span class="icon">📊</span>
+          Exporter
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulaire de recherche -->
+  <div class="search-form-container">
+    <div class="search-form">
+      
+      <!-- Recherche textuelle principale -->
+      <div class="search-main">
+        <div class="search-input-container">
+          <span class="search-icon">🔍</span>
+          <input 
+            type="text"
+            [(ngModel)]="filters.searchTerm"
+            (input)="onSearchChange()"
+            placeholder="Rechercher par désignation, code ou description..."
+            class="search-input">
+          <button 
+            *ngIf="filters.searchTerm"
+            class="clear-search-btn"
+            (click)="clearSearchTerm()"
+            title="Effacer">
+            ✕
+          </button>
+        </div>
+        
+        <!-- Suggestions de recherche -->
+        <div class="search-suggestions" *ngIf="getSearchSuggestions().length > 0">
+          <button 
+            *ngFor="let suggestion of getSearchSuggestions()"
+            class="suggestion-btn"
+            (click)="filters.searchTerm = suggestion; onSearchChange()">
+            {{ suggestion }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtres avancés -->
+      <div class="advanced-filters">
+        <div class="filters-header">
+          <h3>🎯 Filtres Avancés</h3>
+          <button 
+            class="clear-filters-btn"
+            (click)="clearAllFilters()"
+            [disabled]="searchStats.activeFiltersCount === 0">
+            Réinitialiser ({{ searchStats.activeFiltersCount }})
+          </button>
+        </div>
+        
+        <div class="filters-grid">
+          <!-- Filtre par code -->
+          <div class="filter-group">
+            <label class="filter-label">
+              <span class="label-icon">🏷️</span>
+              Code de cargaison
+            </label>
+            <select 
+              [(ngModel)]="filters.selectedCode"
+              (change)="onFilterChange()"
+              class="filter-select">
+              <option value="ALL">Tous les codes</option>
+              <option 
+                *ngFor="let code of cargoTypeCodes" 
+                [value]="code">
+                {{ getCargoTypeIcon(code) }} {{ getCargoTypeLabel(code) }}
+              </option>
+            </select>
+          </div>
+          
+          <!-- Filtre par créateur -->
+          <div class="filter-group">
+            <label class="filter-label">
+              <span class="label-icon">👤</span>
+              Créé par
+            </label>
+            <select 
+              [(ngModel)]="filters.createdByFilter"
+              (change)="onFilterChange()"
+              class="filter-select">
+              <option value="">Tous les créateurs</option>
+              <option 
+                *ngFor="let creator of availableCreators" 
+                [value]="creator">
+                {{ creator }}
+              </option>
+            </select>
+          </div>
+          
+          <!-- Filtre par date de création (début) -->
+          <div class="filter-group">
+            <label class="filter-label">
+              <span class="label-icon">📅</span>
+              Créé après le
+            </label>
+            <input 
+              type="date"
+              [(ngModel)]="filters.dateFromFilter"
+              (change)="onFilterChange()"
+              class="filter-input">
+          </div>
+          
+          <!-- Filtre par date de création (fin) -->
+          <div class="filter-group">
+            <label class="filter-label">
+              <span class="label-icon">📅</span>
+              Créé avant le
+            </label>
+            <input 
+              type="date"
+              [(ngModel)]="filters.dateToFilter"
+              (change)="onFilterChange()"
+              class="filter-input">
+          </div>
+        </div>
+      </div>
+      
+      <!-- Boutons d'action -->
+      <div class="search-actions">
+        <button 
+          class="btn btn-primary search-btn"
+          (click)="performSearch()"
+          [disabled]="searching">
+          <span class="icon" [class.spinning]="searching">
+            {{ searching ? '⏳' : '🔍' }}
+          </span>
+          {{ searching ? 'Recherche...' : 'Rechercher' }}
+        </button>
+        
+        <button 
+          class="btn btn-outline"
+          (click)="clearAllFilters()">
+          <span class="icon">🗑️</span>
+          Tout effacer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistiques de recherche -->
+  <div class="search-stats" *ngIf="hasSearched">
+    <div class="stats-content">
+      <div class="stat-item">
+        <span class="stat-number">{{ searchStats.found }}</span>
+        <span class="stat-label">résultat(s) trouvé(s)</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number">{{ searchStats.total }}</span>
+        <span class="stat-label">total</span>
+      </div>
+      <div class="stat-item" *ngIf="searchStats.hasActiveFilters">
+        <span class="stat-number">{{ searchStats.activeFiltersCount }}</span>
+        <span class="stat-label">filtre(s) actif(s)</span>
+      </div>
+    </div>
+    
+    <!-- Options de tri -->
+    <div class="sort-options">
+      <label class="sort-label">Trier par:</label>
+      <button 
+        class="sort-btn"
+        [class.active]="sortField === 'designation'"
+        (click)="sortBy('designation')">
+        Désignation {{ getSortIcon('designation') }}
+      </button>
+      <button 
+        class="sort-btn"
+        [class.active]="sortField === 'code'"
+        (click)="sortBy('code')">
+        Code {{ getSortIcon('code') }}
+      </button>
+      <button 
+        class="sort-btn"
+        [class.active]="sortField === 'createdAt'"
+        (click)="sortBy('createdAt')">
+        Date {{ getSortIcon('createdAt') }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Messages d'état -->
+  <div *ngIf="loading" class="loading-message">
+    <div class="spinner"></div>
+    <span>Chargement des données...</span>
+  </div>
+
+  <div *ngIf="error" class="error-message">
+    <span class="error-icon">❌</span>
+    <span>{{ error }}</span>
+  </div>
+
+  <div *ngIf="searching" class="searching-message">
+    <div class="search-spinner"></div>
+    <span>Recherche en cours...</span>
+  </div>
+
+  <!-- Résultats de recherche -->
+  <div *ngIf="hasSearched && !searching && !loading" class="search-results">
+    
+    <!-- Message si aucun résultat -->
+    <div *ngIf="searchResults.length === 0" class="no-results">
+      <div class="no-results-icon">🔍</div>
+      <h3>Aucun résultat trouvé</h3>
+      <p>Essayez de modifier vos critères de recherche ou utilisez moins de filtres.</p>
+      <button class="btn btn-outline" (click)="clearAllFilters()">
+        Réinitialiser les filtres
+      </button>
+    </div>
+
+    <!-- Grille des résultats -->
+    <div class="results-grid" *ngIf="searchResults.length > 0">
+      <div 
+        *ngFor="let cargoType of paginatedResults"
+        class="result-card"
+        (click)="onResultCardClick($event, cargoType)">
+        
+        <!-- Badge du type -->
+        <div class="card-badge" [style.background-color]="getCargoTypeColor(cargoType.code)">
+          <span class="badge-icon">{{ getCargoTypeIcon(cargoType.code) }}</span>
+          <span class="badge-code">{{ cargoType.code }}</span>
+        </div>
+        
+        <!-- Contenu -->
+        <div class="card-content">
+          <h3 class="result-title">{{ cargoType.designation }}</h3>
+          <p class="result-description">
+            <span *ngIf="cargoType.description">{{ cargoType.description }}</span>
+            <span *ngIf="!cargoType.description" class="no-description">
+              Aucune description disponible
+            </span>
+          </p>
+          
+          <div class="result-meta">
+            <span class="meta-item">
+              <span class="meta-icon">👤</span>
+              {{ cargoType.createdBy }}
+            </span>
+            <span class="meta-item">
+              <span class="meta-icon">📅</span>
+              {{ formatDate(cargoType.createdAt) }}
+            </span>
+          </div>
+        </div>
+        
+        <!-- Actions -->
+        <div class="card-actions">
+          <button class="action-btn view-btn" title="Voir les détails">
+            👁️
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container" *ngIf="totalPages > 1">
+      <div class="pagination-info">
+        Affichage de {{ (currentPage - 1) * itemsPerPage + 1 }} à 
+        {{ Math.min(currentPage * itemsPerPage, searchResults.length) }} sur {{ searchResults.length }} résultats
+      </div>
+      
+      <div class="pagination-controls">
+        <button 
+          class="pagination-btn"
+          [disabled]="currentPage === 1"
+          (click)="onPageChange(currentPage - 1)">
+          ⬅️
+        </button>
+        
+        <button 
+          *ngFor="let page of [].constructor(totalPages); let i = index"
+          class="pagination-btn page-number"
+          [class.active]="currentPage === i + 1"
+          [class.hidden]="totalPages > 7 && Math.abs(currentPage - (i + 1)) > 2 && i + 1 !== 1 && i + 1 !== totalPages"
+          (click)="onPageChange(i + 1)">
+          {{ i + 1 }}
+        </button>
+        
+        <button 
+          class="pagination-btn"
+          [disabled]="currentPage === totalPages"
+          (click)="onPageChange(currentPage + 1)">
+          ➡️
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message d'invitation à rechercher -->
+  <div *ngIf="!hasSearched && !loading" class="search-invitation">
+    <div class="invitation-icon">🔍</div>
+    <h3>Recherche Avancée</h3>
+    <p>
+      Utilisez les filtres ci-dessus pour rechercher des types de cargaison spécifiques.
+      Vous pouvez combiner plusieurs critères pour affiner vos résultats.
+    </p>
+    <div class="search-tips">
+      <h4>💡 Conseils de recherche :</h4>
+      <ul>
+        <li>Utilisez des mots-clés dans la désignation ou la description</li>
+        <li>Filtrez par code pour des types spécifiques (CNT, ROR, DIV)</li>
+        <li>Recherchez par créateur pour voir qui a ajouté quoi</li>
+        <li>Utilisez les filtres de date pour des recherches temporelles</li>
+      </ul>
+    </div>
+  </div>
+</div>

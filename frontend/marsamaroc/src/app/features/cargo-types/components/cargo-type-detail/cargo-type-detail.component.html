@@ -1,0 +1,253 @@
+<div class="cargo-type-detail-container">
+  <div class="content-wrapper">
+    <!-- Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-info">
+          <h1 class="page-title">
+            Détails du Type de Cargaison
+          </h1>
+          <p class="page-subtitle">
+            Informations complètes et traçabilité du type de cargaison
+          </p>
+        </div>
+        
+        <div class="header-actions">
+          <button 
+            class="btn btn-primary" 
+            [routerLink]="['/cargo-types/edit', cargoType?.id]"
+            title="Modifier">
+            Modifier
+          </button>
+          
+          <button class="btn btn-secondary" (click)="onRefresh()" title="Actualiser">
+            Actualiser
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation breadcrumb -->
+    <div class="breadcrumb-container">
+      <nav class="breadcrumb">
+        <a routerLink="/cargo-types" class="breadcrumb-link">Types de Cargaison</a>
+        <span class="breadcrumb-separator">></span>
+        <span class="breadcrumb-current">
+          {{ cargoType ? cargoType.designation : 'Détails' }}
+        </span>
+      </nav>
+    </div>
+
+    <!-- Messages d'état -->
+    <div class="error-message" *ngIf="error">
+      {{ error }}
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-section" *ngIf="loading">
+      <div class="spinner"></div>
+      <p>Chargement du type de cargaison...</p>
+    </div>
+
+    <!-- Contenu principal -->
+    <div class="detail-content" *ngIf="!loading && !error && cargoType">
+      
+      <!-- Section principale avec badge -->
+      <div class="main-info-container">
+        <div class="cargo-badge-section">
+          <div class="cargo-type-badge" [style.background-color]="getCargoTypeColor(cargoType.code)">
+            <div class="badge-content">
+              <span class="cargo-code">{{ cargoType.code }}</span>
+              <span class="cargo-label">{{ getCargoTypeLabel(cargoType.code) }}</span>
+            </div>
+          </div>
+          
+          <div class="cargo-main-info">
+            <h2 class="cargo-designation">{{ cargoType.designation }}</h2>
+            <p class="cargo-id">ID: #{{ cargoType.id }}</p>
+            <div class="cargo-description" *ngIf="cargoType.description">
+              {{ cargoType.description }}
+            </div>
+            <div class="cargo-description no-data" *ngIf="!cargoType.description">
+              Aucune description disponible
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grille de détails -->
+      <div class="detail-sections-container">
+        
+        <!-- Informations principales -->
+        <div class="detail-section">
+          <div class="section-header">
+            <h3 class="section-title">Informations Principales</h3>
+          </div>
+          
+          <div class="section-content">
+            <div class="info-grid">
+              <div class="info-item">
+                <label class="info-label">Code:</label>
+                <div class="info-value">
+                  <span class="code-badge" [style.background-color]="getCargoTypeColor(cargoType.code)">
+                    {{ cargoType.code }}
+                  </span>
+                </div>
+              </div>
+              
+              <div class="info-item">
+                <label class="info-label">Désignation:</label>
+                <div class="info-value designation-value">{{ cargoType.designation }}</div>
+              </div>
+              
+              <div class="info-item">
+                <label class="info-label">Type:</label>
+                <div class="info-value">
+                  <span class="type-label">
+                    {{ getCargoTypeLabel(cargoType.code) }}
+                  </span>
+                </div>
+              </div>
+              
+              <div class="info-item">
+                <label class="info-label">Statut:</label>
+                <div class="info-value">
+                  <span class="status-badge active">Actif</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Informations de traçabilité -->
+        <div class="detail-section">
+          <div class="section-header">
+            <h3 class="section-title">Informations de Traçabilité</h3>
+          </div>
+          
+          <div class="section-content">
+            <!-- Création -->
+            <div class="audit-section creation">
+              <div class="audit-header">
+                <span class="audit-title">Création</span>
+              </div>
+              <div class="audit-content">
+                <div class="audit-row">
+                  <label>Créé par:</label>
+                  <span class="user-name">{{ cargoType.createdBy }}</span>
+                </div>
+                <div class="audit-row">
+                  <label>Date de création:</label>
+                  <span class="date-time">{{ formatDate(cargoType.createdAt) }}</span>
+                </div>
+                <div class="audit-row">
+                  <label>Il y a:</label>
+                  <span class="relative-time">{{ getRelativeTime(cargoType.createdAt) }}</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Modification -->
+            <div class="audit-section modification" *ngIf="cargoType.updatedAt">
+              <div class="audit-header">
+                <span class="audit-title">Dernière Modification</span>
+              </div>
+              <div class="audit-content">
+                <div class="audit-row">
+                  <label>Modifié par:</label>
+                  <span class="user-name">{{ cargoType.updatedBy || 'N/A' }}</span>
+                </div>
+                <div class="audit-row">
+                  <label>Date de modification:</label>
+                  <span class="date-time">{{ formatDate(cargoType.updatedAt) }}</span>
+                </div>
+                <div class="audit-row">
+                  <label>Il y a:</label>
+                  <span class="relative-time">{{ getRelativeTime(cargoType.updatedAt) }}</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="audit-section no-modification" *ngIf="!cargoType.updatedAt">
+              <div class="audit-header">
+                <span class="audit-title">Aucune Modification</span>
+              </div>
+              <p class="no-modification-text">
+                Ce type de cargaison n'a jamais été modifié depuis sa création.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions rapides -->
+        <div class="detail-section">
+          <div class="section-header">
+            <h3 class="section-title">Actions Rapides</h3>
+          </div>
+          
+          <div class="section-content">
+            <div class="quick-actions-grid">
+              <button class="quick-action" routerLink="/cargo-types">
+                <span class="action-label">Retour à la liste</span>
+              </button>
+              
+              <button class="quick-action" routerLink="/cargo-types/search">
+                <span class="action-label">Rechercher</span>
+              </button>
+              
+              <button 
+                *ngIf="canEdit"
+                class="quick-action"
+                [routerLink]="['/cargo-types/edit', cargoType.id]">
+                <span class="action-label">Modifier</span>
+              </button>
+              
+              <button class="quick-action" (click)="exportCargoTypeInfo()">
+                <span class="action-label">Exporter</span>
+              </button>
+              
+              <button 
+                *ngIf="canDelete"
+                class="quick-action danger"
+                (click)="onDelete()">
+                <span class="action-label">Supprimer</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="detail-section stats-section">
+          <div class="section-header">
+            <h3 class="section-title">Statistiques</h3>
+          </div>
+          
+          <div class="section-content">
+            <div class="stats-grid">
+              <div class="stat-item">
+                <div class="stat-value">{{ cargoType.code }}</div>
+                <div class="stat-label">Code Unique</div>
+              </div>
+              
+              <div class="stat-item">
+                <div class="stat-value">Actif</div>
+                <div class="stat-label">Statut</div>
+              </div>
+              
+              <div class="stat-item">
+                <div class="stat-value">{{ getCargoTypeLabel(cargoType.code) }}</div>
+                <div class="stat-label">Catégorie</div>
+              </div>
+              
+              <div class="stat-item">
+                <div class="stat-value">#{{ cargoType.id }}</div>
+                <div class="stat-label">Identifiant</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,4 @@
+<app-navigation-bar *ngIf="showNavigation"></app-navigation-bar>
+<main class="main-content" [class.with-navbar]="showNavigation">
+  <router-outlet></router-outlet>
+</main>

@@ -1,0 +1,247 @@
+<div class="profile-container">
+  <div class="profile-header">
+    <h2>Mon Profil</h2>
+    <p>Gérez vos informations personnelles et paramètres de sécurité</p>
+  </div>
+
+  <!-- Error/Success Messages -->
+  <div class="alert alert-success" *ngIf="success" (click)="clearMessages()">
+    <i class="fas fa-check-circle"></i> {{ success }}
+  </div>
+  <div class="alert alert-error" *ngIf="error" (click)="clearMessages()">
+    <i class="fas fa-exclamation-circle"></i> {{ error }}
+  </div>
+
+  <div class="profile-content">
+    <!-- Photo de profil -->
+    <div class="profile-picture-section">
+      <div class="picture-wrapper">
+        <img 
+          [src]="previewUrl || profilePicture || '/assets/images/default-avatar.png'" 
+          alt="Photo de profil"
+          class="profile-picture"
+        >
+      </div>
+      <div class="picture-overlay">
+        <label for="file-input" class="action-icon" title="Modifier la photo">
+          📷
+        </label>
+        <button 
+          *ngIf="profilePicture" 
+          class="action-icon" 
+          (click)="deleteProfilePicture()"
+          title="Supprimer la photo">
+          🗑️
+        </button>
+      </div>
+      <input 
+        id="file-input" 
+        type="file" 
+        accept="image/*" 
+        (change)="onFileSelected($event)"
+        style="display: none;"
+      >
+      <div class="picture-actions" *ngIf="selectedFile">
+        <button 
+          class="btn btn-primary" 
+          (click)="uploadProfilePicture()" 
+          [disabled]="loading">
+          <i class="fas fa-upload"></i> Mettre à jour
+        </button>
+        <button 
+          class="btn btn-secondary" 
+          (click)="selectedFile = null; previewUrl = null">
+          <i class="fas fa-times"></i> Annuler
+        </button>
+      </div>
+    </div>
+
+    <!-- Informations du profil -->
+    <div class="profile-info-section">
+      <div class="section-header">
+        <h3>Informations personnelles</h3>
+        <button 
+          *ngIf="!isEditing" 
+          class="btn btn-primary" 
+          (click)="toggleEdit()">
+          <i class="fas fa-edit"></i> Modifier
+        </button>
+      </div>
+
+      <form [formGroup]="profileForm" (ngSubmit)="updateProfile()" class="profile-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="firstName">Prénom</label>
+            <input 
+              type="text" 
+              id="firstName" 
+              formControlName="firstName"
+              [readonly]="!isEditing"
+              [class.readonly]="!isEditing"
+              class="form-control"
+            >
+            <div class="error-message" *ngIf="profileForm.get('firstName')?.touched && profileForm.get('firstName')?.invalid">
+              {{ getErrorMessage('firstName') }}
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="lastName">Nom</label>
+            <input 
+              type="text" 
+              id="lastName" 
+              formControlName="lastName"
+              [readonly]="!isEditing"
+              [class.readonly]="!isEditing"
+              class="form-control"
+            >
+            <div class="error-message" *ngIf="profileForm.get('lastName')?.touched && profileForm.get('lastName')?.invalid">
+              {{ getErrorMessage('lastName') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="username">Nom d'utilisateur</label>
+            <input 
+              type="text" 
+              id="username" 
+              formControlName="username"
+              [readonly]="!isEditing"
+              [class.readonly]="!isEditing"
+              class="form-control"
+            >
+            <div class="error-message" *ngIf="profileForm.get('username')?.touched && profileForm.get('username')?.invalid">
+              {{ getErrorMessage('username') }}
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input 
+              type="email" 
+              id="email" 
+              formControlName="email"
+              [readonly]="!isEditing"
+              [class.readonly]="!isEditing"
+              class="form-control"
+            >
+            <div class="error-message" *ngIf="profileForm.get('email')?.touched && profileForm.get('email')?.invalid">
+              {{ getErrorMessage('email') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="phoneNumber">Téléphone</label>
+            <input 
+              type="tel" 
+              id="phoneNumber" 
+              formControlName="phoneNumber"
+              [readonly]="!isEditing"
+              [class.readonly]="!isEditing"
+              class="form-control"
+              placeholder="Ex: +212 6 12 34 56 78"
+            >
+            <div class="error-message" *ngIf="profileForm.get('phoneNumber')?.touched && profileForm.get('phoneNumber')?.invalid">
+              {{ getErrorMessage('phoneNumber') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions" *ngIf="isEditing">
+          <button 
+            type="submit" 
+            class="btn btn-primary"
+            [disabled]="profileForm.invalid || loading">
+            <i class="fas fa-save"></i> Sauvegarder
+          </button>
+          <button 
+            type="button" 
+            class="btn btn-secondary"
+            (click)="toggleEdit(); resetForm()">
+            <i class="fas fa-times"></i> Annuler
+          </button>
+        </div>
+      </form>
+
+      <!-- Changer le mot de passe -->
+      <div class="section-header" *ngIf="!isChangingPassword">
+        <h3>Changer le mot de passe</h3>
+        <button 
+          class="btn btn-primary" 
+          (click)="togglePasswordChange()">
+          <i class="fas fa-key"></i> Modifier
+        </button>
+      </div>
+      <form 
+        [formGroup]="passwordForm" 
+        (ngSubmit)="changePassword()" 
+        class="profile-form" 
+        *ngIf="isChangingPassword"
+      >
+        <div class="form-row">
+          <div class="form-group">
+            <label for="currentPassword">Mot de passe actuel</label>
+            <input 
+              type="password" 
+              id="currentPassword" 
+              formControlName="currentPassword"
+              class="form-control"
+            >
+            <div class="error-message" *ngIf="passwordForm.get('currentPassword')?.touched && passwordForm.get('currentPassword')?.invalid">
+              {{ getPasswordErrorMessage('currentPassword') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="newPassword">Nouveau mot de passe</label>
+            <input 
+              type="password" 
+              id="newPassword" 
+              formControlName="newPassword"
+              class="form-control"
+            >
+            <div class="error-message" *ngIf="passwordForm.get('newPassword')?.touched && passwordForm.get('newPassword')?.invalid">
+              {{ getPasswordErrorMessage('newPassword') }}
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="confirmPassword">Confirmer le mot de passe</label>
+            <input 
+              type="password" 
+              id="confirmPassword" 
+              formControlName="confirmPassword"
+              class="form-control"
+            >
+            <div class="error-message" *ngIf="passwordForm.get('confirmPassword')?.touched && passwordForm.get('confirmPassword')?.invalid">
+              {{ getPasswordErrorMessage('confirmPassword') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button 
+            type="submit" 
+            class="btn btn-primary"
+            [disabled]="passwordForm.invalid || loading">
+            <i class="fas fa-save"></i> Sauvegarder
+          </button>
+          <button 
+            type="button" 
+            class="btn btn-secondary"
+            (click)="togglePasswordChange(); passwordForm.reset()">
+            <i class="fas fa-times"></i> Annuler
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Loader -->
+  <div class="loader-overlay" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+</div>

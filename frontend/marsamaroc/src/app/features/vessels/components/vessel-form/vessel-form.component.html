@@ -1,0 +1,231 @@
+<div class="vessel-form-container">
+  <div class="content-wrapper">
+    <!-- En-tête -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-info">
+          <h1 class="page-title">
+            <span class="title-icon"></span>
+            {{ pageTitle }}
+          </h1>
+          <p class="page-subtitle">
+            {{ isEditMode ? 'Modifiez les informations du navire' : 'Saisissez les informations du nouveau navire' }}
+          </p>
+        </div>
+        
+        <div class="header-actions">
+          <button class="btn btn-secondary" (click)="onCancel()" [disabled]="saving">
+            <span class="btn-icon"></span>
+            Annuler
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages d'état -->
+    <div *ngIf="error" class="error-message">
+      <span class="error-icon"></span>
+      {{ error }}
+      <button class="error-close" (click)="error = null">✕</button>
+    </div>
+
+    <div *ngIf="success" class="success-message">
+      <span class="success-icon"></span>
+      {{ success }}
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading-section">
+      <div class="loading-card">
+        <div class="spinner"></div>
+        <p>Chargement des données du navire...</p>
+      </div>
+    </div>
+
+    <!-- Formulaire -->
+    <div class="form-container" *ngIf="!loading">
+      <form [formGroup]="vesselForm" (ngSubmit)="onSubmit()" class="vessel-form">
+        
+        <!-- Section Identification -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <span class="section-icon"></span>
+            Identification
+          </h3>
+          
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="lloydNumber" class="form-label required">
+                Numéro LLOYD
+              </label>
+              <input
+                type="text"
+                id="lloydNumber"
+                formControlName="lloydNumber"
+                class="form-input"
+                [class.error]="isFieldInvalid('lloydNumber')"
+                placeholder="Ex: LLOYD123456789"
+                (blur)="checkLloydAvailability()"
+                [readonly]="isEditMode">
+              <div class="field-error" *ngIf="isFieldInvalid('lloydNumber')">
+                {{ getFieldError('lloydNumber') }}
+              </div>
+              <div class="field-hint">
+                Format: Lettres majuscules et chiffres uniquement (max 20 caractères)
+              </div>
+              <div *ngIf="vesselForm.get('lloydNumber')?.errors?.['exists']" class="field-error">
+                Ce numéro LLOYD existe déjà
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="name" class="form-label required">
+                Nom du navire
+              </label>
+              <input
+                type="text"
+                id="name"
+                formControlName="name"
+                class="form-input"
+                [class.error]="isFieldInvalid('name')"
+                placeholder="Ex: MSC Splendida">
+              <div class="field-error" *ngIf="isFieldInvalid('name')">
+                {{ getFieldError('name') }}
+              </div>
+              <div class="field-hint">
+                Nom commercial du navire (2-100 caractères)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section Dimensions -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <span class="section-icon"></span>
+            Dimensions physiques
+          </h3>
+          
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="length" class="form-label required">
+                Longueur (mètres)
+              </label>
+              <input
+                type="number"
+                id="length"
+                formControlName="length"
+                class="form-input"
+                [class.error]="isFieldInvalid('length')"
+                placeholder="Ex: 297.5"
+                step="0.1"
+                min="1"
+                max="500">
+              <div class="field-error" *ngIf="isFieldInvalid('length')">
+                {{ getFieldError('length') }}
+              </div>
+              <div class="field-hint">
+                Longueur hors tout du navire (1-500 mètres)
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="width" class="form-label required">
+                Largeur (mètres)
+              </label>
+              <input
+                type="number"
+                id="width"
+                formControlName="width"
+                class="form-input"
+                [class.error]="isFieldInvalid('width')"
+                placeholder="Ex: 37.2"
+                step="0.1"
+                min="1"
+                max="100">
+              <div class="field-error" *ngIf="isFieldInvalid('width')">
+                {{ getFieldError('width') }}
+              </div>
+              <div class="field-hint">
+                Largeur maximale du navire (1-100 mètres)
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="maxDraft" class="form-label required">
+                Tirant d'eau maximal (mètres)
+              </label>
+              <input
+                type="number"
+                id="maxDraft"
+                formControlName="maxDraft"
+                class="form-input"
+                [class.error]="isFieldInvalid('maxDraft')"
+                placeholder="Ex: 14.5"
+                step="0.1"
+                min="0.1"
+                max="50">
+              <div class="field-error" *ngIf="isFieldInvalid('maxDraft')">
+                {{ getFieldError('maxDraft') }}
+              </div>
+              <div class="field-hint">
+                Profondeur maximale nécessaire (0.1-50 mètres)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section Informations calculées -->
+        <div class="form-section" *ngIf="vesselForm.get('length')?.value && vesselForm.get('width')?.value">
+          <h3 class="section-title">
+            <span class="section-icon"></span>
+            Informations calculées
+          </h3>
+          
+          <div class="calculated-info">
+            <div class="info-item">
+              <label>Surface approximative</label>
+              <span class="value">{{ calculateSurface() | number:'1.2-2' }} m²</span>
+            </div>
+            <div class="info-item" *ngIf="getSizeCategory()">
+              <label>Catégorie de taille</label>
+              <span class="value category-badge" [class]="'size-' + getSizeCategory().toLowerCase().replace(' ', '-')">
+                {{ getSizeCategory() }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions du formulaire -->
+        <div class="form-actions">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="onReset()"
+            [disabled]="saving">
+            <span class="btn-icon"></span>
+            Réinitialiser
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-outline"
+            (click)="onCancel()"
+            [disabled]="saving">
+            <span class="btn-icon"></span>
+            Annuler
+          </button>
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="vesselForm.invalid || saving">
+            <span class="btn-icon" *ngIf="!saving"></span>
+            <span class="spinner" *ngIf="saving"></span>
+            <span>{{ isEditMode ? 'Mettre à jour' : 'Créer le navire' }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

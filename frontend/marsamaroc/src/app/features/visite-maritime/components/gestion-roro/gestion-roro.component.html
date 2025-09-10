@@ -1,0 +1,574 @@
+<!-- src/app/features/visite-maritime/components/gestion-roro/gestion-roro.component.html -->
+<div class="gestion-roro-container">
+  <div class="content-wrapper">
+    <!-- Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-info">
+          <div class="breadcrumb">
+            <button class="breadcrumb-btn" (click)="goBack()">
+              <span class="breadcrumb-icon"></span>
+              Déclaration
+            </button>
+            <span class="breadcrumb-separator">›</span>
+            <span class="breadcrumb-current">RoRo</span>
+          </div>
+          
+          <h1 class="page-title">
+            <span class="title-icon">{{ getTypeVisiteIcon() }}</span>
+            {{ getVisiteTitle() }}
+          </h1>
+          <p class="page-subtitle">{{ getVisiteSubtitle() }}</p>
+        </div>
+        
+        <div class="header-actions">
+          <button class="btn btn-secondary" (click)="goToVisite()">
+            <span class="btn-icon">👁️</span>
+            Voir Visite
+          </button>
+          
+          <button class="btn btn-outline" (click)="goBack()">
+            <span class="btn-icon">←</span>
+            Retour
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-section" *ngIf="isLoading">
+      <div class="spinner"></div>
+      <p>Chargement des RoRo...</p>
+    </div>
+
+    <!-- Messages -->
+    <div class="error-message" *ngIf="errorMessage">
+      <span class="error-icon">❌</span>
+      {{ errorMessage }}
+    </div>
+
+    <div class="success-message" *ngIf="successMessage">
+      <span class="success-icon">✅</span>
+      {{ successMessage }}
+    </div>
+
+    <!-- Contenu principal -->
+    <div class="main-content" *ngIf="!isLoading && visite">
+      
+      <!-- Informations de la visite -->
+      <div class="visite-info-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="card-icon"></span>
+            Informations de la visite
+          </h2>
+        </div>
+        
+        <div class="card-content">
+          <div class="info-grid">
+            <div class="info-item">
+              <label class="info-label">Numéro de visite</label>
+              <span class="info-value">{{ visite.numeroVisite }}</span>
+            </div>
+            
+            <div class="info-item">
+              <label class="info-label">Type de visite</label>
+              <span class="info-value">
+                <span class="type-badge" [class]="'type-' + visite.typeVisite.toLowerCase()">
+                  {{ getTypeVisiteIcon() }} {{ getTypeVisiteLabel() }}
+                </span>
+              </span>
+            </div>
+            
+            <div class="info-item">
+              <label class="info-label">Navire</label>
+              <span class="info-value">
+                {{ visite.navire?.nom || 'N/A' }}
+                <small *ngIf="visite.navire?.numeroLloyd">({{ visite.navire?.numeroLloyd }})</small>
+              </span>
+            </div>
+            
+            <div class="info-item">
+              <label class="info-label">Agent Maritime</label>
+              <span class="info-value">
+                {{ visite.agentMaritime?.raisonSociale || 'N/A' }}
+              </span>
+            </div>
+            
+            <div class="info-item">
+              <label class="info-label">ETA</label>
+              <span class="info-value">{{ formatDate(visite.dateEta) }}</span>
+            </div>
+            
+            <div class="info-item full-width">
+              <label class="info-label">Ports</label>
+              <span class="info-value ports-summary">{{ getPortsSummary() }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alerte si pas de connaissements RoRo -->
+      <div class="alert alert-warning" *ngIf="!hasConnaissements()">
+        <span class="alert-icon">⚠️</span>
+        <div class="alert-content">
+          <h4>Aucun connaissement de type "RoRo"</h4>
+          <p>Vous devez d'abord créer un connaissement de type "RoRo" avant de pouvoir ajouter des véhicules.</p>
+          <button class="btn btn-primary" routerLink="/visite-maritime/declaration/{{ visiteMaritimeId }}/connaissement">
+            <span class="btn-icon">➕</span>
+            Créer un connaissement
+          </button>
+        </div>
+      </div>
+
+      <!-- Section des RoRo -->
+      <div class="roros-section" *ngIf="hasConnaissements()">
+        <div class="section-header">
+          <h2 class="section-title">
+            <span class="section-icon">🚗</span>
+            Véhicules RoRo ({{ roRos.length }})
+          </h2>
+          <div class="section-actions">
+            <button 
+              class="btn btn-primary" 
+              (click)="startCreating()" 
+              *ngIf="canEdit() && !isCreating"
+            >
+              <span class="btn-icon">➕</span>
+              Ajouter véhicule
+            </button>
+          </div>
+        </div>
+
+        <!-- Statistiques rapides -->
+        <div class="stats-row" *ngIf="roRos.length > 0">
+          <div class="stat-item">
+            <div class="stat-icon">🚗</div>
+            <div class="stat-content">
+              <div class="stat-number">{{ roRos.length }}</div>
+              <div class="stat-label">Véhicules</div>
+            </div>
+          </div>
+          
+          <div class="stat-item" *ngIf="getTotalUnites() > 0">
+            <div class="stat-icon">📦</div>
+            <div class="stat-content">
+              <div class="stat-number">{{ getTotalUnites() }}</div>
+              <div class="stat-label">Unités total</div>
+            </div>
+          </div>
+          
+          <div class="stat-item" *ngIf="getTotalPoids() > 0">
+            <div class="stat-icon">⚖️</div>
+            <div class="stat-content">
+              <div class="stat-number">{{ getTotalPoids().toFixed(1) }}</div>
+              <div class="stat-label">kg total</div>
+            </div>
+          </div>
+          
+          <div class="stat-item" *ngIf="getMarquesUtilisees().length > 0">
+            <div class="stat-icon">🏷️</div>
+            <div class="stat-content">
+              <div class="stat-number">{{ getMarquesUtilisees().length }}</div>
+              <div class="stat-label">Marques</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- État vide -->
+        <div class="empty-state" *ngIf="roRos.length === 0 && !isCreating">
+          <span class="empty-icon">🚗</span>
+          <h3>Aucun véhicule RoRo</h3>
+          <p>Aucun véhicule n'a été déclaré pour cette visite.</p>
+          <button class="btn btn-primary" (click)="startCreating()" *ngIf="canEdit()">
+            <span class="btn-icon">➕</span>
+            Ajouter le premier véhicule
+          </button>
+        </div>
+
+        <!-- Formulaire de création/modification -->
+        <div class="form-container" *ngIf="isCreating">
+          <div class="form-header">
+            <h3 class="form-title">
+              <span class="form-icon">{{ isEditing ? '✏️' : '➕' }}</span>
+              {{ formTitle }}
+            </h3>
+            <button class="form-close-btn" (click)="cancelForm()">
+              <span class="close-icon">✕</span>
+            </button>
+          </div>
+          
+          <form [formGroup]="roRoForm" (ngSubmit)="onSubmit()" class="creation-form">
+            
+            <!-- Section 1: Informations de base -->
+            <div class="form-section">
+              <h4 class="subsection-title">
+                <span class="subsection-icon">📋</span>
+                Informations du véhicule
+              </h4>
+              
+              <!-- Connaissement -->
+              <div class="form-group">
+                <label for="connaissementId" class="form-label">
+                  Connaissement *
+                </label>
+                <select
+                  id="connaissementId"
+                  formControlName="connaissementId"
+                  class="form-select"
+                  [class.error]="isFieldInvalid('connaissementId')"
+                >
+                  <option value="">Sélectionnez un connaissement</option>
+                  <option 
+                    *ngFor="let connaissement of filterConnaissements(); trackBy: trackByConnaissement"
+                    [value]="connaissement.id"
+                  >
+                    {{ getConnaissementLabel(connaissement) }}
+                  </option>
+                </select>
+                <div class="field-error" *ngIf="isFieldInvalid('connaissementId')">
+                  {{ getFieldError('connaissementId') }}
+                </div>
+                <div class="field-help">
+                  Sélectionnez le connaissement de type "RoRo" auquel rattacher ce véhicule.
+                </div>
+              </div>
+              
+              <!-- Numéro VNM -->
+              <div class="form-group">
+                <label for="numeroVNM" class="form-label">
+                  Numéro VNM *
+                </label>
+                <div class="input-group">
+                  <input
+                    id="numeroVNM"
+                    type="text"
+                    formControlName="numeroVNM"
+                    class="form-input"
+                    [class.error]="isFieldInvalid('numeroVNM')"
+                    placeholder="Ex: {{ getExampleVNM() }}"
+                    maxlength="50"
+                  />
+                  <button 
+                    type="button" 
+                    class="input-button"
+                    (click)="generateSuggestedVNM()"
+                    title="Générer un numéro VNM suggéré"
+                  >
+                    <span class="button-icon">🎲</span>
+                  </button>
+                </div>
+                <div class="field-error" *ngIf="isFieldInvalid('numeroVNM')">
+                  {{ getFieldError('numeroVNM') }}
+                </div>
+                <div class="field-help">
+                  {{ getVNMHelp() }}
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2: Marque et modèle -->
+            <div class="form-section">
+              <h4 class="subsection-title">
+                <span class="subsection-icon">🏷️</span>
+                Marque et modèle
+              </h4>
+              
+              <!-- Marque -->
+              <div class="form-group">
+                <label for="marque" class="form-label">
+                  Marque *
+                </label>
+                <div class="autocomplete-container">
+                  <input
+                    id="marque"
+                    type="text"
+                    formControlName="marque"
+                    class="form-input"
+                    [class.error]="isFieldInvalid('marque')"
+                    placeholder="Ex: RENAULT, PEUGEOT..."
+                  />
+                  
+                  <div class="autocomplete-dropdown" *ngIf="filteredMarques$ | async as marques">
+                    <div 
+                      class="autocomplete-item"
+                      *ngFor="let marque of marques"
+                      (click)="onMarqueSelected(marque)"
+                    >
+                      <div class="item-main">{{ marque }}</div>
+                    </div>
+                    
+                    
+                  </div>
+                </div>
+                <div class="field-error" *ngIf="isFieldInvalid('marque')">
+                  {{ getFieldError('marque') }}
+                </div>
+                <div class="field-help">
+                  {{ getMarqueHelp() }}
+                </div>
+                
+                <!-- Suggestions de marques -->
+                <div class="suggestions" *ngIf="getSuggestedMarques().length > 0 && !marqueControl?.value">
+                  <label class="suggestions-label">Marques fréquentes :</label>
+                  <div class="suggestions-list">
+                    <button 
+                      *ngFor="let marque of getSuggestedMarques()"
+                      type="button"
+                      class="suggestion-btn"
+                      (click)="onMarqueSelected(marque)"
+                    >
+                      {{ marque }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Modèle -->
+              <div class="form-group">
+                <label for="modele" class="form-label">
+                  Modèle *
+                </label>
+                <div class="autocomplete-container">
+                  <input
+                    id="modele"
+                    type="text"
+                    formControlName="modele"
+                    class="form-input"
+                    [class.error]="isFieldInvalid('modele')"
+                    placeholder="Ex: MASTER, BOXER..."
+                    [disabled]="!marqueControl?.value"
+                  />
+                  
+                  <div class="autocomplete-dropdown" *ngIf="filteredModeles$ | async as modeles">
+                    <div 
+                      class="autocomplete-item"
+                      *ngFor="let modele of modeles"
+                      (click)="onModeleSelected(modele)"
+                    >
+                      <div class="item-main">{{ modele }}</div>
+                    </div>
+                    
+                    <div class="no-results" *ngIf="modeles.length === 0 && modeleControl?.value?.length >= 2">
+                      Aucun modèle trouvé
+                    </div>
+                  </div>
+                </div>
+                <div class="field-error" *ngIf="isFieldInvalid('modele')">
+                  {{ getFieldError('modele') }}
+                </div>
+                <div class="field-help">
+                  {{ getModeleHelp() }}
+                </div>
+                
+                <!-- Suggestions de modèles -->
+                <div class="suggestions" *ngIf="shouldShowSuggestedModeles()">
+                  <label class="suggestions-label">Modèles fréquents pour {{ marqueValue }} :</label>
+                  <div class="suggestions-list">
+                    <button 
+                      *ngFor="let modele of getSuggestedModeles(marqueControl?.value || '')"
+                      type="button"
+                      class="suggestion-btn"
+                      (click)="onModeleSelected(modele)"
+                    >
+                      {{ modele }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 3: Caractéristiques -->
+            <div class="form-section">
+              <h4 class="subsection-title">
+                <span class="subsection-icon">⚙️</span>
+                Caractéristiques
+              </h4>
+              
+              <div class="form-grid">
+                <!-- Poids -->
+                <div class="form-group">
+                  <label for="poids" class="form-label">
+                    Poids (kg)
+                  </label>
+                  <input
+                    id="poids"
+                    type="number"
+                    formControlName="poids"
+                    class="form-input"
+                    [class.error]="isFieldInvalid('poids')"
+                    placeholder="Ex: 2500"
+                    min="1"
+                    step="1"
+                  />
+                  <div class="field-error" *ngIf="isFieldInvalid('poids')">
+                    {{ getFieldError('poids') }}
+                  </div>
+                  <div class="field-help">
+                    Poids du véhicule en kilogrammes.
+                  </div>
+                </div>
+                
+                <!-- Nombre d'unités -->
+                <div class="form-group">
+                  <label for="nombreUnite" class="form-label">
+                    Nombre d'unités
+                  </label>
+                  <input
+                    id="nombreUnite"
+                    type="number"
+                    formControlName="nombreUnite"
+                    class="form-input"
+                    [class.error]="isFieldInvalid('nombreUnite')"
+                    placeholder="Ex: 1"
+                    min="1"
+                    step="1"
+                  />
+                  <div class="field-error" *ngIf="isFieldInvalid('nombreUnite')">
+                    {{ getFieldError('nombreUnite') }}
+                  </div>
+                  <div class="field-help">
+                    Nombre d'unités de ce véhicule (généralement 1).
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Validation globale -->
+            <div class="form-validation" *ngIf="!isFormValid && (roRoForm.touched || isSaving)">
+              <div class="validation-message">
+                <span class="validation-icon">❗</span>
+                <span class="validation-text">{{ getFormValidationMessage() }}</span>
+              </div>
+            </div>
+
+            <!-- Actions du formulaire -->
+            <div class="form-actions">
+              <button 
+                type="button" 
+                class="btn btn-secondary"
+                (click)="cancelForm()"
+                [disabled]="isSaving"
+              >
+                <span class="btn-icon">✕</span>
+                Annuler
+              </button>
+              
+              <button 
+                type="submit" 
+                class="btn btn-primary"
+                [disabled]="!canSubmit"
+              >
+                <span class="btn-icon" *ngIf="!isSaving">{{ isEditing ? '✏️' : '✅' }}</span>
+                <span class="spinner" *ngIf="isSaving"></span>
+                {{ submitButtonText }}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Liste des RoRo -->
+        <div class="roros-list" *ngIf="roRos.length > 0">
+          <div 
+            class="roro-card"
+            *ngFor="let roro of roRos; trackBy: trackByRoRo"
+          >
+            <div class="card-header">
+              <div class="header-info">
+                <div class="vehicule-container">
+                  <h4 class="roro-vnm">{{ roro.numeroVNM }}</h4>
+                  <span class="roro-vehicule">{{ getVehiculeDescription(roro) }}</span>
+                </div>
+              </div>
+              <div class="header-actions" *ngIf="canEdit()">
+                <button class="action-btn edit-btn" (click)="editRoRo(roro)" title="Modifier">
+                  <span class="action-icon">✏️</span>
+                </button>
+                <button class="action-btn delete-btn" (click)="deleteRoRo(roro)" title="Supprimer">
+                  <span class="action-icon">🗑️</span>
+                </button>
+              </div>
+            </div>
+            
+            <div class="card-content">
+              <div class="roro-details">
+                <div class="detail-row">
+                  <div class="detail-item">
+                    <label>Marque</label>
+                    <span class="marque">{{ roro.marque }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <label>Modèle</label>
+                    <span class="modele">{{ roro.modele }}</span>
+                  </div>
+                </div>
+                
+                <div class="detail-row">
+                  <div class="detail-item" *ngIf="roro.poids">
+                    <label>Poids</label>
+                    <span class="poids">{{ roro.poids }} kg</span>
+                  </div>
+                  <div class="detail-item" *ngIf="roro.nombreUnite">
+                    <label>Nombre d'unités</label>
+                    <span class="nombre-unite">{{ roro.nombreUnite }}</span>
+                  </div>
+                </div>
+                
+                <div class="detail-row">
+                  <div class="detail-item">
+                    <label>Connaissement</label>
+                    <span class="connaissement-ref">
+                      {{ getConnaissementNumero(roro.connaissementId) }}
+                    </span>
+                  </div>
+                  <div class="detail-item">
+                    <label>Créé le</label>
+                    <span class="date-creation">{{ formatDate(roro.createdAt) }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Informations d'aide -->
+      <div class="help-container" *ngIf="!isCreating && hasConnaissements()">
+        <div class="help-card">
+          <div class="help-header">
+            <h3 class="help-title">
+              <span class="help-icon">ℹ️</span>
+              À propos des véhicules RoRo
+            </h3>
+          </div>
+          
+          <div class="help-content">
+            <div class="help-section">
+              <h4>Qu'est-ce qu'un véhicule RoRo ?</h4>
+              <p>
+                RoRo (Roll-on/Roll-off) désigne les véhicules qui montent et descendent du navire 
+                par leurs propres moyens, comme les voitures, camions, bus, etc.
+              </p>
+            </div>
+            
+            <div class="help-section">
+              <h4>Numéro VNM :</h4>
+              <p>
+                Le numéro VNM (Véhicule Numéro Matricule) est l'identifiant unique du véhicule 
+                pour cette déclaration. Il peut correspondre au numéro de châssis ou être généré.
+              </p>
+            </div>
+            
+            <div class="help-section">
+              <h4>Marques et modèles :</h4>
+              <p>
+                Le système propose des suggestions basées sur les déclarations précédentes. 
+                Vous pouvez aussi saisir de nouvelles marques et modèles.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,1126 @@
+// src/app/features/dashboard/dashboard.component.scss
+// (Removed all .mock-chart related styles as they are no longer used)
+
+// Variables de couleurs Marsa Maroc
+$primary-blue: #2C5282;
+$secondary-blue: #3182CE;
+$light-blue: #7BB3F0;
+$sky-blue: #E3F2FD;
+$accent-blue: #4A90C2;
+$text-dark: #1A202C;
+$text-medium: #4A5568;
+$text-light: #6B7280;
+$white: #FFFFFF;
+$success: #10B981;
+$warning: #F59E0B;
+$error: #EF4444;
+$info: #3B82F6;
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.dashboard-container {
+  // Background EXACT comme le style Marsa Maroc - BLEU FONCÉ en haut, bleu ciel en bas
+  background: 
+    linear-gradient(to bottom, 
+      $primary-blue 0%, 
+      $primary-blue 50%, 
+      $light-blue 50%, 
+      $light-blue 100%
+    );
+  min-height: 100vh;
+  padding: 40px;
+  margin: 0;
+  position: relative;
+
+  // Motifs de vagues - EXACTEMENT comme le style Marsa Maroc
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M30 30c0-11.046-8.954-20-20-20s-20 8.954-20 20 8.954 20 20 20 20-8.954 20-20zm0 0c0 11.046 8.954 20 20 20s20-8.954 20-20-8.954-20-20-20-20 8.954-20 20z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M20 20c0-5.5-4.5-10-10-10s-10 4.5-10 10 4.5 10 10 10 10-4.5 10-10zm10 0c0 5.5 4.5 10 10 10s10-4.5 10-10-4.5-10-10-10-10 4.5-10 10z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 120px 120px, 80px 80px;
+    background-position: 0 0, 40px 40px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.02) 2px, transparent 2px),
+      radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.015) 3px, transparent 3px),
+      radial-gradient(circle at 40% 60%, rgba(255, 255, 255, 0.01) 1px, transparent 1px);
+    background-size: 100px 100px, 150px 150px, 80px 80px;
+    pointer-events: none;
+    z-index: 2;
+  }
+}
+
+// Card principale - COULEUR BLEU CIEL comme le style Marsa Maroc
+.main-card {
+  background: linear-gradient(135deg, $sky-blue 0%, #BBDEFB 100%);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 
+    0 20px 40px rgba(0, 0, 0, 0.15),
+    0 10px 20px rgba(44, 82, 130, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  position: relative;
+  z-index: 10;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+// === HEADER DU DASHBOARD ===
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 40px 48px 32px 48px;
+  background: linear-gradient(135deg, $sky-blue 0%, #BBDEFB 100%);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+
+  .dashboard-icon {
+  /* Assuming the blue frame is defined here or elsewhere; keep it intact */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px; /* Adjust based on your design */
+  height: 48px; /* Adjust based on your design */
+  background: linear-gradient(135deg, #4A90C2 0%, #3182CE 100%);
+  border-radius: 8px; /* Rounded corners, adjust if different */
+  margin-right: 15px; /* Space between icon and text */
+
+  .dashboard-image {
+    width: 32px; /* Size of the image inside the frame */
+    height: 32px; /* Size of the image inside the frame */
+    object-fit: contain; /* Ensures the image fits without distortion */
+  }
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+}
+
+    .header-text {
+      .page-title {
+        font-size: 42px;
+        font-weight: 800;
+        color: $text-dark;
+        margin: 0 0 8px 0;
+        letter-spacing: -1px;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+
+      .page-description {
+        font-size: 18px;
+        color: $text-medium;
+        margin: 0;
+        font-weight: 500;
+      }
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+
+    .last-update {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      color: $text-medium;
+      font-size: 14px;
+
+      .update-label {
+        font-weight: 500;
+        margin-bottom: 2px;
+      }
+
+      .update-time {
+        font-weight: 700;
+        color: $text-dark;
+      }
+    }
+
+    .btn-refresh {
+      background: linear-gradient(135deg, $accent-blue 0%, $secondary-blue 100%);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 
+        0 8px 20px rgba(74, 144, 194, 0.3),
+        0 4px 8px rgba(49, 130, 206, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      .refresh-icon {
+        transition: transform 0.5s ease;
+
+        &.spinning {
+          animation: spin 1s linear infinite;
+        }
+      }
+
+      &:hover:not(:disabled) {
+        background: linear-gradient(135deg, $secondary-blue 0%, $primary-blue 100%);
+        transform: translateY(-2px);
+        box-shadow: 
+          0 12px 28px rgba(74, 144, 194, 0.4),
+          0 6px 12px rgba(49, 130, 206, 0.3);
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+    }
+  }
+}
+
+// === MÉTRIQUES RAPIDES ===
+.quick-metrics {
+  padding: 0 48px 40px 48px;
+  background: linear-gradient(135deg, $sky-blue 0%, #BBDEFB 100%);
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    margin-top: 20px;
+  }
+
+  .metric-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 100%);
+    border-radius: 16px;
+    padding: 32px 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 
+      0 8px 24px rgba(0, 0, 0, 0.08),
+      0 4px 12px rgba(0, 0, 0, 0.04);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--card-color);
+      border-radius: 0 2px 2px 0;
+    }
+
+    &:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 
+        0 16px 40px rgba(0, 0, 0, 0.12),
+        0 8px 20px rgba(0, 0, 0, 0.08);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.85) 100%);
+    }
+
+    .metric-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      background: var(--card-color);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+      flex-shrink: 0;
+    }
+
+    .metric-content {
+      flex: 1;
+
+      .metric-value {
+        font-size: 36px;
+        font-weight: 800;
+        color: $text-dark;
+        line-height: 1;
+        margin-bottom: 4px;
+      }
+
+      .metric-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: $text-dark;
+        margin-bottom: 2px;
+      }
+
+      .metric-subtitle {
+        font-size: 14px;
+        color: $text-medium;
+        font-weight: 500;
+        margin-bottom: 8px;
+      }
+
+      .metric-trend {
+        .trend-indicator {
+          font-size: 12px;
+          font-weight: 700;
+          padding: 4px 8px;
+          border-radius: 8px;
+          display: inline-flex;
+          align-items: center;
+          gap: 2px;
+
+          &.positive {
+            background: rgba(16, 185, 129, 0.1);
+            color: $success;
+          }
+
+          &.negative {
+            background: rgba(239, 68, 68, 0.1);
+            color: $error;
+          }
+        }
+      }
+    }
+  }
+}
+
+// === SECTION GRAPHIQUES ===
+.charts-section {
+  padding: 40px 48px;
+  background: linear-gradient(135deg, $sky-blue 0%, #BBDEFB 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 32px;
+  }
+
+  .chart-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.85) 100%);
+    border-radius: 16px;
+    padding: 24px;
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 
+      0 12px 28px rgba(0, 0, 0, 0.08),
+      0 6px 16px rgba(0, 0, 0, 0.04);
+    transition: all 0.3s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 
+        0 16px 36px rgba(0, 0, 0, 0.12),
+        0 8px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(156, 163, 175, 0.2);
+
+      h3 {
+        font-size: 18px;
+        font-weight: 700;
+        color: $text-dark;
+        margin: 0;
+      }
+
+      .chart-legend {
+        display: flex;
+        gap: 16px;
+
+        .legend-item {
+          display: flex;
+          align-items: center;
+          font-size: 12px;
+          font-weight: 600;
+          color: $text-medium;
+          
+          &::before {
+            content: '';
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+            margin-right: 6px;
+          }
+
+          &.import::before {
+            background: $success;
+          }
+
+          &.export::before {
+            background: $info;
+          }
+        }
+      }
+    }
+
+    .chart-container {
+      height: 280px;
+      position: relative;
+
+      .chart-canvas {
+        width: 100% !important;
+        height: 100% !important;
+      }
+    }
+  }
+}
+
+// === SECTION DÉTAILS ===
+.details-section {
+  padding: 40px 48px;
+  background: linear-gradient(135deg, $sky-blue 0%, #BBDEFB 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+
+  .details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+}
+
+// === ACTIVITÉS RÉCENTES ===
+.activity-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.85) 100%);
+  border-radius: 16px;
+  padding: 24px;
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 
+    0 12px 28px rgba(0, 0, 0, 0.08),
+    0 6px 16px rgba(0, 0, 0, 0.04);
+
+  .activity-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(156, 163, 175, 0.2);
+
+    h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: $text-dark;
+      margin: 0;
+    }
+
+    .btn-view-all {
+      background: transparent;
+      border: 1px solid $accent-blue;
+      color: $accent-blue;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s ease;
+
+      &:hover {
+        background: $accent-blue;
+        color: white;
+        transform: translateY(-1px);
+      }
+    }
+  }
+
+  .activity-list {
+    max-height: 400px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      transition: all 0.3s ease;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.8);
+        transform: translateX(4px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      }
+
+      .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+        background: rgba(74, 144, 194, 0.1);
+        color: $accent-blue;
+      }
+
+      .activity-content {
+        flex: 1;
+
+        .activity-title {
+          font-size: 14px;
+          font-weight: 700;
+          color: $text-dark;
+          margin-bottom: 4px;
+        }
+
+        .activity-description {
+          font-size: 12px;
+          color: $text-medium;
+          margin-bottom: 4px;
+          line-height: 1.4;
+        }
+
+        .activity-time {
+          font-size: 11px;
+          color: $text-light;
+          font-weight: 500;
+        }
+      }
+
+      .activity-status {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+
+        &.status-success {
+          background: $success;
+          box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+        }
+
+        &.status-info {
+          background: $info;
+          box-shadow: 0 0 8px rgba(59, 130, 246, 0.4);
+        }
+
+        &.status-warning {
+          background: $warning;
+          box-shadow: 0 0 8px rgba(245, 158, 11, 0.4);
+        }
+
+        &.status-error {
+          background: $error;
+          box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+        }
+      }
+    }
+  }
+}
+
+// === STATISTIQUES DÉTAILLÉES ===
+.stats-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.85) 100%);
+  border-radius: 16px;
+  padding: 24px;
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 
+    0 12px 28px rgba(0, 0, 0, 0.08),
+    0 6px 16px rgba(0, 0, 0, 0.04);
+
+  .stats-header {
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(156, 163, 175, 0.2);
+
+    h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: $text-dark;
+      margin: 0;
+    }
+  }
+
+  .stats-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .stat-item {
+    .stat-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: $text-medium;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: $text-dark;
+      margin-bottom: 8px;
+    }
+
+    .stat-bar {
+      height: 8px;
+      background: rgba(156, 163, 175, 0.2);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+
+      &.warning {
+        .stat-progress {
+          background: linear-gradient(90deg, $warning 0%, #FCD34D 100%);
+        }
+      }
+
+      .stat-progress {
+        height: 100%;
+        background: linear-gradient(90deg, $accent-blue 0%, $secondary-blue 100%);
+        border-radius: 4px;
+        transition: width 0.8s ease;
+        position: relative;
+
+        &::after {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%);
+          animation: shimmer 2s infinite;
+        }
+      }
+    }
+  }
+}
+
+// === ÉTATS DE CHARGEMENT ET D'ERREUR ===
+.loading-container {
+  background: linear-gradient(135deg, $sky-blue 0%, #BBDEFB 100%);
+  backdrop-filter: blur(20px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100px;
+
+  .loading-spinner {
+    width: 56px;
+    height: 56px;
+    border: 5px solid rgba(226, 232, 240, 0.3);
+    border-top: 5px solid $accent-blue;
+    border-right: 5px solid $secondary-blue;
+    border-radius: 50%;
+    animation: spin 1.2s linear infinite;
+    margin-bottom: 24px;
+  }
+
+  p {
+    color: $text-medium;
+    font-size: 18px;
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.error-container {
+  background: linear-gradient(135deg, $sky-blue 0%, #BBDEFB 100%);
+  backdrop-filter: blur(20px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100px;
+  text-align: center;
+
+  .error-icon {
+    font-size: 64px;
+    margin-bottom: 24px;
+    opacity: 0.8;
+  }
+
+  h3 {
+    font-size: 24px;
+    font-weight: 700;
+    color: $text-dark;
+    margin: 0 0 16px 0;
+  }
+
+  p {
+    color: $text-medium;
+    font-size: 16px;
+    margin: 0 0 32px 0;
+    font-weight: 500;
+  }
+
+  .btn-retry {
+    background: linear-gradient(135deg, $accent-blue 0%, $secondary-blue 100%);
+    color: white;
+    border: none;
+    padding: 16px 32px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px rgba(74, 144, 194, 0.3);
+
+    &:hover {
+      background: linear-gradient(135deg, $secondary-blue 0%, $primary-blue 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(74, 144, 194, 0.4);
+    }
+  }
+}
+
+// === ANIMATIONS ===
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.metric-card,
+.chart-card,
+.activity-card,
+.stats-card {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+// === RESPONSIVE ===
+@media (max-width: 1200px) {
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-container {
+    padding: 20px;
+  }
+
+  .main-card {
+    border-radius: 16px;
+  }
+
+  .dashboard-header {
+    flex-direction: column;
+    gap: 24px;
+    align-items: stretch;
+    padding: 32px 24px;
+
+    .header-left {
+      justify-content: center;
+      
+      .dashboard-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 30px;
+      }
+
+      .header-text .page-title {
+        font-size: 32px;
+      }
+    }
+
+    .header-actions {
+      align-items: center;
+      
+      .last-update {
+        text-align: center;
+      }
+    }
+  }
+
+  .quick-metrics {
+    padding: 0 24px 32px 24px;
+
+    .metrics-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .metric-card {
+      padding: 24px 20px;
+      
+      .metric-icon {
+        width: 52px;
+        height: 52px;
+        font-size: 24px;
+      }
+
+      .metric-content .metric-value {
+        font-size: 28px;
+      }
+    }
+  }
+
+  .charts-section {
+    padding: 32px 24px;
+
+    .charts-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .chart-card {
+      .chart-container {
+        height: 220px;
+      }
+    }
+  }
+
+  .details-section {
+    padding: 32px 24px;
+
+    .details-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+
+  .activity-card,
+  .stats-card {
+    padding: 20px;
+  }
+}
+
+// === RESPONSIVE AMÉLIORÉ ===
+@media (max-width: 1200px) {
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .charts-grid {
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-container {
+    padding: 20px;
+  }
+
+  .main-card {
+    border-radius: 16px;
+  }
+
+  .dashboard-header {
+    flex-direction: column;
+    gap: 24px;
+    align-items: stretch;
+    padding: 32px 24px;
+
+    .header-left {
+      justify-content: center;
+      
+      .dashboard-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 30px;
+      }
+
+      .header-text .page-title {
+        font-size: 32px;
+      }
+    }
+
+    .header-actions {
+      align-items: center;
+      
+      .last-update {
+        text-align: center;
+      }
+    }
+  }
+
+  .quick-metrics {
+    padding: 0 24px 32px 24px;
+
+    .metrics-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .metric-card {
+      padding: 24px 20px;
+      
+      .metric-icon {
+        width: 52px;
+        height: 52px;
+        font-size: 24px;
+      }
+
+      .metric-content .metric-value {
+        font-size: 28px;
+      }
+    }
+  }
+
+  .charts-section,
+  .details-section,
+  .alerts-section {
+    padding: 32px 24px;
+  }
+
+  .chart-card {
+    padding: 20px 16px;
+
+    .chart-container {
+      height: 220px;
+    }
+  }
+
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  // Ajustements spécifiques pour les graphiques mobiles
+  .mock-chart {
+    .chart-bars {
+      height: 150px;
+      padding: 15px 0;
+
+      .bar-group {
+        max-width: 45px;
+
+        .bar {
+          width: 12px;
+        }
+
+        .bar-label {
+          font-size: 10px;
+        }
+      }
+    }
+
+    .pie-chart {
+      width: 100px;
+      height: 100px;
+
+      &::after {
+        width: 50px;
+        height: 50px;
+      }
+    }
+
+    .terminal-activity {
+      gap: 12px;
+
+      .activity-bar {
+        gap: 8px;
+
+        .terminal-name {
+          min-width: 80px;
+          font-size: 11px;
+        }
+      }
+    }
+
+    .port-performance {
+      gap: 16px;
+
+      .performance-item {
+        padding: 12px;
+        gap: 12px;
+
+        .port-info {
+          min-width: 100px;
+
+          .port-name {
+            font-size: 12px;
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-container {
+    padding: 16px;
+  }
+
+  .dashboard-header {
+    padding: 24px 20px;
+
+    .header-left {
+      flex-direction: column;
+      text-align: center;
+
+      .header-text .page-title {
+        font-size: 28px;
+      }
+    }
+  }
+
+  .quick-metrics {
+    padding: 0 20px 24px 20px;
+
+    .metric-card {
+      padding: 20px 16px;
+      gap: 16px;
+
+      .metric-content .metric-value {
+        font-size: 24px;
+      }
+    }
+  }
+
+  .charts-section,
+  .details-section,
+  .alerts-section {
+    padding: 24px 20px;
+  }
+
+  .chart-card {
+    padding: 20px 16px;
+
+    .chart-container {
+      height: 200px;
+    }
+  }
+
+  .alert-item {
+    padding: 16px;
+    gap: 12px;
+
+    .alert-icon {
+      width: 32px;
+      height: 32px;
+      font-size: 16px;
+    }
+
+    .alert-content {
+      .alert-title {
+        font-size: 14px;
+      }
+
+      .alert-message {
+        font-size: 13px;
+      }
+    }
+
+    .alert-dismiss {
+      width: 28px;
+      height: 28px;
+      font-size: 16px;
+    }
+    // Ajoutez ces styles à la fin du fichier SCSS
+
+// Styles pour les icônes d'image dans les métriques rapides
+.metric-card {
+  .metric-image {
+    width: 32px; /* Ajustez selon la taille souhaitée */
+    height: 32px;
+    object-fit: contain; /* Assure que l'image s'adapte sans déformation */
+  }
+}
+
+// Styles pour les icônes d'image dans les activités
+.activity-item {
+  .activity-image {
+    width: 24px; /* Ajustez selon la taille souhaitée */
+    height: 24px;
+    object-fit: contain; /* Assure que l'image s'adapte sans déformation */
+  }
+}
+
+// Styles pour les icônes d'image dans les alertes
+.alert-item {
+  .alert-image {
+    width: 24px; /* Ajustez selon la taille souhaitée */
+    height: 24px;
+    object-fit: contain; /* Assure que l'image s'adapte sans déformation */
+  }
+}
+
+// Assurez-vous que les conteneurs d'icônes utilisent flex pour centrer les images
+.metric-icon,
+.activity-icon,
+.alert-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+  }
+}

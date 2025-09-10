@@ -1,0 +1,448 @@
+<div class="creer-ad-container">
+  <div class="content-wrapper">
+    <!-- Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <button class="back-button" (click)="goBack()" title="Retour">
+          <span class="back-icon">←</span>
+        </button>
+        
+        <div class="header-info">
+          <h1 class="page-title">
+            {{ pageTitle }}
+          </h1>
+          <p class="page-subtitle">
+            {{ isEditMode ? 'Modifiez les informations de l\'Autorisation de Départ' : 'Créer un AD génère automatiquement une visite maritime avec le statut "Prévue"' }}
+          </p>
+          <div class="page-context" *ngIf="originalAD && isEditMode">
+            <span class="context-label">AD à modifier:</span>
+            <span class="context-value">{{ originalAD.numeroAd }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="messages-section" *ngIf="errorMessage || successMessage">
+      <div class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+      
+      <div class="success-message" *ngIf="successMessage">
+        {{ successMessage }}
+      </div>
+    </div>
+
+    <!-- Formulaire -->
+    <div class="form-container">
+      <form [formGroup]="adForm" (ngSubmit)="onSubmit()" class="ad-form">
+        
+        <!-- Section 1: Informations AD et Navire -->
+        <div class="form-section">
+          <h3 class="section-title">
+            Numéro AD et Informations Navire
+          </h3>
+          
+          <div class="form-grid">
+            <!-- Numéro AD -->
+            <div class="form-group">
+              <label for="numeroAd" class="form-label">
+                Numéro AD *
+                <span class="field-hint" *ngIf="!isEditMode">Numéro d'autorisation de départ (généré automatiquement)</span>
+                <span class="field-hint" *ngIf="isEditMode">Le numéro AD ne peut pas être modifié</span>
+              </label>
+              
+              <div style="display: flex; gap: 8px;">
+                <input
+                  id="numeroAd"
+                  type="text"
+                  formControlName="numeroAd"
+                  class="form-input"
+                  [class.error]="isFieldInvalid('numeroAd')"
+                  placeholder="Ex: AD-20250811-182034"
+                  style="flex: 1;"
+                  [readonly]="isEditMode"
+                />
+                
+                <button
+                  *ngIf="!isEditMode"
+                  type="button"
+                  class="btn btn-secondary"
+                  (click)="generateNewNumeroAD()"
+                  style="padding: 10px 12px; font-size: 13px;"
+                  title="Générer un nouveau numéro AD"
+                >
+                  Nouveau
+                </button>
+              </div>
+              
+              <div class="field-error" *ngIf="isFieldInvalid('numeroAd')">
+                {{ getFieldError('numeroAd') }}
+              </div>
+            </div>
+
+            <!-- Navire (Autocomplete) avec sélection manuelle -->
+            <div class="form-group">
+              <label for="navireSearch" class="form-label">
+                Navire *
+                <span class="field-hint">Recherchez par nom ou numéro Lloyd</span>
+              </label>
+              
+              <div class="autocomplete-container">
+                <div style="display: flex; gap: 8px;">
+                  <input
+                    id="navireSearch"
+                    type="text"
+                    formControlName="navireSearch"
+                    class="form-input"
+                    [class.error]="isFieldInvalid('navireId') || isFieldInvalid('navireSearch')"
+                    placeholder="Tapez le nom du navire ou numéro Lloyd..."
+                    autocomplete="off"
+                    style="flex: 1;"
+                  />
+                  
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    (click)="createNavireFromSearch()"
+                    [disabled]="!navireSearchControl?.value"
+                    style="padding: 10px 12px; font-size: 13px;"
+                  >
+                    Sélectionner
+                  </button>
+                </div>
+                
+                <div class="autocomplete-dropdown" *ngIf="filteredNavires$ | async as navires">
+                  <div 
+                    class="autocomplete-item"
+                    *ngFor="let navire of navires"
+                    (click)="onNavireSelected(navire)"
+                  >
+                    <div class="item-main">{{ navire.nom || 'Nom inconnu' }}</div>
+                    <div class="item-subtitle">Lloyd: {{ navire.numeroLloyd || 'Lloyd inconnu' }}</div>
+                    <div class="item-details" *ngIf="navire.longueur">
+                      Longueur: {{ navire.longueur }}m
+                    </div>
+                  </div>
+                  
+                 
+                </div>
+              </div>
+              
+              <div class="field-error" *ngIf="isFieldInvalid('navireId')">
+                {{ getFieldError('navireId') }}
+              </div>
+              
+              <div *ngIf="navireSearchControl?.value && !adForm.get('navireId')?.value" class="text-sm text-orange-600">
+                Navire recherché mais non sélectionné: "{{ navireSearchControl?.value }}"
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Informations Terminal et Agent -->
+        <div class="form-section">
+          <h3 class="section-title">
+            Terminal et Agent Maritime
+          </h3>
+          
+          <div class="form-grid">
+            <!-- Terminal -->
+            <div class="form-group">
+              <label for="terminalId" class="form-label">Terminal *</label>
+              <select
+                id="terminalId"
+                formControlName="terminalId"
+                class="form-select"
+                [class.error]="isFieldInvalid('terminalId')"
+              >
+                <option value="">Sélectionnez un terminal</option>
+                <option 
+                  *ngFor="let terminal of terminals" 
+                  [value]="terminal.id"
+                >
+                  {{ getTerminalDisplayName(terminal) }}
+                  <span *ngIf="terminal.portDesignation"> - {{ terminal.portDesignation }}</span>
+                </option>
+              </select>
+              
+              <div class="field-error" *ngIf="isFieldInvalid('terminalId')">
+                {{ getFieldError('terminalId') }}
+              </div>
+            </div>
+
+            <!-- Agent Maritime (Autocomplete) avec sélection manuelle -->
+            <div class="form-group">
+              <label for="agentSearch" class="form-label">
+                Agent Maritime *
+                <span class="field-hint">Recherchez par raison sociale ou code</span>
+              </label>
+              
+              <div class="autocomplete-container">
+                <div style="display: flex; gap: 8px;">
+                  <input
+                    id="agentSearch"
+                    type="text"
+                    formControlName="agentSearch"
+                    class="form-input"
+                    [class.error]="isFieldInvalid('agentMaritimeId') || isFieldInvalid('agentSearch')"
+                    placeholder="Tapez la raison sociale ou le code..."
+                    autocomplete="off"
+                    style="flex: 1;"
+                  />
+                  
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    (click)="createAgentFromSearch()"
+                    [disabled]="!agentSearchControl?.value"
+                    style="padding: 10px 12px; font-size: 13px;"
+                  >
+                    Sélectionner
+                  </button>
+                </div>
+                
+                <div class="autocomplete-dropdown" *ngIf="filteredAgents$ | async as agents">
+                  <div 
+                    class="autocomplete-item"
+                    *ngFor="let agent of agents"
+                    (click)="onAgentSelected(agent)"
+                  >
+                    <div class="item-main">{{ agent.raisonSociale || 'Raison sociale inconnue' }}</div>
+                    <div class="item-subtitle">Code: {{ agent.code || 'Code inconnu' }}</div>
+                    <div class="item-details" *ngIf="agent.email">
+                      {{ agent.email }}
+                    </div>
+                  </div>
+                  
+                  <div class="no-results" *ngIf="agents.length === 0 && agentSearchControl?.value?.length >= 2">
+                    <div>Aucun agent trouvé</div>
+                    <button 
+                      type="button" 
+                      class="btn btn-link" 
+                      (click)="createAgentFromSearch()"
+                      style="font-size: 12px; margin-top: 4px;"
+                    >
+                      Essayer sélection manuelle
+                    </button>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="field-error" *ngIf="isFieldInvalid('agentMaramericimeId')">
+                {{ getFieldError('agentMaritimeId') }}
+              </div>
+              
+              <div *ngIf="agentSearchControl?.value && !adForm.get('agentMaritimeId')?.value" class="text-sm text-orange-600">
+                Agent recherché mais non sélectionné: "{{ agentSearchControl?.value }}"
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Informations Visite -->
+        <div class="form-section">
+          <h3 class="section-title">
+            Informations de la Visite
+          </h3>
+          
+          <div class="form-grid">
+            <!-- Date ETA -->
+            <div class="form-group">
+              <label for="dateEta" class="form-label">
+                Date ETA (Estimated Time of Arrival) *
+                <span class="field-hint">Date d'arrivée prévue</span>
+              </label>
+              <input
+                id="dateEta"
+                type="datetime-local"
+                formControlName="dateEta"
+                class="form-input"
+                [class.error]="isFieldInvalid('dateEta')"
+                [min]="getMinDate()"
+              />
+              
+              <div class="field-error" *ngIf="isFieldInvalid('dateEta')">
+                {{ getFieldError('dateEta') }}
+              </div>
+            </div>
+
+            <!-- Type de Visite -->
+            <div class="form-group">
+              <label class="form-label">Type de Visite *</label>
+              <div class="radio-group">
+                <label class="radio-option">
+                  <input
+                    type="radio"
+                    formControlName="typeVisite"
+                    [value]="TypeVisite.IMPORT"
+                    class="radio-input"
+                  />
+                  <span class="radio-label">
+                    Import
+                  </span>
+                </label>
+                
+                <label class="radio-option">
+                  <input
+                    type="radio"
+                    formControlName="typeVisite"
+                    [value]="TypeVisite.EXPORT"
+                    class="radio-input"
+                  />
+                  <span class="radio-label">
+                    Export
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: Ports -->
+        <div class="form-section">
+          <h3 class="section-title">
+            Ports de Chargement et Déchargement
+          </h3>
+          
+          <div class="form-grid">
+            <!-- Port de Chargement -->
+            <div class="form-group">
+              <label for="portChargementId" class="form-label">
+                Port de Chargement *
+                <span class="field-hint">Port d'origine de la marchandise</span>
+              </label>
+              <select
+                id="portChargementId"
+                formControlName="portChargementId"
+                class="form-select"
+                [class.error]="isFieldInvalid('portChargementId')"
+              >
+                <option value="">Sélectionnez un port</option>
+                <option 
+                  *ngFor="let port of ports" 
+                  [value]="port.id"
+                >
+                  {{ getPortDisplayName(port) }}
+                  <span *ngIf="port.pays"> - {{ port.pays }}</span>
+                </option>
+              </select>
+              
+              <div class="field-error" *ngIf="isFieldInvalid('portChargementId')">
+                {{ getFieldError('portChargementId') }}
+              </div>
+            </div>
+
+            <!-- Port de Déchargement -->
+            <div class="form-group">
+              <label for="portDechargementId" class="form-label">
+                Port de Déchargement *
+                <span class="field-hint">Port de destination de la marchandise</span>
+              </label>
+              <select
+                id="portDechargementId"
+                formControlName="portDechargementId"
+                class="form-select"
+                [class.error]="isFieldInvalid('portDechargementId')"
+              >
+                <option value="">Sélectionnez un port</option>
+                <option 
+                  *ngFor="let port of ports" 
+                  [value]="port.id"
+                >
+                  {{ getPortDisplayName(port) }}
+                  <span *ngIf="port.pays"> - {{ port.pays }}</span>
+                </option>
+              </select>
+              
+              <div class="field-error" *ngIf="isFieldInvalid('portDechargementId')">
+                {{ getFieldError('portDechargementId') }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="form-actions">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="goBack()"
+            [disabled]="isSubmitting"
+          >
+            Annuler
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="resetForm()"
+            [disabled]="isSubmitting"
+            *ngIf="!isEditMode"
+          >
+            Réinitialiser
+          </button>
+          
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="!isFormValid || isSubmitting"
+          >
+            <span class="spinner" *ngIf="isSubmitting"></span>
+            {{ submitButtonText }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Informations sur l'AD original en mode modification -->
+    <div class="original-ad-info" *ngIf="isEditMode && originalAD" style="margin-top: 16px; padding: 12px; background-color: #f9fafb; border-radius: 10px; border: 1px solid #e5e7eb;">
+      <h4 style="margin: 0 0 8px 0; color: #374151; font-size: 14px; font-weight: 600;">
+        AD Original
+      </h4>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px;">
+        <div style="display: flex; justify-content: space-between;">
+          <span style="font-weight: 500; color: #6b7280;">Numéro:</span>
+          <span style="color: #1f2937;">{{ originalAD.numeroAd }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span style="font-weight: 500; color: #6b7280;">Créé le:</span>
+          <span style="color: #1f2937;">{{ formatDate(originalAD.createdAt) }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span style="font-weight: 500; color: #6b7280;">Créé par:</span>
+          <span style="color: #1f2937;">{{ originalAD.createdBy }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between;" *ngIf="originalAD.updatedAt && originalAD.updatedAt !== originalAD.createdAt">
+          <span style="font-weight: 500; color: #6b7280;">Modifié le:</span>
+          <span style="color: #1f2937;">{{ formatDate(originalAD.updatedAt) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Informations sur le processus -->
+    <div class="info-panel">
+      <h4 class="info-title">
+        {{ isEditMode ? 'Informations sur la modification d\'un AD' : 'Informations sur la création d\'AD' }}
+      </h4>
+      
+      <ul class="info-list">
+        <li *ngIf="!isEditMode">La création d'un AD génère automatiquement une visite maritime</li>
+        <li *ngIf="!isEditMode">Le numéro de visite est généré automatiquement (format: YYYYMM001)</li>
+        <li *ngIf="!isEditMode">Le statut initial de la visite sera "Prévue"</li>
+        <li *ngIf="!isEditMode">Vous pourrez ajouter un DAP ultérieurement pour confirmer la visite</li>
+        <li *ngIf="isEditMode">Vous pouvez modifier tous les détails de l'AD</li>
+        <li *ngIf="isEditMode">Le numéro AD ne peut pas être modifié</li>
+        <li>Tous les champs marqués d'un * sont obligatoires</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" *ngIf="isLoading">
+  <div class="loading-content">
+    <div class="spinner large"></div>
+    <p>{{ isEditMode ? 'Chargement des données de l\'AD...' : 'Chargement des données...' }}</p>
+  </div>
+</div>

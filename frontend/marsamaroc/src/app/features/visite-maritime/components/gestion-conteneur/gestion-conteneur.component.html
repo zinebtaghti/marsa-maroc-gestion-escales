@@ -1,0 +1,671 @@
+<!-- src/app/features/visite-maritime/components/gestion-conteneur/gestion-conteneur.component.html -->
+<div class="gestion-conteneur-container">
+  <div class="content-wrapper">
+    <!-- Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-info">
+          <div class="breadcrumb">
+            <button class="breadcrumb-btn" (click)="goBack()">
+              <span class="breadcrumb-icon"></span>
+              Déclaration
+            </button>
+            <span class="breadcrumb-separator">›</span>
+            <span class="breadcrumb-current">Conteneurs</span>
+          </div>
+          
+          <h1 class="page-title">
+            <span class="title-icon">{{ getTypeVisiteIcon() }}</span>
+            {{ getVisiteTitle() }}
+          </h1>
+          <p class="page-subtitle">{{ getVisiteSubtitle() }}</p>
+        </div>
+        
+        <div class="header-actions">
+          <button class="btn btn-secondary" (click)="goToVisite()">
+            <span class="btn-icon">👁️</span>
+            Voir Visite
+          </button>
+          
+          <button class="btn btn-outline" (click)="goBack()">
+            <span class="btn-icon">←</span>
+            Retour
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-section" *ngIf="isLoading">
+      <div class="spinner"></div>
+      <p>Chargement des conteneurs...</p>
+    </div>
+
+    <!-- Messages -->
+    <div class="error-message" *ngIf="errorMessage">
+      <span class="error-icon">❌</span>
+      {{ errorMessage }}
+    </div>
+
+    <div class="success-message" *ngIf="successMessage">
+      <span class="success-icon">✅</span>
+      {{ successMessage }}
+    </div>
+
+    <!-- Contenu principal -->
+    <div class="main-content" *ngIf="!isLoading && visite">
+      
+      <!-- Informations de la visite -->
+      <div class="visite-info-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="card-icon"></span>
+            Informations de la visite
+          </h2>
+        </div>
+        
+        <div class="card-content">
+          <div class="info-grid">
+            <div class="info-item">
+              <label class="info-label">Numéro de visite</label>
+              <span class="info-value">{{ visite.numeroVisite }}</span>
+            </div>
+            
+            <div class="info-item">
+              <label class="info-label">Type de visite</label>
+              <span class="info-value">
+                <span class="type-badge" [class]="'type-' + visite.typeVisite.toLowerCase()">
+                  {{ getTypeVisiteIcon() }} {{ getTypeVisiteLabel() }}
+                </span>
+              </span>
+            </div>
+            
+            <div class="info-item">
+              <label class="info-label">Navire</label>
+              <span class="info-value">
+                {{ visite.navire?.nom || 'N/A' }}
+                <small *ngIf="visite.navire?.numeroLloyd">({{ visite.navire?.numeroLloyd }})</small>
+              </span>
+            </div>
+            
+            <div class="info-item">
+              <label class="info-label">Agent Maritime</label>
+              <span class="info-value">
+               {{ visite.agentMaritime?.raisonSociale || 'N/A' }}
+              </span>
+            </div>
+            
+            <div class="info-item">
+              <label class="info-label">ETA</label>
+              <span class="info-value">{{ formatDate(visite.dateEta) }}</span>
+            </div>
+            
+            <div class="info-item full-width">
+              <label class="info-label">Ports</label>
+              <span class="info-value ports-summary">{{ getPortsSummary() }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alerte si pas de connaissements conteneur -->
+      <div class="alert alert-warning" *ngIf="!hasConnaissements()">
+        <span class="alert-icon">⚠️</span>
+        <div class="alert-content">
+          <h4>Aucun connaissement de type "Conteneur"</h4>
+          <p>Vous devez d'abord créer un connaissement de type "Conteneur" avant de pouvoir ajouter des conteneurs.</p>
+          <button class="btn btn-primary" routerLink="/visite-maritime/declaration/{{ visiteMaritimeId }}/connaissement">
+            <span class="btn-icon">➕</span>
+            Créer un connaissement
+          </button>
+        </div>
+      </div>
+
+      <!-- Section des conteneurs -->
+      <div class="conteneurs-section" *ngIf="hasConnaissements()">
+        <div class="section-header">
+          <h2 class="section-title">
+            <span class="section-icon">📦</span>
+            Conteneurs ({{ conteneurs.length }})
+          </h2>
+          <div class="section-actions">
+            <button 
+              class="btn btn-primary" 
+              (click)="startCreating()" 
+              *ngIf="canEdit() && !isCreating"
+            >
+              <span class="btn-icon">➕</span>
+              Ajouter conteneur
+            </button>
+          </div>
+        </div>
+
+        <!-- État vide -->
+        <div class="empty-state" *ngIf="conteneurs.length === 0 && !isCreating">
+          <span class="empty-icon">📭</span>
+          <h3>Aucun conteneur</h3>
+          <p>Aucun conteneur n'a été déclaré pour cette visite.</p>
+          <button class="btn btn-primary" (click)="startCreating()" *ngIf="canEdit()">
+            <span class="btn-icon">➕</span>
+            Ajouter le premier conteneur
+          </button>
+        </div>
+
+        <!-- Formulaire de création/modification -->
+        <div class="form-container" *ngIf="isCreating">
+          <div class="form-header">
+            <h3 class="form-title">
+              <span class="form-icon">{{ isEditing ? '✏️' : '➕' }}</span>
+              {{ formTitle }}
+            </h3>
+            <button class="form-close-btn" (click)="cancelForm()">
+              <span class="close-icon">✕</span>
+            </button>
+          </div>
+          
+          <form [formGroup]="conteneurForm" (ngSubmit)="onSubmit()" class="creation-form">
+            
+            <!-- Section 1: Informations de base -->
+            <div class="form-section">
+              <h4 class="subsection-title">
+                <span class="subsection-icon">📋</span>
+                Informations du conteneur
+              </h4>
+              
+              <!-- Connaissement -->
+              <div class="form-group">
+                <label for="connaissementId" class="form-label">
+                  Connaissement *
+                </label>
+                <select
+                  id="connaissementId"
+                  formControlName="connaissementId"
+                  class="form-select"
+                  [class.error]="isFieldInvalid('connaissementId')"
+                >
+                  <option value="">Sélectionnez un connaissement</option>
+                  <option 
+                    *ngFor="let connaissement of filterConnaissements(); trackBy: trackByConnaissement"
+                    [value]="connaissement.id"
+                  >
+                    {{ getConnaissementLabel(connaissement) }}
+                  </option>
+                </select>
+                <div class="field-error" *ngIf="isFieldInvalid('connaissementId')">
+                  {{ getFieldError('connaissementId') }}
+                </div>
+                <div class="field-help">
+                  Sélectionnez le connaissement de type "Conteneur" auquel rattacher ce conteneur.
+                </div>
+              </div>
+              
+              <!-- Numéro de conteneur -->
+              <div class="form-group">
+                <label for="numeroConteneur" class="form-label">
+                  Numéro de conteneur *
+                </label>
+                <div class="input-group">
+                  <input
+                    id="numeroConteneur"
+                    type="text"
+                    formControlName="numeroConteneur"
+                    class="form-input"
+                    [class.error]="isFieldInvalid('numeroConteneur')"
+                    placeholder="Ex: {{ getExampleNumero() }}"
+                    maxlength="11"
+                    style="text-transform: uppercase; letter-spacing: 1px; font-family: monospace;"
+                    autocomplete="off"
+                    spellcheck="false"
+                    (blur)="cleanCurrentNumero()"
+                  />
+                  <button 
+                    type="button" 
+                    class="input-button"
+                    (click)="generateSuggestedNumero()"
+                    title="Générer un numéro suggéré"
+                  >
+                    <span class="button-icon">🎲</span>
+                  </button>
+                </div>
+                
+                <!-- Afficher l'erreur spécifique -->
+                <div class="field-error" *ngIf="isFieldInvalid('numeroConteneur')">
+                  {{ getFieldError('numeroConteneur') }}
+                </div>
+                
+                <!-- Aide contextuelle -->
+                <div class="field-help">
+                  {{ getNumeroHelp() }}
+                </div>
+                
+                <!-- Aperçu en temps réel -->
+                <div class="field-preview" *ngIf="numeroConteneurControl?.value">
+                  <small>
+                    Aperçu: <code>{{ numeroConteneurControl?.value }}</code>
+                    <span *ngIf="numeroConteneurControl?.value.includes(' ')" style="color: orange;">
+                      ⚠️ Contient des espaces
+                    </span>
+                  </small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2: Spécifications techniques -->
+            <div class="form-section">
+              <h4 class="subsection-title">
+                <span class="subsection-icon">⚙️</span>
+                Spécifications techniques
+              </h4>
+              
+              <!-- QuodISO -->
+              <div class="form-group">
+                <label for="quodISO" class="form-label">
+                  QuodISO *
+                </label>
+                <select
+                  id="quodISO"
+                  formControlName="quodISO"
+                  class="form-select"
+                  [class.error]="isFieldInvalid('quodISO')"
+                >
+                  <option value="">Sélectionnez un QuodISO</option>
+                  <option 
+                    *ngFor="let option of quodISOOptions"
+                    [value]="option.value"
+                  >
+                    {{ option.label }}
+                  </option>
+                </select>
+                <div class="field-error" *ngIf="isFieldInvalid('quodISO')">
+                  {{ getFieldError('quodISO') }}
+                </div>
+                <div class="field-help">
+                  {{ getQuodISOHelp() }}
+                </div>
+                
+                <!-- Informations détaillées du QuodISO sélectionné -->
+                <div class="quod-info" *ngIf="quodISOValue">
+                  <div class="info-card">
+                    <div class="info-details">
+                      <span class="info-badge" [class]="getQuodISOBadgeClassSafe()">
+                        {{ getQuodISOInfoSafe()?.type }}
+                      </span>
+                      <span class="info-dimensions">
+                        {{ getQuodISOInfoSafe()?.longueur }} × {{ getQuodISOInfoSafe()?.hauteur }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- État de chargement -->
+              <div class="form-group">
+                <label class="form-label">État de chargement *</label>
+                <div class="radio-group">
+                  <label 
+                    *ngFor="let etat of etatsChargement"
+                    class="radio-label"
+                    [class.selected]="etatChargementControl?.value === etat.value"
+                  >
+                    <input
+                      type="radio"
+                      [value]="etat.value"
+                      formControlName="etatChargement"
+                      class="radio-input"
+                    />
+                    <span class="radio-custom"></span>
+                    <span class="radio-icon">{{ etat.icon }}</span>
+                    <span class="radio-text">{{ etat.label }}</span>
+                  </label>
+                </div>
+                <div class="field-error" *ngIf="isFieldInvalid('etatChargement')">
+                  {{ getFieldError('etatChargement') }}
+                </div>
+              </div>
+              
+              <!-- Hors gabarit -->
+              <div class="form-group">
+                <label class="checkbox-label">
+                  <input
+                    type="checkbox"
+                    formControlName="horsGabarit"
+                    class="checkbox-input"
+                  />
+                  <span class="checkbox-custom"></span>
+                  <span class="checkbox-text">Hors gabarit</span>
+                  <span class="checkbox-icon" *ngIf="conteneurForm.get('horsGabarit')?.value">⚠️</span>
+                </label>
+                <div class="field-help">
+                  Cochez si le conteneur dépasse les dimensions standard.
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 3: Informations complémentaires -->
+            <div class="form-section">
+              <h4 class="subsection-title">
+                <span class="subsection-icon">📝</span>
+                Informations complémentaires
+              </h4>
+              
+              <div class="form-grid">
+                <!-- Part -->
+                <div class="form-group">
+                  <label for="part" class="form-label">
+                    Part
+                  </label>
+                  <input
+                    id="part"
+                    type="text"
+                    formControlName="part"
+                    class="form-input"
+                    placeholder="Ex: Babord, Tribord..."
+                    maxlength="20"
+                  />
+                  <div class="field-help">
+                    Emplacement du conteneur sur le navire (optionnel).
+                  </div>
+                </div>
+                
+                <!-- Numéro de scellé -->
+                <div class="form-group">
+                  <label for="numeroScelle" class="form-label">
+                    Numéro de scellé
+                  </label>
+                  <input
+                    id="numeroScelle"
+                    type="text"
+                    formControlName="numeroScelle"
+                    class="form-input"
+                    placeholder="Ex: SC123456"
+                    maxlength="20"
+                  />
+                  <div class="field-help">
+                    Numéro du scellé de sécurité (optionnel).
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 4: Poids et mesures -->
+            <div class="form-section">
+              <h4 class="subsection-title">
+                <span class="subsection-icon">⚖️</span>
+                Poids et mesures
+              </h4>
+              
+              <div class="form-grid">
+                <!-- Tare -->
+                <div class="form-group">
+                  <label for="tare" class="form-label">
+                    Tare (tonnes)
+                  </label>
+                  <input
+                    id="tare"
+                    type="number"
+                    formControlName="tare"
+                    class="form-input"
+                    [class.error]="isFieldInvalid('tare')"
+                    placeholder="Ex: 2.3"
+                    min="0"
+                    step="0.1"
+                  />
+                  <div class="field-error" *ngIf="isFieldInvalid('tare')">
+                    {{ getFieldError('tare') }}
+                  </div>
+                  <div class="field-help">
+                    Poids du conteneur vide.
+                  </div>
+                </div>
+                
+                <!-- Poids brut -->
+                <div class="form-group">
+                  <label for="poidsBrut" class="form-label">
+                    Poids brut (tonnes)
+                  </label>
+                  <input
+                    id="poidsBrut"
+                    type="number"
+                    formControlName="poidsBrut"
+                    class="form-input"
+                    [class.error]="isFieldInvalid('poidsBrut')"
+                    placeholder="Ex: 25.8"
+                    min="0"
+                    step="0.1"
+                  />
+                  <div class="field-error" *ngIf="isFieldInvalid('poidsBrut')">
+                    {{ getFieldError('poidsBrut') }}
+                  </div>
+                  <div class="field-help">
+                    Poids total du conteneur chargé.
+                  </div>
+                </div>
+                
+                <!-- Tonnage -->
+                <div class="form-group">
+                  <label for="tonnage" class="form-label">
+                    Tonnage (tonnes)
+                  </label>
+                  <input
+                    id="tonnage"
+                    type="number"
+                    formControlName="tonnage"
+                    class="form-input"
+                    [class.error]="isFieldInvalid('tonnage')"
+                    placeholder="Ex: 23.5"
+                    min="0"
+                    step="0.1"
+                  />
+                  <div class="field-error" *ngIf="isFieldInvalid('tonnage')">
+                    {{ getFieldError('tonnage') }}
+                  </div>
+                  <div class="field-help">
+                    Tonnage déclaré pour ce conteneur.
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Aide sur les poids -->
+              <div class="weight-help">
+                <span class="help-icon">❓</span>
+                <span class="help-text">{{ getPoidsHelp() }}</span>
+              </div>
+              
+              <!-- Calcul automatique du poids net -->
+              <div class="weight-calculation" *ngIf="canCalculatePoidsNet()">
+                <div class="calculation-card">
+                  <div class="calculation-label">Poids net calculé :</div>
+                  <div class="calculation-value">
+                    {{ (conteneurForm.get('poidsBrut')?.value - conteneurForm.get('tare')?.value).toFixed(2) }} T
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Validation globale -->
+            <div class="form-validation" *ngIf="getFormValidationMessage() && (conteneurForm.touched || isSaving)">
+              <div class="validation-message">
+                <span class="validation-icon">❗</span>
+                <span class="validation-text">{{ getFormValidationMessage() }}</span>
+              </div>
+            </div>
+
+            <!-- Actions du formulaire -->
+            <div class="form-actions">
+              <button 
+                type="button" 
+                class="btn btn-secondary"
+                (click)="cancelForm()"
+                [disabled]="isSaving"
+              >
+                <span class="btn-icon">✕</span>
+                Annuler
+              </button>
+              
+              <!-- Bouton de debug (à supprimer après correction) -->
+              <button 
+                type="button" 
+                class="btn btn-outline"
+                (click)="debugFormValidation()"
+                [disabled]="isSaving"
+              >
+                <span class="btn-icon">🐞</span>
+                Debug
+              </button>
+              
+              <button 
+                type="submit" 
+                class="btn btn-primary"
+                [disabled]="!canSubmit"
+                [title]="canSubmit ? '' : 'Formulaire invalide: ' + getFormValidationMessage()"
+              >
+                <span class="btn-icon" *ngIf="!isSaving">{{ isEditing ? '✏️' : '✅' }}</span>
+                <span class="spinner" *ngIf="isSaving"></span>
+                {{ submitButtonText }}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Liste des conteneurs -->
+        <div class="conteneurs-list" *ngIf="conteneurs.length > 0">
+          <div 
+            class="conteneur-card"
+            *ngFor="let conteneur of conteneurs; trackBy: trackByConteneur"
+          >
+            <div class="card-header">
+              <div class="header-info">
+                <div class="numero-container">
+                  <h4 class="conteneur-numero">{{ conteneur.numeroConteneur }}</h4>
+                  <span class="conteneur-quod">{{ getQuodISOLabel(conteneur.quodISO) }}</span>
+                </div>
+                <div class="status-indicators">
+                  <span 
+                    class="etat-badge"
+                    [class]="getEtatBadgeClass(conteneur.etatChargement)"
+                    [style.background-color]="getEtatChargementInfo(conteneur.etatChargement)?.color"
+                  >
+                    {{ getEtatChargementInfo(conteneur.etatChargement)?.icon }}
+                    {{ getEtatChargementLabel(conteneur.etatChargement) }}
+                  </span>
+                  <span class="hors-gabarit-badge" *ngIf="conteneur.horsGabarit">
+                    Hors gabarit
+                  </span>
+                </div>
+              </div>
+              <div class="header-actions" *ngIf="canEdit()">
+                <button class="action-btn edit-btn" (click)="editConteneur(conteneur)" title="Modifier">
+                  <span class="action-icon">✏️</span>
+                </button>
+                <button class="action-btn delete-btn" (click)="deleteConteneur(conteneur)" title="Supprimer">
+                  <span class="action-icon">🗑️</span>
+                </button>
+              </div>
+            </div>
+            
+            <div class="card-content">
+              <div class="conteneur-details">
+                <div class="detail-row">
+                  <div class="detail-item">
+                    <label>Type & Dimensions</label>
+                    <span class="quod-info">
+                      <span class="quod-badge" [class]="getQuodISOBadgeClass(conteneur.quodISO)">
+                        {{ getQuodISOInfo(conteneur.quodISO)?.type }}
+                      </span>
+                      <span class="dimensions">
+                        {{ getQuodISOInfo(conteneur.quodISO)?.longueur }} × {{ getQuodISOInfo(conteneur.quodISO)?.hauteur }}
+                      </span>
+                    </span>
+                  </div>
+                  <div class="detail-item" *ngIf="conteneur.tonnage">
+                    <label>Tonnage déclaré</label>
+                    <span class="tonnage">{{ conteneur.tonnage }} T</span>
+                  </div>
+                </div>
+                
+                <div class="detail-row" *ngIf="conteneur.poidsBrut || conteneur.tare">
+                  <div class="detail-item" *ngIf="conteneur.poidsBrut">
+                    <label>Poids brut</label>
+                    <span class="poids-brut">{{ conteneur.poidsBrut }} T</span>
+                  </div>
+                  <div class="detail-item" *ngIf="conteneur.tare">
+                    <label>Tare</label>
+                    <span class="tare">{{ conteneur.tare }} T</span>
+                  </div>
+                  <div class="detail-item" *ngIf="getPoidsNetDisplay(conteneur) !== 'N/A'">
+                    <label>Poids net</label>
+                    <span class="poids-net">{{ getPoidsNetDisplay(conteneur) }}</span>
+                  </div>
+                </div>
+                
+                <div class="detail-row" *ngIf="conteneur.numeroScelle || conteneur.part">
+                  <div class="detail-item" *ngIf="conteneur.numeroScelle">
+                    <label>N° Scellé</label>
+                    <span class="numero-scelle">{{ conteneur.numeroScelle }}</span>
+                  </div>
+                  <div class="detail-item" *ngIf="conteneur.part">
+                    <label>Part</label>
+                    <span class="part">{{ conteneur.part }}</span>
+                  </div>
+                </div>
+                
+                <div class="detail-row">
+                  <div class="detail-item">
+                    <label>Connaissement</label>
+                    <span class="connaissement-ref">
+                      {{ getConnaissementNumero(conteneur.connaissementId) }}
+                    </span>
+                  </div>
+                  <div class="detail-item">
+                    <label>Créé le</label>
+                    <span class="date-creation">{{ formatDate(conteneur.createdAt) }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Informations d'aide -->
+      <div class="help-container" *ngIf="!isCreating && hasConnaissements()">
+        <div class="help-card">
+          <div class="help-header">
+            <h3 class="help-title">
+              <span class="help-icon">ℹ️</span>
+              À propos des conteneurs
+            </h3>
+          </div>
+          
+          <div class="help-content">
+            <div class="help-section">
+              <h4>Format du numéro de conteneur</h4>
+              <p>
+                Le numéro de conteneur doit respecter la norme ISO : 4 lettres majuscules 
+                suivies de 7 chiffres (ex: ABCD1234567).
+              </p>
+            </div>
+            
+            <div class="help-section">
+              <h4>QuodISO expliqué :</h4>
+              <ul>
+                <li><strong>Premier chiffre :</strong> Longueur (2 = 20 pieds, 4 = 40 pieds)</li>
+                <li><strong>Deuxième chiffre :</strong> Hauteur (2/5 = standard, H = high cube)</li>
+                <li><strong>Lettre :</strong> Type (G = Dry Van, R = Reefer, U = Open Top)</li>
+                <li><strong>Dernier chiffre :</strong> Variante technique</li>
+              </ul>
+            </div>
+            
+            <div class="help-section">
+              <h4>Calculs automatiques :</h4>
+              <p>
+                Le poids net est calculé automatiquement : Poids brut - Tare = Poids net.
+                Tous les poids sont exprimés en tonnes.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

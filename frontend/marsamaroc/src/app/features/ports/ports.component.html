@@ -1,0 +1,344 @@
+<!-- src/app/features/ports/components/port-list/port-list.component.html -->
+<div class="ports-list-container">
+  <!-- Card principale - EXACTEMENT comme terminaux -->
+  <div class="main-card">
+    <!-- Ajoutez ce bloc TEMPORAIRE au début de votre template, juste après <div class="main-card"> -->
+
+
+
+<!-- Puis votre contenu normal continue... -->
+    
+    <!-- En-tête - EXACTEMENT comme terminaux -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="port-icon">
+  <img 
+    src="/assets/ports.png" 
+    alt="Port icon"
+    class="port-image"
+  />
+</div>
+        <div class="header-text">
+          <h1 class="page-title">
+            Gestion des Ports
+          </h1>
+          <p class="page-subtitle">
+            Administration et suivi des infrastructures portuaires
+          </p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+  
+  
+  
+  
+  <button 
+    class="btn btn-outline"
+    (click)="exportSelected()"
+    [disabled]="selectedPorts.length === 0"
+    title="Exporter en CSV">
+     Exporter ({{ selectedPorts.length }})
+  </button>
+  
+  <!-- ✅ CORRECTION: Utiliser canCreatePort() au lieu de canCreate -->
+  <button 
+    *ngIf="canCreatePort()"
+    class="btn btn-primary"
+    (click)="openCreateModalWithPermission()"
+    title="Créer un nouveau port">
+     Nouveau Port
+  </button>
+</div>
+    </div>
+
+    <!-- FIX: AJOUTER LE FORM GROUP MANQUANT -->
+    <form [formGroup]="filterForm">
+      <!-- Section des filtres - EXACTEMENT comme la barre de recherche terminaux -->
+      <div class="filters-section">
+        <div class="filters-row">
+          <!-- Recherche textuelle -->
+          <div class="filter-group">
+            <label for="search">Recherche</label>
+            <input
+              id="search"
+              type="text"
+              formControlName="searchTerm"
+              placeholder="Rechercher par code, nom, description..."
+              class="form-control">
+          </div>
+
+          <!-- Filtre par tri -->
+          <div class="filter-group">
+            <label for="sortBy">Trier par</label>
+            <select
+              id="sortBy"
+              formControlName="sortBy"
+              class="form-control">
+              <option value="code">Code</option>
+              <option value="designation">Nom</option>
+              <option value="createdAt">Date création</option>
+            </select>
+          </div>
+
+          <!-- Filtre par ordre -->
+          <div class="filter-group">
+            <label for="sortOrder">Ordre</label>
+            <select
+              id="sortOrder"
+              formControlName="sortOrder"
+              class="form-control">
+              <option value="asc">Croissant</option>
+              <option value="desc">Décroissant</option>
+            </select>
+          </div>
+
+          <!-- Bouton pour effacer les filtres -->
+          <div class="filter-group">
+            <button 
+              type="button"
+              class="btn btn-outline"
+              (click)="resetFilters()"
+              title="Effacer tous les filtres">
+              🗑️ Effacer
+            </button>
+          </div>
+        </div>
+
+        <!-- Résumé des résultats -->
+        <div class="results-summary">
+          <span class="results-count">
+            {{ filteredPorts.length }} port(s) trouvé(s)
+            <span *ngIf="filteredPorts.length !== ports.length">
+              sur {{ ports.length }} au total
+            </span>
+          </span>
+        </div>
+      </div>
+    </form>
+
+    <!-- Message d'erreur -->
+    <div *ngIf="error" class="error-message">
+      <span class="error-icon">❌</span>
+      {{ error }}
+      <button class="btn" (click)="refresh()">
+        Réessayer
+      </button>
+    </div>
+
+    <!-- Indicateur de chargement -->
+    <div *ngIf="loading" class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>Chargement des ports...</p>
+    </div>
+
+    <!-- Table des ports - EXACTEMENT comme terminaux -->
+    <div *ngIf="!loading && !error" class="table-container">
+      <table class="ports-table">
+       <thead>
+  <tr>
+    <!-- ✅ CORRECTION: Masquer checkbox si pas de permissions d'actions -->
+    <th *ngIf="canEditPort() || canDeletePort()">
+      <label class="checkbox-label">
+        <input 
+          type="checkbox" 
+          [checked]="allSelected"
+          [indeterminate]="someSelected"
+          (change)="toggleAllSelection()">
+        <span class="checkmark"></span>
+      </label>
+    </th>
+    <th class="sortable">Code</th>
+    <th class="sortable">Désignation</th>
+    <th class="sortable">Créé le</th>
+    <th>Créé par</th>
+    <!-- ✅ CORRECTION: Masquer colonne Actions si aucune permission -->
+    <th *ngIf="hasAnyActionPermission()">Actions</th>
+  </tr>
+</thead>
+
+        <tbody>
+          <tr *ngFor="let port of filteredPorts; trackBy: trackByPortId" 
+    class="port-row"
+    [class.selected]="selectedPorts.includes(port.id)"
+    [class.loading-metrics]="isLoadingMetrics(port)">
+  
+  <!-- ✅ CORRECTION: Masquer checkbox si pas de permissions -->
+  <td *ngIf="canEditPort() || canDeletePort()">
+    <label class="checkbox-label">
+      <input 
+        type="checkbox" 
+        [checked]="selectedPorts.includes(port.id)"
+        (change)="togglePortSelection(port.id)">
+      <span class="checkmark"></span>
+    </label>
+  </td>
+
+  <!-- Code -->
+  <td class="port-code">
+    {{ port.code }}
+  </td>
+
+  <!-- Désignation -->
+  <td class="port-designation">
+    <div class="designation-info">
+      <strong>{{ port.designation }}</strong>
+    </div>
+  </td>
+
+  
+
+
+
+  <!-- Date de création -->
+  <td class="port-created">
+    {{ formatDate(port.createdAt) }}
+  </td>
+
+  <!-- Créé par -->
+  <td class="port-creator">
+    {{ port.createdBy }}
+  </td>
+
+  <!-- ✅ CORRECTION: Actions avec vérifications de permissions strictes -->
+  <td *ngIf="hasAnyActionPermission()" class="port-actions">
+    <div class="action-buttons">
+      <!-- Voir détails - Toujours accessible -->
+      <button 
+        class="btn"
+        (click)="viewPortDetails(port)"
+        title="Voir les détails">
+        👁️
+      </button>
+      
+     
+
+     
+      
+      <!-- ✅ CORRECTION: Modifier - Utiliser canEditPort() -->
+      <button 
+        *ngIf="canEditPort()"
+        class="btn"
+        (click)="editPortWithPermission(port)"
+        title="Modifier">
+        ✏️
+      </button>
+      
+      <!-- ✅ CORRECTION: Supprimer - Utiliser canDeletePort() -->
+      <button 
+        *ngIf="canDeletePort()"
+        class="btn btn-danger"
+        (click)="deletePortWithPermission(port)"
+        title="Supprimer">
+        🗑️
+      </button>
+    </div>
+  </td>
+
+</tr>
+
+
+          <!-- FIX: Message si aucun port avec colspan correct -->
+        <tr *ngIf="filteredPorts.length === 0" class="no-results">
+  <td [attr.colspan]="getTableColspan()">
+    <div class="no-results-content">
+      <span class="no-results-icon">🏗️</span>
+      <h3>Aucun port trouvé</h3>
+      
+      <!-- Messages adaptés selon les permissions -->
+      <p *ngIf="filterForm.get('searchTerm')?.value">
+        Essayez de modifier vos critères de recherche.
+      </p>
+      
+      <!-- ✅ CORRECTION: Message pour administrateur -->
+      <p *ngIf="!filterForm.get('searchTerm')?.value && canCreatePort()">
+        Aucun port n'est encore enregistré dans le système. Commencez par créer le premier port.
+      </p>
+      
+      <!-- ✅ CORRECTION: Message pour utilisateur sans permissions -->
+      <p *ngIf="!filterForm.get('searchTerm')?.value && !canCreatePort()">
+        Aucun port n'est encore enregistré dans le système.
+      </p>
+      
+      <!-- ✅ CORRECTION: Bouton créer seulement si autorisé -->
+      <button 
+        *ngIf="canCreatePort() && !filterForm.get('searchTerm')?.value"
+        class="btn btn-primary"
+        (click)="openCreateModalWithPermission()">
+        ➕ Créer le premier port
+      </button>
+      
+      <!-- ✅ CORRECTION: Message alternatif si l'utilisateur ne peut pas créer -->
+      <p *ngIf="!canCreatePort() && !filterForm.get('searchTerm')?.value" class="no-permission-message">
+        Contactez un administrateur pour créer des ports.
+      </p>
+    </div>
+  </td>
+</tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Actions en lot pour les éléments sélectionnés -->
+    <div *ngIf="selectedPorts.length > 0 && (canEditPort() || canDeletePort())" class="batch-actions">
+  <div class="batch-info">
+    {{ selectedPorts.length }} port(s) sélectionné(s)
+  </div>
+  <div class="batch-buttons">
+    <button 
+      class="btn btn-outline"
+      (click)="clearSelection()">
+      Désélectionner tout
+    </button>
+    
+    <button 
+      class="btn btn-outline"
+      (click)="exportSelected()">
+      📤 Exporter la sélection
+    </button>
+    
+    <!-- ✅ CORRECTION: Supprimer en lot seulement si autorisé -->
+    <button 
+      *ngIf="canDeletePort()"
+      class="btn btn-danger"
+      (click)="deleteSelectedPorts()">
+      🗑️ Supprimer la sélection
+    </button>
+  </div>
+</div>
+
+    <!-- Pagination simplifiée -->
+    <div *ngIf="!loading && !error && filteredPorts.length > 10" class="pagination-container">
+      <div class="pagination-info">
+        {{ filteredPorts.length }} port(s) au total
+      </div>
+      
+      <!-- Sélecteur d'éléments par page -->
+      <div class="items-per-page">
+        <label for="itemsPerPage">Éléments par page:</label>
+        <select 
+          id="itemsPerPage"
+          class="form-control-sm">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Conteneur de notifications -->
+<div class="notification-container" id="notification-container">
+  <div 
+    *ngFor="let notification of notifications; trackBy: trackByNotificationId" 
+    class="notification"
+    [class]="'notification-' + notification.type">
+    <span class="notification-icon">{{ getNotificationIcon(notification.type) }}</span>
+    <span class="notification-message">{{ notification.message }}</span>
+    <button class="notification-close" (click)="removeNotification(notification.id)">×</button>
+  </div>
+</div>

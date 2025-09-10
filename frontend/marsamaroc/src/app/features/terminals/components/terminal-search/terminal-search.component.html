@@ -1,0 +1,414 @@
+<!-- src/app/features/terminals/components/terminal-search/terminal-search.component.html -->
+<div class="terminal-search-container">
+  <!-- En-tête -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <span class="icon">🔍</span>
+        Recherche Avancée de Terminaux
+      </h1>
+      <p class="page-subtitle">
+        Utilisez les filtres ci-dessous pour trouver des terminaux spécifiques
+      </p>
+    </div>
+    
+    <div class="header-actions">
+      <button 
+        class="btn btn-outline"
+        (click)="goBackToList()">
+        ← Retour à la liste
+      </button>
+    </div>
+  </div>
+
+  <!-- Formulaire de recherche -->
+  <div class="search-form-section">
+    <form [formGroup]="searchForm" (ngSubmit)="onSearch()" class="search-form">
+      
+      <!-- Critères principaux -->
+      <div class="form-section">
+        <h2 class="section-title">
+          <span class="section-icon">🎯</span>
+          Critères Principaux
+        </h2>
+        
+        <div class="form-grid">
+          <!-- Désignation -->
+          <div class="form-group">
+            <label for="designation" class="form-label">
+              Nom ou Désignation
+            </label>
+            <input
+              id="designation"
+              type="text"
+              formControlName="designation"
+              class="form-control"
+              placeholder="Ex: Terminal Conteneurs, T01...">
+          </div>
+
+          <!-- Port -->
+          <div class="form-group">
+            <label for="portId" class="form-label">
+              Port
+            </label>
+            <select
+              id="portId"
+              formControlName="portId"
+              class="form-control"
+              [disabled]="loadingPorts">
+              <option value="">
+                {{ loadingPorts ? 'Chargement...' : 'Tous les ports' }}
+              </option>
+              <option *ngFor="let port of ports" [value]="port.id">
+                {{ port.designation }} ({{ port.code }})
+              </option>
+            </select>
+            <div *ngIf="loadingPorts" class="loading-text">
+              Chargement des ports...
+            </div>
+          </div>
+
+          <!-- 🔥 Type de cargo - Maintenant dynamique -->
+          <div class="form-group">
+            <label for="cargoTypeCode" class="form-label">
+              Type de Marchandise
+            </label>
+            <select
+              id="cargoTypeCode"
+              formControlName="cargoTypeCode"
+              class="form-control"
+              [disabled]="loadingCargoTypes">
+              <option value="">
+                {{ loadingCargoTypes ? 'Chargement...' : 'Tous les types' }}
+              </option>
+              <option *ngFor="let cargoType of cargoTypes" [value]="cargoType.code">
+                {{ getCargoTypeIcon(cargoType.code) }} {{ getCargoTypeDisplayName(cargoType.code) }}
+              </option>
+            </select>
+            <div *ngIf="loadingCargoTypes" class="loading-text">
+              Chargement des types de marchandises...
+            </div>
+          </div>
+
+          <!-- Statut -->
+          <div class="form-group">
+            <label for="statut" class="form-label">
+              Statut
+            </label>
+            <select
+              id="statut"
+              formControlName="statut"
+              class="form-control">
+              <option value="">Tous les statuts</option>
+              <option *ngFor="let status of terminalStatuses" [value]="status">
+                {{ getStatusDisplayName(status) }}
+              </option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Critères de capacité -->
+      <div class="form-section">
+        <h2 class="section-title">
+          <span class="section-icon">⚖️</span>
+          Critères de Capacité
+        </h2>
+        
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="capaciteMin" class="form-label">
+              Capacité Minimale (tonnes)
+            </label>
+            <input
+              id="capaciteMin"
+              type="number"
+              formControlName="capaciteMin"
+              class="form-control"
+              placeholder="Ex: 1000"
+              min="0">
+          </div>
+
+          <div class="form-group">
+            <label for="capaciteMax" class="form-label">
+              Capacité Maximale (tonnes)
+            </label>
+            <input
+              id="capaciteMax"
+              type="number"
+              formControlName="capaciteMax"
+              class="form-control"
+              placeholder="Ex: 100000"
+              min="0">
+          </div>
+        </div>
+      </div>
+
+      <!-- Critères de dimensions -->
+      <div class="form-section">
+        <h2 class="section-title">
+          <span class="section-icon">📏</span>
+          Critères de Dimensions
+        </h2>
+        
+        <div class="form-grid">
+          <!-- Longueur -->
+          <div class="form-group">
+            <label for="longueurMin" class="form-label">
+              Longueur Min (m)
+            </label>
+            <input
+              id="longueurMin"
+              type="number"
+              formControlName="longueurMin"
+              class="form-control"
+              placeholder="Ex: 100"
+              min="0">
+          </div>
+
+          <div class="form-group">
+            <label for="longueurMax" class="form-label">
+              Longueur Max (m)
+            </label>
+            <input
+              id="longueurMax"
+              type="number"
+              formControlName="longueurMax"
+              class="form-control"
+              placeholder="Ex: 1000"
+              min="0">
+          </div>
+
+          <!-- Largeur -->
+          <div class="form-group">
+            <label for="largeurMin" class="form-label">
+              Largeur Min (m)
+            </label>
+            <input
+              id="largeurMin"
+              type="number"
+              formControlName="largeurMin"
+              class="form-control"
+              placeholder="Ex: 50"
+              min="0">
+          </div>
+
+          <div class="form-group">
+            <label for="largeurMax" class="form-label">
+              Largeur Max (m)
+            </label>
+            <input
+              id="largeurMax"
+              type="number"
+              formControlName="largeurMax"
+              class="form-control"
+              placeholder="Ex: 500"
+              min="0">
+          </div>
+
+          <!-- Profondeur -->
+          <div class="form-group">
+            <label for="profondeurMin" class="form-label">
+              Profondeur Min (m)
+            </label>
+            <input
+              id="profondeurMin"
+              type="number"
+              formControlName="profondeurMin"
+              class="form-control"
+              placeholder="Ex: 5"
+              min="0"
+              step="0.1">
+          </div>
+
+          <div class="form-group">
+            <label for="profondeurMax" class="form-label">
+              Profondeur Max (m)
+            </label>
+            <input
+              id="profondeurMax"
+              type="number"
+              formControlName="profondeurMax"
+              class="form-control"
+              placeholder="Ex: 20"
+              min="0"
+              step="0.1">
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions du formulaire -->
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn btn-outline"
+          (click)="onReset()"
+          [disabled]="isSearching">
+          🗑️ Réinitialiser
+        </button>
+        
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="isSearching">
+          <span *ngIf="isSearching" class="loading-spinner-sm"></span>
+          🔍 Rechercher
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 🔥 Raccourcis de recherche - Maintenant dynamiques -->
+  <div class="quick-search-section">
+    <h2 class="section-title">
+      <span class="section-icon">⚡</span>
+      Recherches Rapides
+    </h2>
+    
+    <div class="quick-search-buttons">
+      <!-- Types de cargo dynamiques -->
+      <button 
+        *ngFor="let cargoType of cargoTypes"
+        class="quick-search-btn"
+        (click)="searchByCargoType(cargoType.code)">
+        {{ getCargoTypeIcon(cargoType.code) }} {{ getCargoTypeDisplayName(cargoType.code) }}
+      </button>
+      
+      <!-- Statuts -->
+      <button 
+        *ngFor="let status of terminalStatuses"
+        class="quick-search-btn status-btn"
+        [style.border-color]="getStatusColor(status)"
+        (click)="searchByStatus(status)">
+        {{ getStatusDisplayName(status) }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="error" class="error-message">
+    <span class="error-icon">❌</span>
+    {{ error }}
+    <button class="btn btn-sm btn-outline" (click)="onSearch()">
+      Réessayer
+    </button>
+  </div>
+
+  <!-- Résultats de recherche -->
+  <div *ngIf="hasSearched" class="results-section">
+    <div class="results-header">
+      <h2 class="section-title">
+        <span class="section-icon">📊</span>
+        Résultats de Recherche
+        <span class="results-count">({{ searchResults.length }} trouvé(s))</span>
+      </h2>
+      
+      <div class="results-actions" *ngIf="searchResults.length > 0">
+        <button 
+          class="btn btn-outline btn-sm"
+          (click)="exportResults()">
+          📤 Exporter CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- Statistiques des résultats -->
+    <div *ngIf="resultStats" class="results-stats">
+      <div class="stat-card">
+        <div class="stat-value">{{ resultStats.total }}</div>
+        <div class="stat-label">Terminaux trouvés</div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-value">{{ formatCapacity(resultStats.totalCapacity) }}</div>
+        <div class="stat-label">Capacité totale</div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-value">{{ formatCapacity(resultStats.averageCapacity) }}</div>
+        <div class="stat-label">Capacité moyenne</div>
+      </div>
+    </div>
+
+    <!-- Liste des résultats -->
+    <div *ngIf="searchResults.length > 0" class="results-list">
+      <div 
+        *ngFor="let terminal of searchResults"
+        class="result-card"
+        (click)="viewTerminal(terminal.id)">
+        
+        <div class="result-header">
+          <div class="result-title">
+            <strong>{{ terminal.designation }}</strong>
+            <span class="terminal-code">({{ terminal.code }})</span>
+          </div>
+          
+          <span 
+            class="status-badge"
+            [style.background-color]="getStatusColor(terminal.statut)"
+            [style.color]="'white'">
+            {{ getStatusDisplayName(terminal.statut) }}
+          </span>
+        </div>
+        
+        <div class="result-details">
+          <div class="detail-row">
+            <span class="label">Port:</span>
+            <span class="value">{{ terminal.portDesignation || 'Non défini' }}</span>
+          </div>
+          
+          <div class="detail-row">
+            <span class="label">Type:</span>
+            <span class="value">
+              {{ getCargoTypeIcon(terminal.cargoTypeCode) }} {{ getCargoTypeDisplayName(terminal.cargoTypeCode) }}
+            </span>
+          </div>
+          
+          <div class="detail-row">
+            <span class="label">Capacité:</span>
+            <span class="value">{{ formatCapacity(terminal.capaciteMaximale) }}</span>
+          </div>
+          
+          <div class="detail-row">
+            <span class="label">Dimensions:</span>
+            <span class="value">{{ formatDimensions(terminal) }}</span>
+          </div>
+        </div>
+        
+        <div class="result-actions" *ngIf="canEditTerminal()">
+          <button 
+            class="btn btn-sm btn-outline"
+            (click)="editTerminal(terminal.id); $event.stopPropagation()"
+            title="Modifier">
+            ✏️
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Message si aucun résultat -->
+    <div *ngIf="searchResults.length === 0" class="no-results">
+      <div class="no-results-content">
+        <span class="no-results-icon">🔍</span>
+        <h3>Aucun terminal trouvé</h3>
+        <p>Aucun terminal ne correspond à vos critères de recherche.</p>
+        
+        <div *ngIf="searchSuggestions.length > 0" class="suggestions">
+          <h4>Suggestions :</h4>
+          <ul>
+            <li *ngFor="let suggestion of searchSuggestions">{{ suggestion }}</li>
+          </ul>
+        </div>
+        
+        <div class="no-results-actions">
+          <button class="btn btn-outline" (click)="onReset()">
+            🗑️ Réinitialiser la recherche
+          </button>
+          <button class="btn btn-primary" (click)="goBackToList()">
+            📋 Voir tous les terminaux
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

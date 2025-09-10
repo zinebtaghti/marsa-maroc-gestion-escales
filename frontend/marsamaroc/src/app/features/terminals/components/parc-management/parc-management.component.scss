@@ -1,0 +1,1275 @@
+// Style MARSA pour la gestion des parcs dans le contexte TERMINALS
+// Compatible avec le design moderne des terminaux
+
+// Variables MARSA
+:root {
+  --marsa-blue-dark: #2C5282;
+  --marsa-blue: #4A90C2;
+  --marsa-blue-light: #E3F2FD;
+  --marsa-blue-sky: #BBDEFB;
+  --marsa-orange: #FF6B35;
+  --marsa-green: #10B981;
+  --marsa-gray: #6B7280;
+  --marsa-gray-light: #F3F4F6;
+  --marsa-white: #FFFFFF;
+  --marsa-text-dark: #1A202C;
+  --marsa-text-light: #4A5568;
+  --marsa-border: rgba(255, 255, 255, 0.3);
+  --marsa-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  --marsa-shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+  --marsa-radius: 20px;
+  --marsa-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+// Container principal avec background style terminals (bleu-gris dégradé)
+.parc-management-container {
+  // Background officiel MARSA MAROC - dégradé bleu comme dans l'image terminaux
+  background: linear-gradient(180deg, #4A90E2 0%, #6BB6FF 100%);
+  min-height: 100vh;
+  padding: 40px;
+  margin: 0;
+  position: relative;
+
+  // Effet de profondeur subtil MARSA MAROC
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+      radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.05) 2px, transparent 2px),
+      radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.03) 3px, transparent 3px);
+    background-size: 80px 80px, 120px 120px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .container {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  // === EN-TÊTE STYLE MARSA MAROC ===
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    gap: 20px;
+    padding: 25px 30px;
+    // Background gris-bleu clair comme la card terminaux
+    background: linear-gradient(135deg, #E8F2FF 0%, #D1E7FF 100%);
+    border-radius: 20px;
+    box-shadow: 
+      0 20px 40px rgba(0, 0, 0, 0.1),
+      0 8px 20px rgba(74, 144, 226, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    position: relative;
+    z-index: 10;
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 16px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+
+      .breadcrumb-link {
+        color: #4A90E2; // Bleu MARSA MAROC
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.2s;
+
+        &:hover {
+          color: #357ABD;
+          text-decoration: underline;
+        }
+      }
+
+      .breadcrumb-separator {
+        color: #6B7280;
+        font-weight: 600;
+      }
+
+      .breadcrumb-current {
+        color: #2C3E50; // Texte sombre MARSA MAROC
+        font-weight: 700;
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+
+      @media (max-width: 768px) {
+        justify-content: flex-start;
+      }
+    }
+  }
+
+  // === INFORMATIONS TERMINAL STYLE MARSA MAROC ===
+  .terminal-info {
+    margin-bottom: 30px;
+    // Bleu MARSA MAROC officiel
+    background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+    border-radius: 20px;
+    padding: 24px 30px;
+    color: white;
+    box-shadow: 
+      0 20px 40px rgba(0, 0, 0, 0.1),
+      0 8px 20px rgba(74, 144, 226, 0.3);
+    position: relative;
+    z-index: 10;
+
+    .terminal-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+
+      @media (max-width: 768px) {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .terminal-details {
+        flex: 1;
+
+        h2 {
+          font-size: 1.5rem;
+          font-weight: 700;
+          margin: 0 0 8px 0;
+          color: white;
+        }
+
+        .terminal-code {
+          font-family: 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', monospace;
+          font-size: 0.875rem;
+          font-weight: 600;
+          background: rgba(255, 255, 255, 0.2);
+          padding: 4px 8px;
+          border-radius: 6px;
+          display: inline-block;
+          margin: 0 0 4px 0;
+        }
+
+        .terminal-port {
+          font-size: 0.875rem;
+          opacity: 0.9;
+          margin: 0;
+        }
+      }
+
+      .terminal-stats {
+        display: flex;
+        gap: 24px;
+
+        @media (max-width: 768px) {
+          justify-content: center;
+        }
+
+        .stat-item {
+          text-align: center;
+
+          .stat-value {
+            display: block;
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 4px;
+          }
+
+          .stat-label {
+            font-size: 0.875rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+          }
+        }
+      }
+    }
+  }
+
+  // === MESSAGES D'ÉTAT STYLE MARSA MAROC ===
+  .error-message {
+    background: linear-gradient(135deg, rgba(248, 113, 113, 0.1) 0%, rgba(252, 165, 165, 0.05) 100%);
+    border: 1px solid rgba(248, 113, 113, 0.2);
+    color: #dc2626;
+    padding: 20px 25px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 10;
+
+    .error-icon {
+      font-size: 1.2rem;
+    }
+
+    .error-actions {
+      display: flex;
+      gap: 12px;
+    }
+  }
+
+  .loading-container {
+    text-align: center;
+    padding: 80px 20px;
+    // Background gris-bleu clair MARSA MAROC
+    background: linear-gradient(135deg, #E8F2FF 0%, #D1E7FF 100%);
+    border-radius: 20px;
+    box-shadow: 
+      0 20px 40px rgba(0, 0, 0, 0.1),
+      0 8px 20px rgba(74, 144, 226, 0.15);
+    position: relative;
+    z-index: 10;
+
+    .loading-spinner {
+      width: 45px;
+      height: 45px;
+      border: 4px solid rgba(74, 144, 226, 0.1);
+      border-top: 4px solid #4A90E2; // Bleu MARSA MAROC
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    p {
+      color: #2C3E50; // Texte sombre MARSA MAROC
+      margin: 0;
+      font-weight: 500;
+    }
+  }
+
+  // === SECTION FILTRES STYLE MARSA MAROC ===
+  .filters-section {
+    // Background gris-bleu clair MARSA MAROC
+    background: linear-gradient(135deg, #E8F2FF 0%, #D1E7FF 100%);
+    border-radius: 16px;
+    padding: 20px 25px;
+    margin-bottom: 25px;
+    box-shadow: 
+      0 20px 40px rgba(0, 0, 0, 0.1),
+      0 8px 20px rgba(74, 144, 226, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    position: relative;
+    z-index: 10;
+
+    .search-bar,
+    .filters-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+
+      @media (max-width: 768px) {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        position: relative;
+
+        label {
+          font-weight: 700;
+          color: #2C3E50;
+          font-size: 0.875rem;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+      }
+
+      .search-input,
+      .filter-select,
+      .form-control {
+        padding: 12px 16px;
+        border: 2px solid rgba(74, 144, 226, 0.2); // Bordure bleu MARSA MAROC
+        border-radius: 12px;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+        min-width: 200px;
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+        color: #2C3E50;
+
+        &:focus {
+          outline: none;
+          border-color: #4A90E2; // Focus bleu MARSA MAROC
+          box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+          background: white;
+        }
+
+        &::placeholder {
+          color: #A0AEC0;
+        }
+      }
+
+      .clear-search-btn {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 4px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+
+        &:hover {
+          background: rgba(239, 68, 68, 0.1);
+        }
+      }
+    }
+
+    .results-info,
+    .results-summary {
+      font-size: 0.875rem;
+      color: #2C3E50; // Texte sombre MARSA MAROC
+      font-weight: 600;
+
+      .filter-info,
+      .results-count {
+        color: #4A90E2; // Bleu MARSA MAROC
+        font-weight: 700;
+        background: rgba(255, 255, 255, 0.6);
+        padding: 8px 16px;
+        border-radius: 12px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        display: inline-block;
+      }
+    }
+  }
+
+  // === GRILLES DES CARTES ===
+  .parcs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+
+    @media (max-width: 480px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  // === STATISTIQUES MODERNES ===
+  .parcs-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin: 0 0 30px 0;
+    padding: 0;
+
+    @media (max-width: 768px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (max-width: 480px) {
+      grid-template-columns: 1fr;
+    }
+
+    .stat-card {
+      // Background gris-bleu clair MARSA MAROC
+      background: linear-gradient(135deg, #E8F2FF 0%, #D1E7FF 100%);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(74, 144, 194, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      transition: var(--marsa-transition);
+      backdrop-filter: blur(10px);
+      position: relative;
+      z-index: 10;
+
+      &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px rgba(74, 144, 194, 0.25);
+        background: linear-gradient(135deg, #D1E7FF 0%, #BBDEFB 100%);
+      }
+
+      .stat-number {
+        display: block;
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #4A90E2;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 2px 4px rgba(74, 144, 194, 0.2);
+      }
+
+      .stat-label {
+        font-size: 0.9rem;
+        color: #2C3E50;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+    }
+  }
+
+  // === CARTES PARC STYLE MARSA MAROC ===
+  .parc-card {
+    // Background gris-bleu clair MARSA MAROC
+    background: linear-gradient(135deg, #E8F2FF 0%, #D1E7FF 100%);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 
+      0 8px 20px rgba(0, 0, 0, 0.08),
+      0 4px 12px rgba(74, 144, 226, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 10;
+    cursor: pointer;
+    user-select: none;
+    overflow: visible;
+
+    // Tooltip hover
+    &::before {
+      content: "👆 Cliquer pour sélectionner";
+      position: absolute;
+      top: -50px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #4A90E2;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 100;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(74, 144, 194, 0.3);
+    }
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: 
+        0 16px 32px rgba(0, 0, 0, 0.12),
+        0 8px 20px rgba(74, 144, 226, 0.2);
+      border-color: #4A90E2;
+
+      &::before {
+        opacity: 1;
+      }
+    }
+
+    &.selected {
+      border-color: var(--marsa-green);
+      background: linear-gradient(135deg, #f0fdf4 0%, rgba(255, 255, 255, 0.95) 100%);
+      box-shadow: 0 12px 32px rgba(16, 185, 129, 0.3);
+      transform: translateY(-4px);
+
+      &::before {
+        content: "✓ Sélectionné - Cliquer pour désélectionner";
+        background: var(--marsa-green);
+      }
+
+      .parc-header {
+        background: linear-gradient(135deg, #dcfce7 0%, #f0fdf4 100%);
+      }
+    }
+
+    .parc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+
+      .parc-info {
+        flex: 1;
+
+        .parc-code {
+          background: linear-gradient(135deg, var(--marsa-orange) 0%, #FF8A65 100%);
+          color: white;
+          padding: 6px 12px;
+          border-radius: 8px;
+          font-size: 0.75rem;
+          font-weight: 700;
+          font-family: 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', monospace;
+          text-transform: uppercase;
+          display: inline-block;
+          margin-bottom: 8px;
+          box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .parc-designation,
+        h3 {
+          font-size: 1.1rem;
+          font-weight: 700;
+          color: #2C3E50; // Texte sombre MARSA MAROC
+          margin: 0 0 6px 0;
+          line-height: 1.3;
+        }
+
+        .parc-quai {
+          font-size: 0.875rem;
+          color: #4A5568;
+          font-weight: 600;
+          display: block;
+          margin-bottom: 4px;
+        }
+
+        .parc-id {
+          font-size: 0.8rem;
+          color: #6B7280;
+          font-weight: 500;
+          font-family: 'SF Mono', monospace;
+        }
+      }
+
+      .parc-actions,
+      .selection-indicator {
+        display: flex;
+        gap: 8px;
+        margin-left: 12px;
+
+        .selected-badge {
+          background: var(--marsa-green);
+          color: white;
+          padding: 6px 12px;
+          border-radius: 16px;
+          font-size: 0.8rem;
+          font-weight: 700;
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          animation: pulse-green 2s infinite;
+          box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+      }
+    }
+
+    .parc-details {
+      margin-bottom: 12px;
+
+      .detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+        font-size: 0.8rem;
+
+        .detail-label {
+          color: #6B7280;
+          font-weight: 500;
+        }
+
+        .detail-value {
+          color: #2C3E50;
+          font-weight: 600;
+        }
+      }
+    }
+
+    .parc-metrics {
+      margin-bottom: 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+
+      .metric-info {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 8px;
+        background: rgba(255, 255, 255, 0.6);
+        border-radius: 8px;
+        font-size: 0.75rem;
+        color: #2C3E50;
+        backdrop-filter: blur(10px);
+        font-weight: 600;
+
+        .metric-icon {
+          font-size: 0.9rem;
+        }
+      }
+    }
+
+    .parc-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px 0 0 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.3);
+
+      .action-btn {
+        width: 36px;
+        height: 36px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        
+        // Style uniforme bleu MARSA MAROC
+        background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+
+        &:hover:not(:disabled) {
+          background: linear-gradient(135deg, #357ABD 0%, #2C5282 100%);
+          transform: translateY(-2px);
+          box-shadow: 0 8px 20px rgba(74, 144, 226, 0.4);
+        }
+
+        &.danger {
+          background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+          box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+
+          &:hover:not(:disabled) {
+            background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+          }
+        }
+
+        &:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+          transform: none !important;
+        }
+      }
+    }
+
+    .parc-context-menu {
+      margin-top: 16px;
+      padding: 16px;
+      border-top: 2px solid var(--marsa-green);
+      background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+      border-radius: 0 0 16px 16px;
+      margin-left: -20px;
+      margin-right: -20px;
+      margin-bottom: -20px;
+
+      .context-menu-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        gap: 8px;
+
+        .context-btn {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 4px;
+          padding: 12px 8px;
+          background: white;
+          border: 2px solid var(--marsa-green);
+          border-radius: 8px;
+          cursor: pointer;
+          transition: var(--marsa-transition);
+          font-size: 0.75rem;
+          font-weight: 600;
+          box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
+
+          &:hover:not(:disabled) {
+            background: var(--marsa-green);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+          }
+
+          &:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-color: #E5E7EB;
+            color: #6B7280;
+          }
+
+          &.danger {
+            border-color: #EF4444;
+            color: #EF4444;
+
+            &:hover:not(:disabled) {
+              background: #EF4444;
+              color: white;
+            }
+          }
+
+          .btn-icon {
+            font-size: 1.1rem;
+          }
+
+          .btn-text {
+            text-align: center;
+            line-height: 1.2;
+          }
+        }
+      }
+    }
+
+    .parc-meta {
+      font-size: 0.75rem;
+      color: #6B7280;
+      line-height: 1.4;
+
+      .created-info,
+      .updated-info {
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .updated-info {
+        color: #059669;
+      }
+    }
+  }
+
+  // === ÉTATS VIDES STYLE MARSA MAROC ===
+  .no-parcs {
+    grid-column: 1 / -1;
+    // Background gris-bleu clair MARSA MAROC
+    background: linear-gradient(135deg, #E8F2FF 0%, #D1E7FF 100%);
+    border-radius: 20px;
+    padding: 60px 40px;
+    text-align: center;
+    box-shadow: 
+      0 20px 40px rgba(0, 0, 0, 0.1),
+      0 8px 20px rgba(74, 144, 226, 0.15);
+    border: 2px dashed rgba(74, 144, 226, 0.3); // Bordure pointillée bleu MARSA MAROC
+    position: relative;
+    z-index: 10;
+
+    .no-parcs-content {
+      max-width: 400px;
+      margin: 0 auto;
+
+      .no-parcs-icon,
+      .no-results-icon {
+        font-size: 4rem;
+        display: block;
+        margin-bottom: 20px;
+        opacity: 0.6;
+      }
+
+      h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2C3E50; // Texte sombre MARSA MAROC
+        margin: 0 0 12px 0;
+      }
+
+      p {
+        color: #6B7280;
+        margin: 0 0 24px 0;
+        line-height: 1.5;
+      }
+
+      .no-parcs-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .no-permission-message {
+        color: #6B7280;
+        font-style: italic;
+        font-size: 0.9rem;
+      }
+    }
+  }
+
+  // === MODAL STYLE MARSA MAROC ===
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+
+    .modal-content {
+      // Background gris-bleu clair MARSA MAROC
+      background: linear-gradient(135deg, #E8F2FF 0%, #D1E7FF 100%);
+      border-radius: 20px;
+      width: 90%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 
+        0 32px 64px rgba(0, 0, 0, 0.2),
+        0 16px 32px rgba(74, 144, 226, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 24px 30px;
+        border-bottom: 1px solid rgba(74, 144, 226, 0.2);
+
+        h2 {
+          font-size: 1.25rem;
+          font-weight: 700;
+          color: #2C3E50; // Texte sombre MARSA MAROC
+          margin: 0;
+        }
+
+        .modal-close {
+          background: none;
+          border: none;
+          cursor: pointer;
+          padding: 4px;
+          border-radius: 4px;
+          font-size: 1.2rem;
+          color: #6B7280;
+          transition: all 0.2s;
+
+          &:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #EF4444;
+          }
+        }
+      }
+
+      .modal-body {
+        padding: 30px;
+
+        .parc-form {
+          .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+
+            @media (max-width: 600px) {
+              grid-template-columns: 1fr;
+            }
+
+            .form-group {
+              display: flex;
+              flex-direction: column;
+              gap: 8px;
+
+              &.full-width {
+                grid-column: 1 / -1;
+              }
+
+              label {
+                display: block;
+                font-weight: 600;
+                color: #2C3E50; // Texte sombre MARSA MAROC
+                margin-bottom: 6px;
+                font-size: 0.875rem;
+
+                &.required::after {
+                  content: ' *';
+                  color: #DC2626;
+                }
+              }
+
+              .form-control {
+                width: 100%;
+                padding: 12px 16px;
+                border: 2px solid rgba(74, 144, 226, 0.2);
+                border-radius: 12px;
+                font-size: 0.875rem;
+                transition: all 0.2s;
+                box-sizing: border-box;
+                background: rgba(255, 255, 255, 0.8);
+                backdrop-filter: blur(10px);
+
+                &:focus {
+                  outline: none;
+                  border-color: #4A90E2; // Focus bleu MARSA MAROC
+                  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+                  background: white;
+                }
+
+                &.error {
+                  border-color: #EF4444;
+                  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+                }
+
+                &[readonly] {
+                  background: rgba(255, 255, 255, 0.4);
+                  color: #6B7280;
+                  cursor: not-allowed;
+                }
+
+                &[disabled] {
+                  background: rgba(255, 255, 255, 0.4);
+                  color: #6B7280;
+                  cursor: not-allowed;
+                }
+
+                &::placeholder {
+                  color: #A0AEC0;
+                }
+              }
+
+              .field-error {
+                color: #EF4444;
+                font-size: 0.75rem;
+                margin-top: 4px;
+                font-weight: 500;
+              }
+
+              .field-help,
+              .form-help {
+                color: #6B7280;
+                font-size: 0.75rem;
+                margin-top: 4px;
+                font-style: italic;
+              }
+            }
+          }
+
+          .form-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(74, 144, 226, 0.2);
+          }
+        }
+      }
+    }
+  }
+
+  // === ACTIONS EN LOT MODERNES ===
+  .bulk-actions {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    animation: slideUp 0.3s ease;
+
+    .bulk-actions-bar {
+      background: rgba(255, 255, 255, 0.95);
+      border: 3px solid var(--marsa-green);
+      border-radius: 16px;
+      padding: 20px 32px;
+      box-shadow: 0 20px 40px rgba(16, 185, 129, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      min-width: 600px;
+      backdrop-filter: blur(20px);
+
+      @media (max-width: 768px) {
+        min-width: auto;
+        width: calc(100% - 2rem);
+        flex-direction: column;
+        gap: 20px;
+        padding: 20px 24px;
+      }
+
+      .bulk-info {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+
+        .bulk-count {
+          font-weight: 700;
+          color: var(--marsa-green);
+          font-size: 1.1rem;
+        }
+
+        .btn-clear {
+          background: none;
+          border: none;
+          color: #6B7280;
+          cursor: pointer;
+          font-size: 0.9rem;
+          font-weight: 600;
+          
+          &:hover {
+            color: #EF4444;
+          }
+        }
+      }
+
+      .bulk-buttons {
+        display: flex;
+        gap: 12px;
+      }
+    }
+  }
+
+  // === BOUTONS STYLE MARSA MAROC ===
+  .btn {
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    &:hover::before {
+      left: 100%;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    &.btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+
+    &.btn-primary {
+      // Bleu MARSA MAROC officiel
+      background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+      color: white;
+      box-shadow: 0 8px 20px rgba(74, 144, 226, 0.3);
+
+      &:hover:not(:disabled) {
+        background: linear-gradient(135deg, #357ABD 0%, #2C5282 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(74, 144, 226, 0.4);
+      }
+    }
+
+    &.btn-secondary {
+      background: linear-gradient(135deg, #6B7280 0%, #4B5563 100%);
+      color: white;
+      box-shadow: 0 8px 20px rgba(107, 114, 128, 0.3);
+
+      &:hover:not(:disabled) {
+        background: linear-gradient(135deg, #4B5563 0%, #374151 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(107, 114, 128, 0.4);
+      }
+    }
+
+    &.btn-outline {
+      background: rgba(255, 255, 255, 0.8);
+      color: #2C3E50;
+      border: 1px solid rgba(74, 144, 226, 0.2);
+      backdrop-filter: blur(10px);
+
+      &:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.95);
+        border-color: #4A90E2;
+        color: #4A90E2;
+      }
+    }
+
+    &.btn-danger {
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+      color: white;
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+
+      &:hover:not(:disabled) {
+        background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(239, 68, 68, 0.4);
+      }
+    }
+  }
+
+  .btn-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    border: 1px solid rgba(74, 144, 226, 0.2);
+    background: rgba(255, 255, 255, 0.8);
+    color: #2C3E50;
+    backdrop-filter: blur(10px);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: #4A90E2;
+      color: #4A90E2;
+      transform: translateY(-2px);
+    }
+
+    &.btn-danger {
+      color: #DC2626;
+      border-color: rgba(220, 38, 38, 0.3);
+
+      &:hover {
+        background: rgba(220, 38, 38, 0.1);
+        border-color: #DC2626;
+      }
+    }
+  }
+
+  .loading-spinner-sm {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top: 2px solid white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  // === ANIMATIONS ===
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  @keyframes pulse-green {
+    0% {
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    50% {
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.5);
+    }
+    100% {
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+  }
+
+  @keyframes slideUp {
+    from { 
+      transform: translate(-50%, 100%); 
+      opacity: 0;
+    }
+    to { 
+      transform: translate(-50%, 0); 
+      opacity: 1;
+    }
+  }
+
+  // === RESPONSIVE ===
+  @media (max-width: 768px) {
+    padding: 20px;
+
+    .page-header {
+      padding: 20px;
+      border-radius: 16px;
+    }
+
+    .terminal-info {
+      padding: 20px;
+      border-radius: 16px;
+    }
+
+    .filters-section {
+      padding: 16px 20px;
+    }
+
+    .parcs-grid {
+      gap: 16px;
+    }
+
+    .parc-card {
+      padding: 16px;
+
+      .parc-context-menu {
+        margin-left: -16px;
+        margin-right: -16px;
+        margin-bottom: -16px;
+      }
+    }
+
+    .parcs-stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .no-parcs {
+      padding: 40px 24px;
+      border-radius: 16px;
+    }
+
+    .modal-overlay .modal-content {
+      width: 95%;
+      margin: 20px;
+      border-radius: 16px;
+
+      .modal-header {
+        padding: 20px;
+      }
+
+      .modal-body {
+        padding: 20px;
+
+        .parc-form .form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    }
+
+    .bulk-actions .bulk-actions-bar {
+      flex-direction: column;
+      gap: 16px;
+      padding: 16px 20px;
+      min-width: auto;
+      width: calc(100% - 2rem);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .parcs-stats {
+      grid-template-columns: 1fr;
+    }
+
+    .parc-context-menu .context-menu-actions {
+      grid-template-columns: 1fr;
+    }
+
+    .parc-card {
+      &::before {
+        font-size: 0.7rem;
+        padding: 6px 12px;
+      }
+    }
+  }
+}

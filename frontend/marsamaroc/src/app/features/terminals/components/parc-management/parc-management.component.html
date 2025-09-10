@@ -1,0 +1,308 @@
+<!-- src/app/features/terminals/components/parc-management/parc-management.component.html -->
+<div class="parc-management-container">
+  <!-- En-tête avec navigation -->
+  <div class="page-header">
+    <div class="breadcrumb">
+      <a routerLink="/terminals" class="breadcrumb-link">🏭 Terminaux</a>
+      <span class="breadcrumb-separator">›</span>
+      <a [routerLink]="['/terminals', terminalId]" class="breadcrumb-link">
+        {{ terminal?.designation || 'Terminal' }}
+      </a>
+      <span class="breadcrumb-separator">›</span>
+      <span class="breadcrumb-current">Gestion des Parcs</span>
+    </div>
+    
+    <div class="header-actions">
+      <button 
+        class="btn btn-outline"
+        (click)="goToTerminal()"
+        title="Retour au terminal">
+        ← Terminal
+      </button>
+      
+      <button 
+        class="btn btn-outline"
+        (click)="goToQuaiManagement()"
+        title="Gérer les quais">
+        🏗️ Quais
+      </button>
+      
+      <button 
+        *ngIf="canCreate"
+        class="btn btn-primary"
+        (click)="openCreateModal()">
+        ➕ Nouveau Parc
+      </button>
+    </div>
+  </div>
+
+  <!-- Informations du terminal -->
+  <div *ngIf="terminal" class="terminal-info">
+    <div class="terminal-summary">
+      <div class="terminal-details">
+        <h2>{{ terminal.designation }}</h2>
+        <p class="terminal-code">{{ terminal.code }}</p>
+        <p class="terminal-port">{{ terminal.portDesignation }}</p>
+      </div>
+      <div class="terminal-stats">
+        <div class="stat-item">
+          <span class="stat-value">{{ quais.length }}</span>
+          <span class="stat-label">Quais</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">{{ parcs.length }}</span>
+          <span class="stat-label">Parcs</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="error" class="error-message">
+    <span class="error-icon">❌</span>
+    {{ error }}
+    <div class="error-actions">
+      <button class="btn btn-sm btn-outline" (click)="goToTerminal()">
+        ← Retour au terminal
+      </button>
+      <button class="btn btn-sm btn-outline" (click)="loadData()">
+        🔄 Réessayer
+      </button>
+    </div>
+  </div>
+
+  <!-- Indicateur de chargement -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="loading-spinner"></div>
+    <p>Chargement des parcs...</p>
+  </div>
+
+  <!-- Section des filtres -->
+  <div *ngIf="!loading && !error" class="filters-section">
+    <div class="filters-row">
+      <!-- Recherche textuelle -->
+      <div class="filter-group">
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          (input)="onSearchChange()"
+          placeholder="Rechercher un parc..."
+          class="search-input">
+        <button 
+          *ngIf="searchTerm"
+          class="clear-search-btn"
+          (click)="searchTerm=''; onSearchChange()"
+          title="Effacer la recherche">
+          ❌
+        </button>
+      </div>
+
+      <!-- Filtre par quai -->
+      <div class="filter-group" *ngIf="hasQuaisFilter">
+        <select
+          [(ngModel)]="selectedQuaiId"
+          (change)="onQuaiFilterChange()"
+          class="filter-select">
+          <option [value]="null">Tous les quais</option>
+          <option *ngFor="let quai of quais" [value]="quai.id">
+            {{ quai.designation }} ({{ getParcsCountByQuai(quai.id) }} parcs)
+          </option>
+        </select>
+      </div>
+
+      <!-- Bouton effacer filtres -->
+      <div class="filter-group">
+        <button 
+          class="btn btn-outline btn-sm"
+          (click)="clearFilters()"
+          title="Effacer tous les filtres">
+          🗑️ Effacer
+        </button>
+      </div>
+    </div>
+    
+    <div class="results-info">
+      <span>{{ filteredParcs.length }} parc(s) trouvé(s)</span>
+      <span *ngIf="filteredParcs.length !== parcs.length">
+        sur {{ parcs.length }} au total
+      </span>
+      <span *ngIf="selectedQuaiId" class="filter-info">
+        dans {{ getQuaiName(selectedQuaiId) }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Liste des parcs -->
+  <div *ngIf="!loading && !error" class="parcs-grid">
+    <!-- Carte de parc -->
+    <div 
+      *ngFor="let parc of filteredParcs" 
+      class="parc-card">
+      
+      <div class="parc-header">
+        <div class="parc-info">
+          <h3 class="parc-designation">{{ parc.designation }}</h3>
+          <span class="parc-code">{{ parc.code }}</span>
+        </div>
+        
+        <div class="parc-actions">
+          <button 
+            *ngIf="canEdit"
+            class="btn-icon"
+            (click)="editParc(parc)"
+            title="Modifier">
+            ✏️
+          </button>
+          
+          <button 
+            *ngIf="canDelete"
+            class="btn-icon btn-danger"
+            (click)="deleteParc(parc)"
+            title="Supprimer">
+            🗑️
+          </button>
+        </div>
+      </div>
+
+      <div class="parc-quai">
+        <div class="quai-badge">
+          <span class="quai-icon">🏗️</span>
+          <span class="quai-text">{{ getQuaiName(parc.quaiId) }}</span>
+        </div>
+      </div>
+
+      <div class="parc-meta">
+        <small class="created-info">
+          Créé le {{ formatDate(parc.createdAt) }}
+          <span *ngIf="parc.createdBy">par {{ parc.createdBy }}</span>
+        </small>
+        <small *ngIf="parc.updatedAt && parc.updatedAt !== parc.createdAt" class="updated-info">
+          Modifié le {{ formatDate(parc.updatedAt) }}
+          <span *ngIf="parc.updatedBy">par {{ parc.updatedBy }}</span>
+        </small>
+      </div>
+    </div>
+
+    <!-- Message si aucun parc -->
+    <div *ngIf="filteredParcs.length === 0" class="no-parcs">
+      <div class="no-parcs-content">
+        <span class="no-parcs-icon">📦</span>
+        <h3>{{ searchTerm || selectedQuaiId ? 'Aucun parc trouvé' : 'Aucun parc configuré' }}</h3>
+        <p *ngIf="searchTerm && selectedQuaiId">
+          Aucun parc ne correspond à vos critères de recherche.
+        </p>
+        <p *ngIf="searchTerm && !selectedQuaiId">
+          Aucun parc ne correspond à votre recherche "{{ searchTerm }}".
+        </p>
+        <p *ngIf="!searchTerm && selectedQuaiId">
+          Aucun parc configuré dans {{ getQuaiName(selectedQuaiId) }}.
+        </p>
+        <p *ngIf="!searchTerm && !selectedQuaiId && quais.length > 0">
+          Ce terminal n'a pas encore de parcs configurés.
+        </p>
+        <p *ngIf="!searchTerm && !selectedQuaiId && quais.length === 0">
+          Ce terminal n'a pas encore de quais. Les parcs doivent être créés dans des quais.
+        </p>
+        
+        <div class="no-parcs-actions">
+          <button 
+            *ngIf="canCreate && quais.length > 0 && !searchTerm && !selectedQuaiId"
+            class="btn btn-primary"
+            (click)="openCreateModal()">
+            ➕ Créer le premier parc
+          </button>
+          <button 
+            *ngIf="quais.length === 0"
+            class="btn btn-outline"
+            (click)="goToQuaiManagement()">
+            🏗️ Créer d'abord des quais
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de création/modification -->
+<div *ngIf="showModal" class="modal-overlay" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ modalTitle }}</h2>
+      <button class="modal-close" (click)="closeModal()">❌</button>
+    </div>
+
+    <form [formGroup]="parcForm" (ngSubmit)="onSubmit()" class="modal-form">
+      <!-- Quai -->
+      <div class="form-group">
+        <label for="quaiId" class="form-label required">Quai</label>
+        <select
+          id="quaiId"
+          formControlName="quaiId"
+          (change)="onQuaiSelectionChange()"
+          class="form-control"
+          [class.error]="isFieldInvalid('quaiId')">
+          <option value="">Sélectionner un quai</option>
+          <option *ngFor="let quai of quais" [value]="quai.id">
+            {{ quai.designation }} ({{ quai.code }}) - {{ getParcsCountByQuai(quai.id) }} parc(s)
+          </option>
+        </select>
+        <div *ngIf="isFieldInvalid('quaiId')" class="field-error">
+          {{ getFieldError('quaiId') }}
+        </div>
+      </div>
+
+      <!-- Code -->
+      <div class="form-group">
+        <label for="code" class="form-label required">Code du Parc</label>
+        <input
+          id="code"
+          type="text"
+          formControlName="code"
+          class="form-control"
+          [class.error]="isFieldInvalid('code')"
+          placeholder="Ex: P001, P012"
+          [readonly]="isEditMode">
+        <div *ngIf="isFieldInvalid('code')" class="field-error">
+          {{ getFieldError('code') }}
+        </div>
+        <small class="field-help">
+          Format: P suivi de 3-4 chiffres (ex: P001, P012)
+        </small>
+      </div>
+
+      <!-- Désignation -->
+      <div class="form-group">
+        <label for="designation" class="form-label required">Désignation</label>
+        <input
+          id="designation"
+          type="text"
+          formControlName="designation"
+          class="form-control"
+          [class.error]="isFieldInvalid('designation')"
+          placeholder="Ex: Parc A, Zone de Stockage Nord">
+        <div *ngIf="isFieldInvalid('designation')" class="field-error">
+          {{ getFieldError('designation') }}
+        </div>
+      </div>
+
+      <!-- Actions du modal -->
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="btn btn-outline"
+          (click)="closeModal()"
+          [disabled]="isSubmitting">
+          Annuler
+        </button>
+        
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="parcForm.invalid || isSubmitting">
+          <span *ngIf="isSubmitting" class="loading-spinner-sm"></span>
+          {{ submitButtonText }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

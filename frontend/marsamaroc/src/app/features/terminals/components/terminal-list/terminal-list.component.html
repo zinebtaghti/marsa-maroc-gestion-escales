@@ -1,0 +1,335 @@
+<!-- src/app/features/terminals/components/terminal-list/terminal-list.component.html -->
+<div class="terminal-list-container">
+  <!-- Card principale - EXACTEMENT comme navires -->
+  <div class="main-card">
+    
+    <!-- En-tête - EXACTEMENT comme navires -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="terminal-icon">
+  <img 
+    src="/assets/terminals.png" 
+    alt="Terminal icon"
+    class="terminal-image"
+  />
+</div>
+        <div class="header-text">
+          <h1 class="page-title">
+            Gestion des Terminaux
+          </h1>
+          <p class="page-subtitle">
+            Administration et suivi des terminaux portuaires
+          </p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+
+  
+ 
+  
+  <button 
+    class="btn btn-outline"
+    (click)="exportToCSV()"
+    title="Exporter en CSV">
+     Exporter
+  </button>
+  
+  <!-- SEULS LES UTILISATEURS AUTORISÉS VOIENT CE BOUTON -->
+  <button 
+    *ngIf="canCreateTerminal()"
+    class="btn btn-primary"
+    (click)="createNewTerminal()">
+     Nouveau Terminal
+  </button>
+</div>
+    </div>
+
+    <!-- Section des filtres - EXACTEMENT comme la barre de recherche navires -->
+    <div class="filters-section">
+      <div class="filters-row">
+        <!-- Recherche textuelle -->
+        <div class="filter-group">
+          <label for="search">Recherche</label>
+          <input
+            id="search"
+            type="text"
+            [(ngModel)]="searchTerm"
+            (input)="applyFilters()"
+            placeholder="Rechercher par nom, code, description..."
+            class="form-control">
+        </div>
+
+        <!-- Filtre par type de cargo -->
+        <div class="filter-group">
+          <label for="cargoType">Type de Cargo</label>
+          <select
+            id="cargoType"
+            [(ngModel)]="selectedCargoType"
+            (change)="applyFilters()"
+            class="form-control"
+            [disabled]="loadingCargoTypes">
+            <option [value]="null">
+              {{ loadingCargoTypes ? 'Chargement...' : 'Tous les types' }}
+            </option>
+            <option *ngFor="let cargoType of cargoTypes" [value]="cargoType.code">
+              {{ getCargoTypeIcon(cargoType.code) }} {{ getCargoTypeDisplayName(cargoType.code) }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Filtre par statut -->
+        <div class="filter-group">
+          <label for="status">Statut</label>
+          <select
+            id="status"
+            [(ngModel)]="selectedStatus"
+            (change)="applyFilters()"
+            class="form-control">
+            <option [value]="null">Tous les statuts</option>
+            <option *ngFor="let status of terminalStatuses" [value]="status">
+              {{ getStatusDisplayName(status) }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Bouton pour effacer les filtres -->
+        <div class="filter-group">
+          <button 
+            class="btn btn-outline"
+            (click)="clearFilters()"
+            title="Effacer tous les filtres">
+            🗑️ Effacer
+          </button>
+        </div>
+      </div>
+
+      <!-- Résumé des résultats -->
+      <div class="results-summary">
+        <span class="results-count">
+          {{ filteredTerminals.length }} terminal(s) trouvé(s)
+          <span *ngIf="filteredTerminals.length !== terminals.length">
+            sur {{ terminals.length }} au total
+          </span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Message d'erreur -->
+    <div *ngIf="error" class="error-message">
+      <span class="error-icon">❌</span>
+      {{ error }}
+      <button class="btn" (click)="loadTerminals()">
+        Réessayer
+      </button>
+    </div>
+
+    <!-- Indicateur de chargement -->
+    <div *ngIf="loading" class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>Chargement des terminaux...</p>
+    </div>
+
+    <!-- Table des terminaux - EXACTEMENT comme navires -->
+    <div *ngIf="!loading && !error" class="table-container">
+      <table class="terminals-table">
+        <thead>
+          <tr>
+            <th (click)="setSortField('code')" class="sortable">
+              Code {{ getSortIcon('code') }}
+            </th>
+            <th (click)="setSortField('designation')" class="sortable">
+              Désignation {{ getSortIcon('designation') }}
+            </th>
+            <th (click)="setSortField('portDesignation')" class="sortable">
+              Port {{ getSortIcon('portDesignation') }}
+            </th>
+            <th (click)="setSortField('cargoTypeCode')" class="sortable">
+              Type de Cargo {{ getSortIcon('cargoTypeCode') }}
+            </th>
+            <th (click)="setSortField('statut')" class="sortable">
+              Statut {{ getSortIcon('statut') }}
+            </th>
+            <th (click)="setSortField('capaciteMaximale')" class="sortable">
+              Capacité {{ getSortIcon('capaciteMaximale') }}
+            </th>
+            <th>Dimensions</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let terminal of getPaginatedTerminals()" class="terminal-row">
+            <!-- Code -->
+            <td class="terminal-code">
+              {{ terminal.code }}
+            </td>
+
+            <!-- Désignation -->
+            <td class="terminal-designation">
+              <div class="designation-info">
+                <strong>{{ terminal.designation }}</strong>
+                <small *ngIf="terminal.description" class="description">
+                  {{ terminal.description }}
+                </small>
+              </div>
+            </td>
+
+            <!-- Port -->
+            <td class="terminal-port">
+              <div class="port-info">
+                <strong>{{ getPortDisplayName(terminal) }}</strong>
+                <small class="port-code">{{ terminal.portCode }}</small>
+              </div>
+            </td>
+
+            <!-- Type de cargo -->
+          <td class="cargo-type">
+  <div class="cargo-type-badge">
+    <span>{{ getCargoTypeDisplayName(terminal.cargoTypeCode) }}</span>
+  </div>
+</td>
+
+            <!-- Statut -->
+            <td class="terminal-status">
+              <span 
+                class="status-badge"
+                [style.background-color]="getStatusColor(terminal.statut)">
+                {{ getStatusDisplayName(terminal.statut) }}
+              </span>
+            </td>
+
+            <!-- Capacité -->
+            <td class="terminal-capacity">
+              {{ formatCapacity(terminal.capaciteMaximale) }}
+            </td>
+
+            <!-- Dimensions -->
+            <td class="terminal-dimensions">
+              {{ formatDimensions(terminal) }}
+            </td>
+
+            <!-- Actions - EXACTEMENT comme navires (TOUS BLEUS) -->
+            <td class="terminal-actions">
+  <div class="action-buttons">
+    <!-- BOUTON VOIR - Toujours visible -->
+    <button 
+      class="btn"
+      (click)="viewTerminal(terminal.id)"
+      title="Voir les détails">
+      👁️
+    </button>
+    
+    <!-- BOUTON MODIFIER - Seulement si autorisé -->
+    <button 
+      *ngIf="canEditTerminal()"
+      class="btn"
+      (click)="editTerminal(terminal.id)"
+      title="Modifier">
+      ✏️
+    </button>
+    
+    <!-- BOUTON SUPPRIMER - Seulement si autorisé -->
+    <button 
+      *ngIf="canDeleteTerminal()"
+      class="btn btn-danger"
+      (click)="deleteTerminal(terminal)"
+      title="Supprimer">
+      🗑️
+    </button>
+  </div>
+</td>
+          </tr>
+
+          <!-- Message si aucun terminal -->
+          <tr *ngIf="getPaginatedTerminals().length === 0" class="no-results">
+  <td colspan="8">
+    <div class="no-results-content">
+      <span class="no-results-icon">🏭</span>
+      <h3>Aucun terminal trouvé</h3>
+      <p *ngIf="searchTerm || selectedCargoType || selectedStatus">
+        Essayez de modifier vos critères de recherche.
+      </p>
+      <p *ngIf="!searchTerm && !selectedCargoType && !selectedStatus">
+        Aucun terminal n'est encore enregistré dans le système.
+      </p>
+      <!-- BOUTON CRÉER - Seulement si autorisé ET aucun filtre actif -->
+      <button 
+        *ngIf="canCreateTerminal() && !searchTerm && !selectedCargoType && !selectedStatus"
+        class="btn btn-primary"
+        (click)="createNewTerminal()">
+        ➕ Créer le premier terminal
+      </button>
+    </div>
+  </td>
+</tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination - EXACTEMENT comme navires -->
+    <div *ngIf="!loading && !error && totalPages > 1" class="pagination-container">
+      <div class="pagination-info">
+        Page {{ currentPage }} sur {{ totalPages }} – {{ filteredTerminals.length }} terminal(s) au total
+      </div>
+      
+      <div class="pagination-controls">
+        <!-- Première page -->
+        <button 
+          class="btn"
+          [disabled]="currentPage === 1"
+          (click)="goToPage(1)">
+          ⏮️
+        </button>
+        
+        <!-- Page précédente -->
+        <button 
+          class="btn"
+          [disabled]="currentPage === 1"
+          (click)="goToPage(currentPage - 1)">
+          ← Précédent
+        </button>
+        
+        <!-- Numéros de pages -->
+        <button 
+          *ngFor="let page of pageNumbers"
+          class="btn"
+          [class.btn-primary]="page === currentPage"
+          (click)="goToPage(page)">
+          {{ page }}
+        </button>
+        
+        <!-- Page suivante -->
+        <button 
+          class="btn"
+          [disabled]="currentPage === totalPages"
+          (click)="goToPage(currentPage + 1)">
+          Suivant →
+        </button>
+        
+        <!-- Dernière page -->
+        <button 
+          class="btn"
+          [disabled]="currentPage === totalPages"
+          (click)="goToPage(totalPages)">
+          ⏭️
+        </button>
+      </div>
+      
+      <!-- Sélecteur d'éléments par page -->
+      <div class="items-per-page">
+        <label for="itemsPerPage">Éléments par page:</label>
+        <select 
+          id="itemsPerPage"
+          [(ngModel)]="itemsPerPage"
+          (change)="applyFilters()"
+          class="form-control-sm">
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,383 @@
+<!-- src/app/features/visite-maritime/components/creer-declaration/creer-declaration.component.html -->
+<div class="creer-declaration-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-info">
+        <div class="breadcrumb">
+          <button class="breadcrumb-btn" (click)="goBack()">
+            <span class="breadcrumb-icon">📋</span>
+            Déclarations
+          </button>
+          <span class="breadcrumb-separator">›</span>
+          <span class="breadcrumb-current">Créer</span>
+        </div>
+        
+        <h1 class="page-title">
+          <span class="title-icon">{{ getTypeVisiteIcon() }}</span>
+          {{ getVisiteTitle() }}
+        </h1>
+        <p class="page-subtitle">{{ getVisiteSubtitle() }}</p>
+      </div>
+      
+      <div class="header-actions">
+        <button class="btn btn-secondary" (click)="goToVisite()">
+          <span class="btn-icon">👁️</span>
+          Voir Visite
+        </button>
+        
+        <button class="btn btn-outline" (click)="goBack()">
+          <span class="btn-icon">←</span>
+          Retour
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-section" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Chargement des informations de la visite...</p>
+  </div>
+
+  <!-- Erreur -->
+  <div class="error-section" *ngIf="errorMessage && !isLoading && !successMessage">
+    <div class="error-content">
+      <span class="error-icon">❌</span>
+      <h3>Erreur</h3>
+      <p>{{ errorMessage }}</p>
+      <button class="btn btn-primary" (click)="goBack()">
+        <span class="btn-icon">←</span>
+        Retour à la liste
+      </button>
+    </div>
+  </div>
+
+  <!-- Message de succès -->
+  <div class="success-section" *ngIf="successMessage">
+    <div class="success-content">
+      <span class="success-icon">✅</span>
+      <h3>Succès</h3>
+      <p>{{ successMessage }}</p>
+      <div class="success-actions">
+        <button class="btn btn-primary" (click)="router.navigate(['/visite-maritime/declaration', visiteMaritimeId])">
+          <span class="btn-icon">👁️</span>
+          Voir la déclaration
+        </button>
+        <button class="btn btn-secondary" (click)="resetForm()">
+          <span class="btn-icon">➕</span>
+          Créer un autre connaissement
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="main-content" *ngIf="!isLoading && !errorMessage && visite && !successMessage">
+    
+    <!-- Informations de la visite -->
+    <div class="visite-info-card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <span class="card-icon">⚓</span>
+          Informations de la visite
+        </h2>
+      </div>
+      
+      <div class="card-content">
+        <div class="info-grid">
+          <div class="info-item">
+            <label class="info-label">Numéro de visite</label>
+            <span class="info-value">{{ visite.numeroVisite }}</span>
+          </div>
+          
+          <div class="info-item">
+            <label class="info-label">Navire</label>
+            <span class="info-value">
+              {{ visite.navire?.nom || 'N/A' }}
+              <small *ngIf="visite.navire?.numeroLloyd">({{ visite.navire?.numeroLloyd }})</small>
+            </span>
+          </div>
+          
+          <div class="info-item">
+            <label class="info-label">Agent Maritime</label>
+            <span class="info-value">
+              {{ visite.agentMaritime?.raisonSociale || 'N/A' }}
+            </span>
+          </div>
+          
+          <div class="info-item">
+            <label class="info-label">Type de visite</label>
+            <span class="info-value">
+              <span class="type-badge" [class]="'type-' + visite.typeVisite.toLowerCase()">
+                {{ getTypeVisiteIcon() }} {{ getTypeVisiteLabel() }}
+              </span>
+            </span>
+          </div>
+          
+          <div class="info-item">
+            <label class="info-label">ETA</label>
+            <span class="info-value">{{ formatDate(visite.dateEta) }}</span>
+          </div>
+          
+          <div class="info-item">
+            <label class="info-label">Ports</label>
+            <span class="info-value ports-summary">{{ getPortsSummary() }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formulaire de création -->
+    <div class="form-container">
+      <div class="form-header">
+        <h2 class="form-title">
+          <span class="form-icon">📝</span>
+          Créer un connaissement
+        </h2>
+        <p class="form-subtitle">
+          Commencez par créer le premier connaissement pour cette déclaration marchandise.
+        </p>
+      </div>
+      
+      <form [formGroup]="connaissementForm" (ngSubmit)="onSubmit()" class="creation-form">
+        
+        <!-- Section 1: Informations de base -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <span class="section-icon">📋</span>
+            Informations du connaissement
+          </h3>
+          
+          <!-- Numéro de connaissement -->
+          <div class="form-group">
+            <label for="numeroConnaissement" class="form-label">
+              Numéro de connaissement *
+            </label>
+            <div class="input-group">
+              <input
+                id="numeroConnaissement"
+                type="text"
+                formControlName="numeroConnaissement"
+                class="form-input"
+                [class.error]="isFieldInvalid('numeroConnaissement')"
+                placeholder="Ex: {{ getExampleNumero() }}"
+                maxlength="50"
+              />
+              <button 
+                type="button" 
+                class="input-button"
+                (click)="generateSuggestedNumero()"
+                title="Générer un numéro suggéré"
+              >
+                <span class="button-icon">🎲</span>
+              </button>
+            </div>
+            <div class="field-error" *ngIf="isFieldInvalid('numeroConnaissement')">
+              {{ getFieldError('numeroConnaissement') }}
+            </div>
+            <div class="field-help">
+              Le numéro doit être unique pour cette déclaration.
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Type de marchandise -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <span class="section-icon">📦</span>
+            Type de marchandise
+          </h3>
+          
+          <div class="type-selection">
+            <div class="type-grid">
+              <div 
+                *ngFor="let type of typesContenant"
+                class="type-card"
+                [class.selected]="typeContenantControl?.value === type.value"
+                [class.error]="isFieldInvalid('typeContenant')"
+                (click)="onTypeContenantChange(type.value)"
+              >
+                <div class="type-icon">{{ type.icon }}</div>
+                <div class="type-content">
+                  <h4 class="type-label">{{ type.label }}</h4>
+                  <p class="type-description">{{ type.description }}</p>
+                </div>
+                <div class="type-indicator" *ngIf="typeContenantControl?.value === type.value">
+                  <span class="indicator-icon">✓</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="field-error" *ngIf="isFieldInvalid('typeContenant')">
+              {{ getFieldError('typeContenant') }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Quantité selon le type -->
+        <div class="form-section" *ngIf="typeContenantControl?.value">
+          <h3 class="section-title">
+            <span class="section-icon">📊</span>
+            Quantité
+          </h3>
+          
+          <div class="selected-type-info">
+            <div class="type-info-card">
+              <div class="info-icon">{{ getSelectedTypeInfo()?.icon }}</div>
+              <div class="info-content">
+                <h4>{{ getSelectedTypeInfo()?.label }}</h4>
+                <p>{{ getTypeHelp() }}</p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Nombre d'unités (RoRo) -->
+          <div class="form-group" *ngIf="shouldShowQuantiteUnite()">
+            <label for="quantiteUnite" class="form-label">
+              Nombre d'unités (véhicules) *
+            </label>
+            <input
+              id="quantiteUnite"
+              type="number"
+              formControlName="quantiteUnite"
+              class="form-input"
+              [class.error]="isFieldInvalid('quantiteUnite')"
+              placeholder="Ex: 5"
+              min="1"
+              step="1"
+            />
+            <div class="field-error" *ngIf="isFieldInvalid('quantiteUnite')">
+              {{ getFieldError('quantiteUnite') }}
+            </div>
+            <div class="field-help">
+              Nombre total de véhicules à transporter dans ce connaissement.
+            </div>
+          </div>
+          
+          <!-- Tonnage (Conteneur) -->
+          <div class="form-group" *ngIf="shouldShowTonnage()">
+            <label for="tonnage" class="form-label">
+              Tonnage (tonnes) *
+            </label>
+            <input
+              id="tonnage"
+              type="number"
+              formControlName="tonnage"
+              class="form-input"
+              [class.error]="isFieldInvalid('tonnage')"
+              placeholder="Ex: 25.5"
+              min="0.1"
+              step="0.1"
+            />
+            <div class="field-error" *ngIf="isFieldInvalid('tonnage')">
+              {{ getFieldError('tonnage') }}
+            </div>
+            <div class="field-help">
+              Tonnage total prévu pour les conteneurs de ce connaissement.
+            </div>
+          </div>
+          
+          <!-- Volume (Divers) -->
+          <div class="form-group" *ngIf="shouldShowVolume()">
+            <label for="volume" class="form-label">
+              Volume (m³) *
+            </label>
+            <input
+              id="volume"
+              type="number"
+              formControlName="volume"
+              class="form-input"
+              [class.error]="isFieldInvalid('volume')"
+              placeholder="Ex: 150.75"
+              min="0.1"
+              step="0.1"
+            />
+            <div class="field-error" *ngIf="isFieldInvalid('volume')">
+              {{ getFieldError('volume') }}
+            </div>
+            <div class="field-help">
+              Volume total en mètres cubes pour les marchandises diverses.
+            </div>
+          </div>
+          
+          <!-- Exemple de quantité -->
+          <div class="quantity-example" *ngIf="getQuantiteExample()">
+            <span class="example-icon">💡</span>
+            <span class="example-text">{{ getQuantiteExample() }}</span>
+          </div>
+        </div>
+
+        <!-- Validation globale -->
+        <div class="form-validation" *ngIf="!isFormValid && (connaissementForm.touched || isSaving)">
+          <div class="validation-message">
+            <span class="validation-icon">⚠️</span>
+            <span class="validation-text">{{ getFormValidationMessage() }}</span>
+          </div>
+        </div>
+
+        <!-- Actions du formulaire -->
+        <div class="form-actions">
+          <button 
+            type="button" 
+            class="btn btn-secondary"
+            (click)="resetForm()"
+            [disabled]="isSaving"
+          >
+            <span class="btn-icon">🔄</span>
+            Réinitialiser
+          </button>
+          
+          <button 
+            type="submit" 
+            class="btn btn-primary"
+            [disabled]="!canSubmit"
+          >
+            <span class="btn-icon" *ngIf="!isSaving">📝</span>
+            <span class="spinner" *ngIf="isSaving"></span>
+            {{ isSaving ? 'Création...' : 'Créer le connaissement' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Informations d'aide -->
+    <div class="help-container">
+      <div class="help-card">
+        <div class="help-header">
+          <h3 class="help-title">
+            <span class="help-icon">ℹ️</span>
+            À propos des déclarations marchandise
+          </h3>
+        </div>
+        
+        <div class="help-content">
+          <div class="help-section">
+            <h4>Qu'est-ce qu'un connaissement ?</h4>
+            <p>
+              Le connaissement est un document qui regroupe des marchandises de même type 
+              (conteneurs, RoRo, ou marchandises diverses) pour une même visite maritime.
+            </p>
+          </div>
+          
+          <div class="help-section">
+            <h4>Types de marchandises :</h4>
+            <ul>
+              <li><strong>📦 Conteneurs :</strong> Conteneurs maritimes standardisés</li>
+              <li><strong>🚗 RoRo :</strong> Véhicules rouliers (voitures, camions, etc.)</li>
+              <li><strong>📋 Divers :</strong> Marchandises en vrac ou non conteneurisées</li>
+            </ul>
+          </div>
+          
+          <div class="help-section">
+            <h4>Prochaines étapes :</h4>
+            <p>
+              Après avoir créé ce connaissement, vous pourrez ajouter les éléments détaillés 
+              (conteneurs individuels, véhicules, ou marchandises diverses).
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

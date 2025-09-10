@@ -1,0 +1,278 @@
+<div class="agent-maritime-container">
+  <div class="content-wrapper">
+    <!-- Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-info">
+          <h1 class="page-title">
+            <span class="title-icon"></span>
+            Créer un Agent Maritime
+          </h1>
+          <p class="page-subtitle">
+            Ajouter un nouvel agent maritime ou consignataire
+          </p>
+        </div>
+        
+        <div class="header-actions">
+          <button class="btn btn-secondary" (click)="onCancel()">
+            <span class="btn-icon"></span>
+            Retour à la liste
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="success-message" *ngIf="successMessage">
+      <span class="success-icon"></span>
+      {{ successMessage }}
+      <button class="message-close" (click)="clearSuccess()">✕</button>
+    </div>
+
+    <div class="error-message" *ngIf="errorMessage">
+      <span class="error-icon"></span>
+      {{ errorMessage }}
+      <button class="error-close" (click)="clearError()">✕</button>
+    </div>
+
+    <!-- Formulaire de création -->
+    <div class="form-container">
+      <form [formGroup]="createForm" (ngSubmit)="onSubmit()" class="create-form">
+        
+        <!-- Section Informations principales -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <span class="section-icon"></span>
+            Informations principales
+          </h3>
+            
+          <div class="form-grid">
+            <!-- Code -->
+            <div class="form-group">
+              <label for="code" class="form-label required">Code Agent</label>
+              <input
+                id="code"
+                type="text"
+                formControlName="code"
+                class="form-input"
+                [class.error]="isFieldInvalid('code')"
+                placeholder="Ex: AGM001"
+                maxlength="10"
+              />
+              <div class="field-error" *ngIf="isFieldInvalid('code')">
+                {{ getFieldError('code') }}
+              </div>
+              <div class="field-hint">
+                Code unique en majuscules (lettres et chiffres seulement)
+              </div>
+            </div>
+
+            <!-- Nom -->
+            <div class="form-group">
+              <label for="nom" class="form-label required">Nom / Raison Sociale</label>
+              <input
+                id="nom"
+                type="text"
+                formControlName="nom"
+                class="form-input"
+                [class.error]="isFieldInvalid('nom')"
+                placeholder="Ex: MARSA SHIPPING AGENCY"
+                maxlength="100"
+              />
+              <div class="field-error" *ngIf="isFieldInvalid('nom')">
+                {{ getFieldError('nom') }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section Contact -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <span class="section-icon"></span>
+            Informations de contact
+          </h3>
+          
+          <div class="form-grid">
+            <!-- Téléphone -->
+            <div class="form-group">
+              <label for="telephone" class="form-label">Téléphone</label>
+              <input
+                id="telephone"
+                type="tel"
+                formControlName="telephone"
+                class="form-input"
+                [class.error]="isFieldInvalid('telephone')"
+                placeholder="Ex: +212 5 22 12 34 56"
+                maxlength="15"
+              />
+              <div class="field-error" *ngIf="isFieldInvalid('telephone')">
+                {{ getFieldError('telephone') }}
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+              <label for="email" class="form-label">Email</label>
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                class="form-input"
+                [class.error]="isFieldInvalid('email')"
+                placeholder="Ex: contact@agent-maritime.ma"
+                maxlength="100"
+              />
+              <div class="field-error" *ngIf="isFieldInvalid('email')">
+                {{ getFieldError('email') }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section Adresse -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <span class="section-icon"></span>
+            Adresse
+          </h3>
+          
+          <div class="form-grid">
+            <!-- Adresse -->
+            <div class="form-group full-width">
+              <label for="adresse" class="form-label">Adresse</label>
+              <textarea
+                id="adresse"
+                formControlName="adresse"
+                class="form-textarea"
+                [class.error]="isFieldInvalid('adresse')"
+                placeholder="Ex: 123 Avenue Mohammed V"
+                maxlength="255"
+                rows="3"
+              ></textarea>
+              <div class="field-error" *ngIf="isFieldInvalid('adresse')">
+                {{ getFieldError('adresse') }}
+              </div>
+            </div>
+
+            <!-- Ville -->
+            <div class="form-group">
+              <label for="ville" class="form-label">Ville</label>
+              <input
+                id="ville"
+                type="text"
+                formControlName="ville"
+                class="form-input"
+                [class.error]="isFieldInvalid('ville')"
+                placeholder="Ex: Casablanca"
+                maxlength="50"
+              />
+              <div class="field-error" *ngIf="isFieldInvalid('ville')">
+                {{ getFieldError('ville') }}
+              </div>
+            </div>
+
+            <!-- Code Postal -->
+            <div class="form-group">
+              <label for="codePostal" class="form-label">Code Postal</label>
+              <input
+                id="codePostal"
+                type="text"
+                formControlName="codePostal"
+                class="form-input"
+                [class.error]="isFieldInvalid('codePostal')"
+                placeholder="Ex: 20000"
+                maxlength="10"
+              />
+              <div class="field-error" *ngIf="isFieldInvalid('codePostal')">
+                {{ getFieldError('codePostal') }}
+              </div>
+            </div>
+
+            <!-- Pays -->
+            <div class="form-group">
+              <label for="pays" class="form-label">Pays</label>
+              <input
+                id="pays"
+                type="text"
+                formControlName="pays"
+                class="form-input"
+                [class.error]="isFieldInvalid('pays')"
+                placeholder="Ex: Maroc"
+                maxlength="50"
+              />
+              <div class="field-error" *ngIf="isFieldInvalid('pays')">
+                {{ getFieldError('pays') }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions du formulaire -->
+        <div class="form-actions">
+          <button 
+            type="button" 
+            class="btn btn-secondary"
+            (click)="onReset()"
+            [disabled]="isSubmitting"
+          >
+            <span class="btn-icon"></span>
+            Réinitialiser
+          </button>
+          
+          <button 
+            type="button" 
+            class="btn btn-outline"
+            (click)="onCancel()"
+            [disabled]="isSubmitting"
+          >
+            <span class="btn-icon"></span>
+            Annuler
+          </button>
+          
+          <button 
+            type="submit" 
+            class="btn btn-primary"
+            [disabled]="createForm.invalid || isSubmitting"
+          >
+            <span class="btn-icon" *ngIf="!isSubmitting"></span>
+            <span class="spinner" *ngIf="isSubmitting"></span>
+            {{ isSubmitting ? 'Création...' : 'Créer l\'Agent' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Note d'aide -->
+    <div class="help-container">
+      <div class="help-content">
+        <h4 class="help-title">
+          <span class="help-icon">💡</span>
+          Conseils de saisie
+        </h4>
+        
+        <div class="help-items">
+          <div class="help-item">
+            <span class="help-bullet">•</span>
+            <span class="help-text">Le <strong>code agent</strong> doit être unique et sera utilisé pour identifier l'agent dans le système</span>
+          </div>
+          
+          <div class="help-item">
+            <span class="help-bullet">•</span>
+            <span class="help-text">Au moins un moyen de contact (téléphone ou email) est recommandé</span>
+          </div>
+          
+          <div class="help-item">
+            <span class="help-bullet">•</span>
+            <span class="help-text">L'agent sera automatiquement <strong>activé</strong> après création</span>
+          </div>
+          
+          <div class="help-item">
+            <span class="help-bullet">•</span>
+            <span class="help-text">Tous les champs marqués d'un astérisque (*) sont obligatoires</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

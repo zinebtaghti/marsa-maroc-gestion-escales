@@ -1,0 +1,396 @@
+<div class="agent-maritime-container">
+  <div class="content-wrapper">
+    <!-- Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-info">
+          <h1 class="page-title">
+            <span class="title-icon"></span>
+            Modifier Agent Maritime
+          </h1>
+          <p class="page-subtitle" *ngIf="agent">
+            {{ agentDisplayName }}
+          </p>
+        </div>
+        
+        <div class="header-actions">
+          <button class="btn btn-secondary" (click)="navigateToDetail()" *ngIf="agentId">
+            <span class="btn-icon"></span>
+            Voir détail
+          </button>
+          
+          <button class="btn btn-outline" (click)="navigateToList()">
+            <span class="btn-icon"></span>
+            Retour à la liste
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="success-message" *ngIf="successMessage">
+      <span class="success-icon"></span>
+      {{ successMessage }}
+      <button class="message-close" (click)="clearSuccess()">✕</button>
+    </div>
+
+    <div class="error-message" *ngIf="errorMessage">
+      <span class="error-icon"></span>
+      {{ errorMessage }}
+      <button class="error-close" (click)="clearError()">✕</button>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-section" *ngIf="isLoading">
+      <div class="loading-card">
+        <div class="spinner"></div>
+        <p>Chargement des informations de l'agent maritime...</p>
+      </div>
+    </div>
+
+    <!-- Formulaire d'édition -->
+    <div class="form-container" *ngIf="!isLoading && agent">
+      
+      <!-- Informations originales -->
+      <div class="original-info-card">
+        <h3 class="card-title">
+          <span class="card-icon"></span>
+          Informations actuelles
+        </h3>
+        
+        <div class="original-info-grid">
+          <div class="info-item">
+            <span class="info-label">Créé le</span>
+            <span class="info-value">{{ formatDate(agent.createdAt) }}</span>
+          </div>
+          
+          <div class="info-item">
+            <span class="info-label">Dernière modification</span>
+            <span class="info-value">{{ agent.updatedAt ? formatDate(agent.updatedAt) : 'Jamais modifié' }}</span>
+          </div>
+          
+          <div class="info-item">
+            <span class="info-label">Statut actuel</span>
+            <span class="info-value">
+              <span class="status-indicator" [class]="agent.actif ? 'active' : 'inactive'">
+                {{ agent.actif ? ' Actif' : ' Inactif' }}
+              </span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <form [formGroup]="editForm" (ngSubmit)="onSubmit()" class="edit-form">
+        
+        <!-- Section Informations principales -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <span class="section-icon"></span>
+            Informations principales
+          </h3>
+          
+          <div class="form-grid">
+            <!-- Code -->
+            <div class="form-group">
+              <label for="code" class="form-label required">Code Agent</label>
+              <input
+                id="code"
+                type="text"
+                formControlName="code"
+                class="form-input"
+                [class.error]="isFieldInvalid('code')"
+                [class.changed]="hasFieldChanged('code')"
+                placeholder="Ex: AGM001"
+                maxlength="10"
+              />
+              <div class="field-error" *ngIf="isFieldInvalid('code')">
+                {{ getFieldError('code') }}
+              </div>
+              <div class="field-hint">
+                Code unique en majuscules (lettres et chiffres seulement)
+              </div>
+              <div class="field-change-indicator" *ngIf="hasFieldChanged('code')">
+                <span class="change-icon"></span>
+                <span class="change-text">Valeur modifiée</span>
+              </div>
+            </div>
+
+            <!-- Nom -->
+            <div class="form-group">
+              <label for="nom" class="form-label required">Nom / Raison Sociale</label>
+              <input
+                id="nom"
+                type="text"
+                formControlName="nom"
+                class="form-input"
+                [class.error]="isFieldInvalid('nom')"
+                [class.changed]="hasFieldChanged('nom')"
+                placeholder="Ex: MARSA SHIPPING AGENCY"
+                maxlength="100"
+              />
+              <div class="field-error" *ngIf="isFieldInvalid('nom')">
+                {{ getFieldError('nom') }}
+              </div>
+              <div class="field-change-indicator" *ngIf="hasFieldChanged('nom')">
+                <span class="change-icon"></span>
+                <span class="change-text">Valeur modifiée</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section Contact -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <span class="section-icon"></span>
+            Informations de contact
+          </h3>
+          
+          <div class="form-grid">
+            <!-- Téléphone -->
+            <div class="form-group">
+              <label for="telephone" class="form-label">Téléphone</label>
+              <input
+                id="telephone"
+                type="tel"
+                formControlName="telephone"
+                class="form-input"
+                [class.error]="isFieldInvalid('telephone')"
+                [class.changed]="hasFieldChanged('telephone')"
+                placeholder="Ex: +212 5 22 12 34 56"
+                maxlength="15"
+              />
+              <div class="field-error" *ngIf="isFieldInvalid('telephone')">
+                {{ getFieldError('telephone') }}
+              </div>
+              <div class="field-change-indicator" *ngIf="hasFieldChanged('telephone')">
+                <span class="change-icon"></span>
+                <span class="change-text">Valeur modifiée</span>
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+              <label for="email" class="form-label">Email</label>
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                class="form-input"
+                [class.error]="isFieldInvalid('email')"
+                [class.changed]="hasFieldChanged('email')"
+                placeholder="Ex: contact@agent-maritime.ma"
+                maxlength="100"
+              />
+              <div class="field-error" *ngIf="isFieldInvalid('email')">
+                {{ getFieldError('email') }}
+              </div>
+              <div class="field-change-indicator" *ngIf="hasFieldChanged('email')">
+                <span class="change-icon"></span>
+                <span class="change-text">Valeur modifiée</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section Adresse -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <span class="section-icon"></span>
+            Adresse
+          </h3>
+          
+          <div class="form-grid">
+            <!-- Adresse -->
+            <div class="form-group full-width">
+              <label for="adresse" class="form-label">Adresse</label>
+              <textarea
+                id="adresse"
+                formControlName="adresse"
+                class="form-textarea"
+                [class.error]="isFieldInvalid('adresse')"
+                [class.changed]="hasFieldChanged('adresse')"
+                placeholder="Ex: 123 Avenue Mohammed V"
+                maxlength="255"
+                rows="3"
+              ></textarea>
+              <div class="field-error" *ngIf="isFieldInvalid('adresse')">
+                {{ getFieldError('adresse') }}
+              </div>
+              <div class="field-change-indicator" *ngIf="hasFieldChanged('adresse')">
+                <span class="change-icon"></span>
+                <span class="change-text">Valeur modifiée</span>
+              </div>
+            </div>
+
+            <!-- Ville -->
+            <div class="form-group">
+              <label for="ville" class="form-label">Ville</label>
+              <input
+                id="ville"
+                type="text"
+                formControlName="ville"
+                class="form-input"
+                [class.error]="isFieldInvalid('ville')"
+                [class.changed]="hasFieldChanged('ville')"
+                placeholder="Ex: Casablanca"
+                maxlength="50"
+              />
+              <div class="field-error" *ngIf="isFieldInvalid('ville')">
+                {{ getFieldError('ville') }}
+              </div>
+              <div class="field-change-indicator" *ngIf="hasFieldChanged('ville')">
+                <span class="change-icon"></span>
+                <span class="change-text">Valeur modifiée</span>
+              </div>
+            </div>
+
+            <!-- Code Postal -->
+            <div class="form-group">
+              <label for="codePostal" class="form-label">Code Postal</label>
+              <input
+                id="codePostal"
+                type="text"
+                formControlName="codePostal"
+                class="form-input"
+                [class.error]="isFieldInvalid('codePostal')"
+                [class.changed]="hasFieldChanged('codePostal')"
+                placeholder="Ex: 20000"
+                maxlength="10"
+              />
+              <div class="field-error" *ngIf="isFieldInvalid('codePostal')">
+                {{ getFieldError('codePostal') }}
+              </div>
+              <div class="field-change-indicator" *ngIf="hasFieldChanged('codePostal')">
+                <span class="change-icon"></span>
+                <span class="change-text">Valeur modifiée</span>
+              </div>
+            </div>
+
+            <!-- Pays -->
+            <div class="form-group">
+              <label for="pays" class="form-label">Pays</label>
+              <input
+                id="pays"
+                type="text"
+                formControlName="pays"
+                class="form-input"
+                [class.error]="isFieldInvalid('pays')"
+                [class.changed]="hasFieldChanged('pays')"
+                placeholder="Ex: Maroc"
+                maxlength="50"
+              />
+              <div class="field-error" *ngIf="isFieldInvalid('pays')">
+                {{ getFieldError('pays') }}
+              </div>
+              <div class="field-change-indicator" *ngIf="hasFieldChanged('pays')">
+                <span class="change-icon"></span>
+                <span class="change-text">Valeur modifiée</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section Statut -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <span class="section-icon"></span>
+            Statut
+          </h3>
+          
+          <div class="status-control">
+            <label class="toggle-label">
+              <input
+                type="checkbox"
+                formControlName="actif"
+                class="toggle-input"
+              />
+              <span class="toggle-slider"></span>
+              <span class="toggle-text">
+                <span class="toggle-label-text">Agent actif</span>
+                <span class="toggle-description">L'agent peut être utilisé pour créer de nouvelles visites</span>
+              </span>
+            </label>
+            
+            <div class="field-change-indicator" *ngIf="hasFieldChanged('actif')">
+              <span class="change-icon">🔄</span>
+              <span class="change-text">Statut modifié</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions du formulaire -->
+        <div class="form-actions">
+          <div class="form-status" *ngIf="hasChanges">
+            <span class="status-icon"></span>
+            <span class="status-text">Vous avez des modifications non sauvegardées</span>
+          </div>
+          
+          <div class="action-buttons">
+            <button 
+              type="button" 
+              class="btn btn-secondary"
+              (click)="onReset()"
+              [disabled]="isSubmitting"
+            >
+              <span class="btn-icon"></span>
+              Réinitialiser
+            </button>
+            
+            <button 
+              type="button" 
+              class="btn btn-outline"
+              (click)="onCancel()"
+              [disabled]="isSubmitting"
+            >
+              <span class="btn-icon"></span>
+              Annuler
+            </button>
+            
+            <button 
+              type="submit" 
+              class="btn btn-primary"
+              [disabled]="editForm.invalid || isSubmitting || !hasChanges"
+            >
+              <span class="btn-icon" *ngIf="!isSubmitting"></span>
+              <span class="spinner" *ngIf="isSubmitting"></span>
+              {{ isSubmitting ? 'Enregistrement...' : 'Enregistrer les modifications' }}
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Note d'aide -->
+    <div class="help-container" *ngIf="!isLoading">
+      <div class="help-content">
+        <h4 class="help-title">
+          <span class="help-icon">💡</span>
+          Conseils de modification
+        </h4>
+        
+        <div class="help-items">
+          <div class="help-item">
+            <span class="help-bullet">•</span>
+            <span class="help-text">Les champs modifiés sont <strong>surlignés en bleu</strong> avec un indicateur de changement</span>
+          </div>
+          
+          <div class="help-item">
+            <span class="help-bullet">•</span>
+            <span class="help-text">Le <strong>code agent</strong> doit rester unique dans le système</span>
+          </div>
+          
+          <div class="help-item">
+            <span class="help-bullet">•</span>
+            <span class="help-text">La désactivation de l'agent l'empêchera d'être utilisé pour de nouvelles visites</span>
+          </div>
+          
+          <div class="help-item">
+            <span class="help-bullet">•</span>
+            <span class="help-text">Tous les champs marqués d'un astérisque (*) sont <strong>obligatoires</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

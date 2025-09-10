@@ -1,0 +1,466 @@
+<div class="consulter-declaration-container">
+  <div class="content-wrapper">
+    <!-- Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-info">
+          <h1 class="page-title">
+            Consulter Déclarations Marchandise
+          </h1>
+          <p class="page-subtitle">
+            Rechercher et consulter les déclarations marchandise des visites maritimes
+          </p>
+        </div>
+        
+        <div class="header-actions">
+          <button class="btn btn-primary" (click)="navigateToCreerAD()">
+            Créer un AD
+          </button>
+          
+          <button class="btn btn-secondary" (click)="refreshDeclarations()">
+            Actualiser
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages d'erreur -->
+    <div class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Formulaire de recherche -->
+    <div class="search-container">
+      <form [formGroup]="searchForm" class="search-form">
+        <!-- Section 1: Critères de base -->
+        <div class="search-section">
+          <h3 class="section-title">
+            Critères de recherche
+          </h3>
+          
+          <div class="search-grid">
+            <!-- Numéro de visite -->
+            <div class="search-group">
+              <label for="numeroVisite" class="search-label">Numéro de visite</label>
+              <input
+                id="numeroVisite"
+                type="text"
+                formControlName="numeroVisite"
+                class="search-input"
+                placeholder="Ex: 202501001"
+              />
+            </div>
+
+            <!-- Numéro AD -->
+            <div class="search-group">
+              <label for="numeroAd" class="search-label">Numéro AD</label>
+              <input
+                id="numeroAd"
+                type="text"
+                formControlName="numeroAd"
+                class="search-input"
+                placeholder="Ex: AD-202501001"
+              />
+            </div>
+
+            <!-- Type de visite -->
+            <div class="search-group">
+              <label for="typeVisite" class="search-label">Type de visite</label>
+              <select id="typeVisite" formControlName="typeVisite" class="search-select">
+                <option value="">Tous types</option>
+                <option [value]="TypeVisite.IMPORT">Import</option>
+                <option [value]="TypeVisite.EXPORT">Export</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Dates -->
+        <div class="search-section">
+          <h3 class="section-title">
+            Filtres par dates
+          </h3>
+          
+          <div class="search-grid">
+            <!-- Période ETA -->
+            <div class="search-group date-range">
+              <label class="search-label">Période ETA (Arrivée)</label>
+              <div class="date-inputs">
+                <input
+                  type="date"
+                  formControlName="etaDebut"
+                  class="search-input date-input"
+                  [min]="getMinDate()"
+                  [max]="getMaxDate()"
+                  title="Date ETA début"
+                />
+                <span class="date-separator">à</span>
+                <input
+                  type="date"
+                  formControlName="etaFin"
+                  class="search-input date-input"
+                  [min]="getMinDate()"
+                  [max]="getMaxDate()"
+                  title="Date ETA fin"
+                />
+              </div>
+            </div>
+
+            <!-- Période ETD -->
+            <div class="search-group date-range">
+              <label class="search-label">Période ETD (Départ)</label>
+              <div class="date-inputs">
+                <input
+                  type="date"
+                  formControlName="etdDebut"
+                  class="search-input date-input"
+                  [min]="getMinDate()"
+                  [max]="getMaxDate()"
+                  title="Date ETD début"
+                />
+                <span class="date-separator">à</span>
+                <input
+                  type="date"
+                  formControlName="etdFin"
+                  class="search-input date-input"
+                  [min]="getMinDate()"
+                  [max]="getMaxDate()"
+                  title="Date ETD fin"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Navire et Agent -->
+        <div class="search-section">
+          <h3 class="section-title">
+            Navire et Agent Maritime
+          </h3>
+          
+          <div class="search-grid">
+            <!-- Navire (Autocomplete) -->
+            <div class="search-group">
+              <label for="navireSearch" class="search-label">Navire</label>
+              <div class="autocomplete-container">
+                <input
+                  id="navireSearch"
+                  type="text"
+                  formControlName="navireSearch"
+                  class="search-input"
+                  placeholder="Recherchez par nom ou numéro Lloyd..."
+                />
+                
+                <div class="autocomplete-dropdown" *ngIf="filteredNavires$ | async as navires">
+                  <div 
+                    class="autocomplete-item"
+                    *ngFor="let navire of navires"
+                    (click)="onNavireSelected(navire)"
+                  >
+                    <div class="item-main">{{ navire.nom }}</div>
+                    <div class="item-subtitle">{{ navire.numeroLloyd }}</div>
+                  </div>
+                  
+                  <div class="no-results" *ngIf="navires.length === 0 && navireSearchControl?.value?.length >= 2">
+                    Aucun navire trouvé
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Agent Maritime (Autocomplete) -->
+            <div class="search-group">
+              <label for="agentSearch" class="search-label">Agent Maritime</label>
+              <div class="autocomplete-container">
+                <input
+                  id="agentSearch"
+                  type="text"
+                  formControlName="agentSearch"
+                  class="search-input"
+                  placeholder="Recherchez par raison sociale..."
+                />
+                
+                <div class="autocomplete-dropdown" *ngIf="filteredAgents$ | async as agents">
+                  <div 
+                    class="autocomplete-item"
+                    *ngFor="let agent of agents"
+                    (click)="onAgentSelected(agent)"
+                  >
+                    <div class="item-main">{{ agent.raisonSociale }}</div>
+                    <div class="item-subtitle">{{ agent.code }}</div>
+                  </div>
+                  
+                  <div class="no-results" *ngIf="agents.length === 0 && agentSearchControl?.value?.length >= 2">
+                    Aucun agent trouvé
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: Statuts -->
+        <div class="search-section">
+          <h3 class="section-title">
+            Statuts de visite
+          </h3>
+          
+          <div class="statuts-container">
+            <div class="statuts-grid">
+              <label 
+                class="checkbox-label"
+                *ngFor="let statut of statutsDisponibles"
+              >
+                <input
+                  type="checkbox"
+                  [formControlName]="'statut' + statut.value.charAt(0) + statut.value.slice(1).toLowerCase()"
+                  class="checkbox-input"
+                />
+                <span class="checkbox-custom" [style.border-color]="statut.color"></span>
+                <span class="checkbox-text" [style.color]="statut.color">
+                  {{ statut.label }}
+                </span>
+              </label>
+            </div>
+            
+            <!-- Filtres rapides -->
+            <div class="quick-filters">
+              <button type="button" class="quick-filter-btn" (click)="showOnlyWithDeclaration()">
+                Avec déclaration seulement
+              </button>
+              <button type="button" class="quick-filter-btn" (click)="showOnlyWithoutDeclaration()">
+                Sans déclaration seulement
+              </button>
+              <button type="button" class="quick-filter-btn" (click)="showAll()">
+                Toutes les visites
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions de recherche -->
+        <div class="search-actions">
+          <button 
+            type="button" 
+            class="btn btn-secondary"
+            (click)="onResetFilters()"
+          >
+            Réinitialiser
+          </button>
+          
+          <button 
+            type="button" 
+            class="btn btn-primary"
+            (click)="onSearchClick()"
+            [disabled]="isSearching"
+          >
+            <span class="spinner" *ngIf="isSearching"></span>
+            {{ isSearching ? 'Recherche...' : 'Rechercher' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Résultats -->
+    <div class="results-container">
+      <!-- Header des résultats -->
+      <div class="results-header">
+        <div class="results-info">
+          <h3 class="results-title">
+            Déclarations Marchandise
+            <span class="results-count" *ngIf="!isLoading">
+              ({{ totalResults }} visite{{ totalResults > 1 ? 's' : '' }}{{ isFiltering ? ' trouvée' + (totalResults > 1 ? 's' : '') : '' }})
+            </span>
+          </h3>
+          
+          <div class="results-actions" *ngIf="hasResults">
+            <button class="btn btn-outline" (click)="exportResults()">
+              Exporter
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading-section" *ngIf="isLoading">
+        <div class="spinner"></div>
+        <p>Chargement des déclarations...</p>
+      </div>
+
+      <!-- Tableau des résultats -->
+      <div class="results-table-container" *ngIf="!isLoading && hasResults">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th (click)="sortBy('numeroVisite')" class="sortable">
+                <span>N° Visite</span>
+                <span class="sort-icon">↕</span>
+              </th>
+              <th>Agent Maritime</th>
+              <th>Navire</th>
+              <th (click)="sortBy('dateEta')" class="sortable">
+                <span>ETA</span>
+                <span class="sort-icon">↕</span>
+              </th>
+              <th>Type</th>
+              <th>Ports</th>
+              <th (click)="sortBy('statut')" class="sortable">
+                <span>Statut</span>
+                <span class="sort-icon">↕</span>
+              </th>
+              <th>Déclaration</th>
+              <th>Marchandises</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr 
+              *ngFor="let visite of filteredVisites; trackBy: trackByVisiteId"
+              class="table-row"
+              [class.has-declaration]="visite.hasDeclaration"
+              [class.no-declaration]="!visite.hasDeclaration"
+            >
+              <!-- Numéro de visite -->
+              <td class="visite-numero">
+                <div class="numero-container">
+                  <span class="numero-main">{{ visite.numeroVisite }}</span>
+                  <span class="numero-ad" *ngIf="visite.ad">
+                    AD: {{ visite.ad.numeroAd }}
+                  </span>
+                </div>
+              </td>
+
+              <!-- Agent Maritime -->
+              <td class="agent-cell">
+                <div class="agent-info">
+                  <span class="agent-name">{{ getAgentDisplayName(visite) }}</span>
+                  <span class="agent-code" *ngIf="visite.agentMaritime">
+                    {{ visite.agentMaritime.code }}
+                  </span>
+                </div>
+              </td>
+
+              <!-- Navire -->
+              <td class="navire-cell">
+                <div class="navire-info">
+                  <span class="navire-name">{{ getNavireDisplayName(visite) }}</span>
+                </div>
+              </td>
+
+              <!-- ETA -->
+              <td class="date-cell">
+                <span class="date-main">{{ formatDate(visite.dateEta) }}</span>
+              </td>
+
+              <!-- Type -->
+              <td class="type-cell">
+                <span class="type-badge" [class]="'type-' + visite.typeVisite.toLowerCase()">
+                  {{ getTypeVisiteDisplayName(visite.typeVisite) }}
+                </span>
+              </td>
+
+              <!-- Ports -->
+              <td class="ports-cell">
+                <span class="ports-summary">{{ getPortsSummary(visite) }}</span>
+              </td>
+
+              <!-- Statut -->
+              <td class="statut-cell">
+                <span 
+                  class="statut-badge"
+                  [style.background-color]="getStatutColor(visite.statut)"
+                >
+                  {{ getStatutDisplayName(visite.statut) }}
+                </span>
+              </td>
+
+              <!-- Déclaration -->
+              <td class="declaration-cell">
+                <div class="declaration-status">
+                  <span 
+                    class="declaration-badge"
+                    [style.color]="getDeclarationStatusColor(visite)"
+                  >
+                    {{ getDeclarationStatus(visite) }}
+                  </span>
+                  
+                  <div class="declaration-summary" *ngIf="visite.hasDeclaration && visite.totalConnaissements > 0">
+                    <small>{{ visite.totalConnaissements }} connaissement{{ visite.totalConnaissements > 1 ? 's' : '' }}</small>
+                  </div>
+                </div>
+              </td>
+
+              <!-- Marchandises -->
+              <td class="marchandises-cell">
+                <div class="marchandises-summary" *ngIf="visite.hasDeclaration">
+                  <!-- Détails numériques -->
+                  <div class="marchandises-details">
+                    <span class="detail-item" *ngIf="visite.totalConteneurs > 0">
+                      <span class="detail-number">{{ visite.totalConteneurs }}</span>
+                      <span class="detail-label">Cont.</span>
+                    </span>
+                    <span class="detail-item" *ngIf="visite.totalRoRos > 0">
+                      <span class="detail-number">{{ visite.totalRoRos }}</span>
+                      <span class="detail-label">RoRo</span>
+                    </span>
+                    <span class="detail-item" *ngIf="visite.totalDivers > 0">
+                      <span class="detail-number">{{ visite.totalDivers }}</span>
+                      <span class="detail-label">Div.</span>
+                    </span>
+                  </div>
+                </div>
+                
+                <div class="no-marchandises" *ngIf="!visite.hasDeclaration">
+                  <span class="no-marchandises-text">—</span>
+                </div>
+              </td>
+
+              <!-- Actions -->
+              <td class="actions-cell">
+                <button 
+                  class="action-btn"
+                  [class.primary-action]="visite.hasDeclaration"
+                  [class.create-action]="!visite.hasDeclaration"
+                  (click)="onVisiteClick(visite); $event.stopPropagation()"
+                  [title]="getActionButtonText(visite)"
+                  [disabled]="!visite.hasDeclaration && !canCreateDeclaration(visite)"
+                >
+                  👁️
+                </button>
+                
+                <!-- Message si impossible de créer -->
+                <div class="action-disabled-msg" *ngIf="!visite.hasDeclaration && !canCreateDeclaration(visite)">
+                  <small>DAP requis</small>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Aucun résultat -->
+      <div class="no-results-section" *ngIf="!isLoading && !hasResults">
+        <div class="no-results-content">
+          <h3>Aucune visite trouvée</h3>
+          <p *ngIf="isFiltering">
+            Aucune visite ne correspond aux critères de recherche.
+            <button class="link-btn" (click)="onResetFilters()">
+              Réinitialiser les filtres
+            </button>
+          </p>
+          <p *ngIf="!isFiltering">
+            Aucune visite maritime n'est disponible pour déclaration marchandise.
+            <br>
+            <small>Seules les visites validées, activées ou clôturées peuvent avoir des déclarations.</small>
+          </p>
+          
+          <div class="no-results-actions">
+            <button class="btn btn-primary" (click)="navigateToCreerAD()">
+              Créer un AD
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

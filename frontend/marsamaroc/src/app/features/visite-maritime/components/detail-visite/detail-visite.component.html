@@ -1,0 +1,507 @@
+<!-- src/app/features/visite-maritime/components/detail-visite/detail-visite.component.html -->
+<div class="detail-visite-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <button class="back-button" (click)="goBack()" title="Retour à la liste">
+        <span class="back-icon">←</span>
+      </button>
+      
+      <div class="header-info" *ngIf="visite">
+        <h1 class="page-title">
+          <span class="title-icon">{{ getVisiteStatusIcon() }}</span>
+          Visite Maritime {{ visite.numeroVisite }}
+        </h1>
+        <div class="page-subtitle">
+          <span class="subtitle-item">
+            <span class="subtitle-icon"></span>
+            {{ getNavireDisplayName() }}
+          </span>
+          <span class="subtitle-separator">•</span>
+          <span class="subtitle-item">
+            <span class="subtitle-icon"></span>
+            ETA: {{ formatDateShort(visite.dateEta) }}
+          </span>
+          <span class="subtitle-separator" *ngIf="visite.dateEtd">•</span>
+          <span class="subtitle-item" *ngIf="visite.dateEtd">
+            <span class="subtitle-icon"></span>
+            ETD: {{ formatDateShort(visite.dateEtd) }}
+          </span>
+        </div>
+      </div>
+      
+      <!-- Statut principal -->
+      <div class="header-status" *ngIf="visite">
+        <div 
+          class="status-badge large"
+          [style.background-color]="getStatutColor(visite.statut)"
+        >
+          <span class="status-icon">{{ getVisiteStatusIcon() }}</span>
+          <span class="status-text">{{ getStatutDisplayName(visite.statut) }}</span>
+        </div>
+        
+        <!-- Barre de progression -->
+        <div class="progress-container">
+          <div class="progress-bar">
+            <div 
+              class="progress-fill"
+              [style.width.%]="getCompletionPercentage()"
+            ></div>
+          </div>
+          <span class="progress-text">{{ getCompletionPercentage() }}% complété</span>
+        </div>
+
+        <!-- Informations sur les statuts -->
+        <div class="status-info">
+          <h4 class="status-info-title">Information sur les statuts</h4>
+          <div class="status-legend">
+            <div class="legend-item">
+              <span class="legend-icon"></span>
+              <span class="legend-text"><strong>Prévue:</strong> AD créé, en attente de confirmation</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-icon"></span>
+              <span class="legend-text"><strong>Validée:</strong> DAP ajouté, visite confirmée</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-icon"></span>
+              <span class="legend-text"><strong>Activée:</strong> Visite en cours d'exécution</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-icon"></span>
+              <span class="legend-text"><strong>Clôturée:</strong> Visite terminée</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-icon"></span>
+              <span class="legend-text"><strong>Annulée:</strong> Visite annulée</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div class="messages-section" *ngIf="errorMessage || successMessage">
+    <div class="error-message" *ngIf="errorMessage">
+      <span class="error-icon"></span>
+      {{ errorMessage }}
+    </div>
+    
+    <div class="success-message" *ngIf="successMessage">
+      <span class="success-icon"></span>
+      {{ successMessage }}
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-section" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Chargement des détails de la visite...</p>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="main-content" *ngIf="isVisiteLoaded && !isLoading">
+    
+    <!-- Section 1: Informations générales -->
+    <div class="info-section">
+      <div class="info-grid">
+        <!-- Terminal -->
+        <div class="info-item">
+          <div class="info-label">
+            <span class="info-icon"></span>
+            Terminal
+          </div>
+          <div class="info-value">{{ getTerminalDisplayName() }}</div>
+        </div>
+
+        <!-- Agent Maritime -->
+        <div class="info-item">
+          <div class="info-label">
+            <span class="info-icon"></span>
+            Agent Maritime
+          </div>
+          <div class="info-value">
+            <div class="agent-info">
+              <span class="agent-name">{{ getAgentDisplayName() }}</span>
+              <span class="agent-code" *ngIf="visite?.agentMaritime">
+                ({{ visite?.agentMaritime?.code }})
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Type de visite -->
+        <div class="info-item">
+          <div class="info-label">
+            <span class="info-icon">{{ getTypeVisiteIcon(visite?.typeVisite) }}</span>
+            Type de visite
+          </div>
+          <div class="info-value">
+            <span class="type-badge" [class]="'type-' + visite?.typeVisite?.toLowerCase()">
+              {{ getTypeVisiteDisplayName(visite?.typeVisite) }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Durée prévue -->
+        <div class="info-item" *ngIf="visite?.dateEtd">
+          <div class="info-label">
+            <span class="info-icon"></span>
+            Durée prévue
+          </div>
+          <div class="info-value">{{ getDureePreyue() }}</div>
+        </div>
+
+        <!-- Dates de création -->
+        <div class="info-item">
+          <div class="info-label">
+            <span class="info-icon"></span>
+            Créée le
+          </div>
+          <div class="info-value">
+            <div class="date-info">
+              <span class="date-main">{{ formatDate(visite?.createdAt) }}</span>
+              <span class="date-author" *ngIf="visite?.createdBy">
+                par {{ visite?.createdBy }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dernière modification -->
+        <div class="info-item" *ngIf="visite?.updatedAt && visite?.updatedAt !== visite?.createdAt">
+          <div class="info-label">
+            <span class="info-icon"></span>
+            Modifiée le
+          </div>
+          <div class="info-value">
+            <div class="date-info">
+              <span class="date-main">{{ formatDate(visite?.updatedAt) }}</span>
+              <span class="date-author" *ngIf="visite?.updatedBy">
+                par {{ visite?.updatedBy }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Onglets AD/DAP -->
+    <div class="tabs-section">
+      
+      <!-- Navigation des onglets -->
+      <div class="tabs-nav">
+        <!-- Onglet AD -->
+        <button 
+          *ngIf="shouldShowADTab()"
+          [class]="getTabClass('ad')"
+          (click)="onTabClick('ad')"
+        >
+          <span class="tab-icon"></span>
+          <span class="tab-label">Autorisation de Départ (AD)</span>
+          <span class="tab-badge" *ngIf="hasAD()">✓</span>
+        </button>
+
+        <!-- Onglet DAP -->
+        <button 
+          *ngIf="shouldShowDAPTab()"
+          [class]="getTabClass('dap')"
+          (click)="onTabClick('dap')"
+          [disabled]="isDAPTabDisabled()"
+        >
+          <span class="tab-icon"></span>
+          <span class="tab-label">Demande d'Autorisation de Port (DAP)</span>
+          <span class="tab-badge success" *ngIf="hasDAP()">✓</span>
+          <span class="tab-badge disabled" *ngIf="isDAPTabDisabled()">Grisé</span>
+        </button>
+      </div>
+
+      <!-- Contenu des onglets -->
+      <div class="tab-content">
+        
+        <!-- Contenu onglet AD -->
+        <div class="tab-panel" *ngIf="currentTab === 'ad' && hasAD()">
+          <div class="ad-content">
+            <div class="document-header">
+              <h3 class="document-title">
+                <span class="document-icon"></span>
+                Autorisation de Départ (AD)
+              </h3>
+              <div class="document-number">{{ visite?.ad?.numeroAd }}</div>
+            </div>
+
+            <div class="document-details">
+              <div class="details-grid">
+                <!-- Date ETA -->
+                <div class="detail-item">
+                  <div class="detail-label">Date ETA</div>
+                  <div class="detail-value">{{ formatDate(visite?.ad?.dateEta) }}</div>
+                </div>
+
+                <!-- Port de chargement -->
+                <div class="detail-item">
+                  <div class="detail-label">Port de chargement</div>
+                  <div class="detail-value">{{ getPortDisplayName(true) }}</div>
+                </div>
+
+                <!-- Port de déchargement -->
+                <div class="detail-item">
+                  <div class="detail-label">Port de déchargement</div>
+                  <div class="detail-value">{{ getPortDisplayName(false) }}</div>
+                </div>
+
+                <!-- Type de visite -->
+                <div class="detail-item">
+                  <div class="detail-label">Type de visite</div>
+                  <div class="detail-value">
+                    <span class="type-badge" [class]="'type-' + visite?.ad?.typeVisite?.toLowerCase()">
+                      {{ getTypeVisiteIcon(visite?.ad?.typeVisite) }}
+                      {{ getTypeVisiteDisplayName(visite?.ad?.typeVisite) }}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Date de création AD -->
+                <div class="detail-item">
+                  <div class="detail-label">Créé le</div>
+                  <div class="detail-value">
+                    <div class="date-info">
+                      <span class="date-main">{{ formatDate(visite?.ad?.createdAt) }}</span>
+                      <span class="date-author" *ngIf="visite?.ad?.createdBy">
+                        par {{ visite?.ad?.createdBy }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Actions AD -->
+          <!-- Actions AD -->
+<div class="document-actions" *ngIf="canModify()">
+  <!-- ✅ AJOUT: Bouton Modifier AD -->
+  <button 
+    class="btn btn-outline"
+    (click)="goToEditAD()"
+    [disabled]="isUpdating"
+  >
+    <span class="btn-icon">✏️</span>
+    Modifier AD
+  </button>
+
+  <button 
+    class="btn btn-danger"
+    (click)="onSupprimerAD()"
+    [disabled]="isUpdating"
+  >
+    <span class="btn-icon">🗑️</span>
+    Supprimer AD
+  </button>
+
+  <button 
+    class="btn btn-primary"
+    (click)="onAjouterDAP()"
+    *ngIf="!hasDAP()"
+    [disabled]="isUpdating"
+  >
+    <span class="btn-icon">➕</span>
+    Ajouter DAP
+  </button>
+</div>
+          </div>
+        </div>
+
+        <!-- Message si pas d'AD -->
+        <div class="tab-panel" *ngIf="currentTab === 'ad' && !hasAD()">
+          <div class="empty-state">
+            <span class="empty-icon"></span>
+            <h3>Aucun AD associé</h3>
+            <p>Cette visite n'a pas d'Autorisation de Départ.</p>
+          </div>
+        </div>
+
+        <!-- Contenu onglet DAP -->
+        <div class="tab-panel" *ngIf="currentTab === 'dap' && hasDAP()">
+          <div class="dap-content">
+            <div class="document-header">
+              <h3 class="document-title">
+                <span class="document-icon"></span>
+                Demande d'Autorisation de Port (DAP)
+              </h3>
+              <div class="document-number">{{ visite?.dap?.numeroDap }}</div>
+            </div>
+
+            <div class="document-details">
+              <div class="details-grid">
+                <!-- Dates ETA/ETD -->
+                <div class="detail-item">
+                  <div class="detail-label">Date ETA</div>
+                  <div class="detail-value">{{ formatDate(visite?.dap?.dateEta) }}</div>
+                </div>
+
+                <div class="detail-item">
+                  <div class="detail-label">Date ETD</div>
+                  <div class="detail-value">{{ formatDate(visite?.dap?.dateEtd) }}</div>
+                </div>
+
+                <!-- Ports -->
+                <div class="detail-item">
+                  <div class="detail-label">Port de chargement</div>
+                  <div class="detail-value">{{ getPortDisplayName(true) }}</div>
+                </div>
+
+                <div class="detail-item">
+                  <div class="detail-label">Port de déchargement</div>
+                  <div class="detail-value">{{ getPortDisplayName(false) }}</div>
+                </div>
+
+                <!-- Type et durée -->
+                <div class="detail-item">
+                  <div class="detail-label">Type de visite</div>
+                  <div class="detail-value">
+                    <span class="type-badge" [class]="'type-' + visite?.dap?.typeVisite?.toLowerCase()">
+                      {{ getTypeVisiteIcon(visite?.dap?.typeVisite) }}
+                      {{ getTypeVisiteDisplayName(visite?.dap?.typeVisite) }}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="detail-item">
+                  <div class="detail-label">Durée prévue</div>
+                  <div class="detail-value">{{ getDureePreyue() }}</div>
+                </div>
+
+                <!-- Date de création DAP -->
+                <div class="detail-item">
+                  <div class="detail-label">Créé le</div>
+                  <div class="detail-value">
+                    <div class="date-info">
+                      <span class="date-main">{{ formatDate(visite?.dap?.createdAt) }}</span>
+                      <span class="date-author" *ngIf="visite?.dap?.createdBy">
+                        par {{ visite?.dap?.createdBy }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Actions DAP -->
+            <div class="document-actions" *ngIf="canModify()">
+              <button 
+                class="btn btn-danger"
+                (click)="onSupprimerDAP()"
+                [disabled]="isUpdating"
+              >
+                <span class="btn-icon">🗑️</span>
+                Supprimer DAP
+              </button>
+
+              <button 
+                class="btn btn-outline"
+                (click)="goToEditDAP()"
+                [disabled]="isUpdating"
+              >
+                <span class="btn-icon">✏️</span>
+                Modifier DAP
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Message si DAP grisé -->
+        <div class="tab-panel" *ngIf="currentTab === 'dap' && !hasDAP() && isDAPTabDisabled()">
+          <div class="empty-state">
+            <span class="empty-icon"></span>
+            <h3>DAP non disponible</h3>
+            <p>Le DAP ne peut être créé que lorsque la visite est validée.</p>
+            <p class="help-text">
+              La visite doit d'abord avoir un statut "Validée" pour pouvoir ajouter un DAP.
+            </p>
+          </div>
+        </div>
+
+        <!-- Message si pas de DAP mais possible -->
+        <div class="tab-panel" *ngIf="currentTab === 'dap' && !hasDAP() && !isDAPTabDisabled()">
+          <div class="empty-state">
+            <span class="empty-icon"></span>
+            <h3>Aucun DAP associé</h3>
+            <p>Cette visite n'a pas encore de Demande d'Autorisation de Port.</p>
+            
+            <button 
+              class="btn btn-primary"
+              (click)="onAjouterDAP()"
+              [disabled]="isUpdating"
+            >
+              <span class="btn-icon">➕</span>
+              Ajouter un DAP
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Actions globales de la visite -->
+    <div class="global-actions" *ngIf="visite">
+      <div class="actions-container">
+        <div class="actions-group">
+          <h4 class="actions-title">Actions sur la visite</h4>
+          
+          <div class="actions-buttons">
+            <!-- Activer/Désactiver -->
+            <button 
+              *ngIf="canActivate() && !isStatusActivee()"
+              class="btn btn-success"
+              (click)="onActiverVisite()"
+              [disabled]="isUpdating"
+            >
+              <span class="btn-icon"></span>
+              Activer
+            </button>
+
+            <button 
+              *ngIf="isStatusActivee()"
+              class="btn btn-warning"
+              (click)="onDesactiverVisite()"
+              [disabled]="isUpdating"
+            >
+              <span class="btn-icon"></span>
+              Désactiver
+            </button>
+
+            <!-- Clôturer -->
+            <button 
+              *ngIf="canClose()"
+              class="btn btn-primary"
+              (click)="onCloturerVisite()"
+              [disabled]="isUpdating"
+            >
+              <span class="btn-icon"></span>
+              Clôturer
+            </button>
+
+            <!-- Annuler -->
+            <button 
+              *ngIf="canModify()"
+              class="btn btn-danger"
+              (click)="onAnnulerVisite()"
+              [disabled]="isUpdating"
+            >
+              <span class="btn-icon"></span>
+              Annuler visite
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading overlay pour les actions -->
+  <div class="loading-overlay" *ngIf="isUpdating">
+    <div class="loading-content">
+      <div class="spinner large"></div>
+      <p>Mise à jour en cours...</p>
+    </div>
+  </div>
+</div>

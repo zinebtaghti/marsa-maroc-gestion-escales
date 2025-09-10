@@ -1,0 +1,245 @@
+<!-- src/app/features/vessels/components/vessel-list/vessel-list.component.html -->
+<div class="vessel-list-container">
+  <!-- Card principale - EXACTEMENT comme l'image 2 -->
+  <div class="main-card">
+    
+    <!-- En-tête - EXACTEMENT comme l'image 2 -->
+    <div class="page-header">
+      <div class="header-left">
+        <div class="ship-icon">
+  <img 
+    src="/assets/navires.png" 
+    alt="Ship icon"
+    class="ship-image"
+   
+  />
+</div>
+        <div class="header-text">
+          <h1 class="page-title">Gestion des Navires</h1>
+          <p class="page-description">Base de données complète des navires – {{ filteredVessels.length }}a</p>
+        </div>
+      </div>
+      
+      <div class="header-actions" *ngIf="canCreate">
+        <button 
+          class="btn-primary"
+          (click)="navigateToCreate()"
+          title="Ajouter un nouveau navire">
+          Nouveau Navire
+        </button>
+        
+        <!-- BOUTON DE TEST - À SUPPRIMER EN PRODUCTION -->
+       
+      </div>
+    </div>
+
+    <!-- Section de recherche - EXACTEMENT comme l'image 2 -->
+    <div class="search-section">
+      <div class="search-container">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Rechercher par nom ou numéro LLOYD..."
+          [(ngModel)]="searchTerm"
+          (input)="onSearch()">
+        <span class="search-icon">🔍</span>
+        <button class="search-button">→</button>
+      </div>
+      
+      <div class="results-info">{{ filteredVessels.length }} résultat(s)</div>
+    </div>
+
+    <!-- Messages d'état -->
+    <div *ngIf="error" class="alert alert-error">
+      <span>❌ {{ error }}</span>
+      <button class="alert-close" (click)="error = null">×</button>
+    </div>
+
+    <div *ngIf="loading" class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>Chargement des navires...</p>
+    </div>
+
+    <!-- Tableau - EXACTEMENT comme l'image 2 avec actions ajoutées -->
+    <div class="table-container" *ngIf="!loading && !error">
+      <!-- TABLEAU COMPLET AVEC TRAÇABILITÉ - vessel-list.component.html -->
+
+<table class="vessels-table" *ngIf="paginatedVessels.length > 0">
+  <thead>
+    <tr>
+      <th (click)="onSort('lloydNumber')" class="sortable">
+        Numéro LLOYD {{ getSortIcon('lloydNumber') }}
+      </th>
+      <th (click)="onSort('name')" class="sortable">
+        Nom {{ getSortIcon('name') }}
+      </th>
+      <th (click)="onSort('length')" class="sortable">
+        Dimensions {{ getSortIcon('length') }}
+      </th>
+      <th (click)="onSort('maxDraft')" class="sortable">
+        Tirant d'eau max {{ getSortIcon('maxDraft') }}
+      </th>
+      <th>Catégorie</th>
+      
+      <!-- COLONNES DE TRAÇABILITÉ CRÉATION - ADMIN SEULEMENT -->
+      <th *ngIf="canViewTraceability" (click)="onSort('createdAt')" class="sortable traceability-header">
+        Créé le {{ getSortIcon('createdAt') }}
+      </th>
+      <th *ngIf="canViewTraceability" class="traceability-header">
+        Créé par
+      </th>
+      
+      <!-- COLONNES DE TRAÇABILITÉ MODIFICATION - ADMIN SEULEMENT -->
+      <th *ngIf="canViewUpdateTraceability" (click)="onSort('updatedAt')" class="sortable traceability-header">
+        Modifié le {{ getSortIcon('updatedAt') }}
+      </th>
+      <th *ngIf="canViewUpdateTraceability" class="traceability-header">
+        Modifié par
+      </th>
+      
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let vessel of paginatedVessels; trackBy: trackByVesselId" class="vessel-row">
+      <td class="lloyd-number">
+        {{ vessel.lloydNumber }}
+      </td>
+      <td class="vessel-name">
+        <span 
+          class="name" 
+          *ngIf="canView"
+          (click)="navigateToDetail(vessel.id)"
+          [style.cursor]="'pointer'"
+          [style.color]="'#007bff'">
+          {{ vessel.name }}
+        </span>
+        <span 
+          class="name" 
+          *ngIf="!canView">
+          {{ vessel.name }}
+        </span>
+      </td>
+      <td class="dimensions">
+        L: {{ vessel.length }}m | l: {{ vessel.width }}m 
+      </td>
+      <td class="max-draft">
+        T: {{ vessel.maxDraft }}m
+      </td>
+      <td class="category">
+        <span class="category-badge" [class]="getSizeCategoryClass(vessel)">
+          {{ getSizeCategory(vessel) }}
+        </span>
+      </td>
+      
+      <!-- COLONNES DE TRAÇABILITÉ CRÉATION -->
+      <td *ngIf="canViewTraceability" class="created-date">
+        {{ formatDate(vessel.createdAt) }}
+      </td>
+      <td *ngIf="canViewTraceability" class="created-by">
+        <div class="creator-info">
+          {{ getCreatorName(vessel) }}
+        </div>
+      </td>
+      
+      <!-- COLONNES DE TRAÇABILITÉ MODIFICATION -->
+      <td *ngIf="canViewUpdateTraceability" class="updated-date">
+        <span *ngIf="vessel.updatedAt; else noUpdate">
+          {{ formatDate(vessel.updatedAt) }}
+        </span>
+        <ng-template #noUpdate>
+          <span class="no-update">-</span>
+        </ng-template>
+      </td>
+      <td *ngIf="canViewUpdateTraceability" class="updated-by">
+        <div class="updater-info" *ngIf="vessel.updatedBy; else noUpdater">
+          {{ getUpdaterName(vessel) }}
+        </div>
+        <ng-template #noUpdater>
+          <span class="no-updater">-</span>
+        </ng-template>
+      </td>
+      
+      <td class="actions">
+        <div class="action-buttons">
+          <button 
+            *ngIf="canView"
+            class="btn-action btn-view"
+            (click)="navigateToDetail(vessel.id)"
+            title="Voir les détails">
+            👁️
+          </button>
+          <button 
+            *ngIf="canEdit"
+            class="btn-action btn-edit"
+            (click)="navigateToEdit(vessel.id)"
+            title="Modifier">
+            ✏️
+          </button>
+          <button 
+            *ngIf="canDelete"
+            class="btn-action btn-delete"
+            (click)="confirmDelete(vessel)"
+            title="Supprimer">
+            🗑️
+          </button>
+        </div>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+      <!-- Message si aucun navire -->
+      <div *ngIf="paginatedVessels.length === 0" class="empty-state">
+        <div class="empty-icon">🚢</div>
+        <h3>Aucun navire trouvé</h3>
+        <p *ngIf="searchTerm">
+          Aucun navire ne correspond à votre recherche "{{ searchTerm }}"
+        </p>
+        <p *ngIf="!searchTerm">
+          La base de données des navires est vide.
+        </p>
+        <button 
+          *ngIf="canCreate && !searchTerm"
+          class="btn btn-primary"
+          (click)="navigateToCreate()">
+          Ajouter le premier navire
+        </button>
+      </div>
+    </div>
+
+    <!-- Pagination - EXACTEMENT comme l'image 2 -->
+    <div class="pagination-container" *ngIf="totalPages > 1">
+      <div class="pagination-info">
+        Page {{ currentPage }} sur {{ totalPages }} – {{ filteredVessels.length }} navire(s) au total
+      </div>
+      
+      <div class="pagination-controls">
+        <button 
+          class="btn-pagination"
+          [disabled]="currentPage === 1"
+          (click)="onPageChange(currentPage - 1)">
+          ← Précédent
+        </button>
+        
+        <div class="page-numbers">
+          <button 
+            *ngFor="let page of pageNumbers"
+            class="btn-page"
+            [class.active]="page === currentPage"
+            (click)="onPageChange(page)">
+            {{ page }}
+          </button>
+        </div>
+        
+        <button 
+          class="btn-pagination"
+          [disabled]="currentPage === totalPages"
+          (click)="onPageChange(currentPage + 1)">
+          Suivant →
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,241 @@
+<div class="cargo-type-form-container">
+  <div class="content-wrapper">
+    <!-- Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-info">
+          <h1 class="page-title">
+            <span class="title-icon">🚢</span>
+            {{ formTitle }}
+          </h1>
+          <p class="page-subtitle">
+            {{ isEditMode ? 'Modifiez les informations du type de cargaison' : 'Créez un nouveau type de cargaison pour le système portuaire' }}
+          </p>
+        </div>
+        
+        <!-- Prévisualisation du code sélectionné -->
+        <div class="header-actions" *ngIf="cargoTypeForm.get('code')?.value">
+          <div class="code-preview">
+            <div class="preview-badge">
+              <span class="preview-icon">📦</span>
+              <div class="preview-text">
+                <span class="preview-code">{{ cargoTypeForm.get('code')?.value }}</span>
+                <span class="preview-label">Code personnalisé</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="header-actions" *ngIf="!cargoTypeForm.get('code')?.value">
+          <button class="btn btn-secondary" (click)="onCancel()">
+            <span class="btn-icon">↩️</span>
+            Retour à la liste
+          </button>
+        </div>
+      </div>
+    </div>
+
+   
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading-message">
+      <div class="spinner"></div>
+      <span>Chargement du type de cargaison...</span>
+    </div>
+
+    <!-- Formulaire - Visible seulement si l'utilisateur a la permission de sauvegarder -->
+    <div *ngIf="!loading && canSave" class="form-container">
+      <form [formGroup]="cargoTypeForm" (ngSubmit)="onSubmit()" class="create-form">
+        
+        <!-- Section Code -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <span class="section-icon">🏷️</span>
+            Code du Type
+          </h3>
+          
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="code" class="form-label required">
+                Code de cargaison
+              </label>
+              <input 
+                id="code"
+                type="text"
+                formControlName="code"
+                class="form-input"
+                [class.error]="isFieldInvalid('code')"
+                [disabled]="isEditMode"
+                placeholder="Saisissez le code (ex: CONT, VRAC, RORO...)"
+                maxlength="10"
+                style="text-transform: uppercase;">
+              <div class="field-error" *ngIf="isFieldInvalid('code')">
+                {{ getFieldError('code') }}
+              </div>
+              <div class="field-hint">
+                Code unique pour identifier le type (ex: CONT, VRAC, RO-RO)
+              </div>
+              <div class="field-hint" *ngIf="isEditMode">
+                <span class="info-icon">🔒</span>
+                Le code ne peut pas être modifié après création
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section Informations -->
+        <div class="form-section">
+          <h3 class="section-title">
+            <span class="section-icon">📋</span>
+            Informations Générales
+          </h3>
+          
+          <div class="form-grid">
+            <!-- Désignation -->
+            <div class="form-group">
+              <label for="designation" class="form-label required">
+                Désignation
+              </label>
+              <input 
+                id="designation"
+                type="text"
+                formControlName="designation"
+                class="form-input"
+                [class.error]="isFieldInvalid('designation')"
+                placeholder="Ex: Conteneurs frigorifiques, Véhicules particuliers..."
+                maxlength="100">
+              <div class="field-error" *ngIf="isFieldInvalid('designation')">
+                {{ getFieldError('designation') }}
+              </div>
+              <div class="field-hint">
+                Nom complet du type de cargaison ({{ characterCount.designation }}/100)
+              </div>
+            </div>
+            
+            <!-- Description -->
+            <div class="form-group full-width">
+              <label for="description" class="form-label">
+                Description
+              </label>
+              <textarea 
+                id="description"
+                formControlName="description"
+                class="form-textarea"
+                placeholder="Description détaillée du type de cargaison, ses spécificités, conditions de manutention..."
+                rows="4"
+                maxlength="500"></textarea>
+              <div class="field-hint">
+                Description détaillée (optionnelle) - {{ characterCount.description }}/500
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prévisualisation -->
+        <div class="form-section" *ngIf="cargoTypeForm.get('designation')?.value">
+          <h3 class="section-title">
+            <span class="section-icon">👀</span>
+            Prévisualisation
+          </h3>
+          
+          <div class="preview-card">
+            <div class="preview-header">
+              <div class="preview-badge-large">
+                <span class="badge-icon">📦</span>
+                <span class="badge-code">{{ cargoTypeForm.get('code')?.value || 'CODE' }}</span>
+              </div>
+              <div class="preview-details">
+                <h3 class="preview-designation">{{ cargoTypeForm.get('designation')?.value || 'Désignation' }}</h3>
+                <p class="preview-description" *ngIf="cargoTypeForm.get('description')?.value">
+                  {{ cargoTypeForm.get('description')?.value }}
+                </p>
+                <p class="preview-description no-description" *ngIf="!cargoTypeForm.get('description')?.value">
+                  Aucune description
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions du formulaire -->
+        <div class="form-actions" *ngIf="canSave">
+          <button 
+            type="button"
+            class="btn btn-secondary"
+            (click)="onReset()"
+            [disabled]="saving || !hasUnsavedChanges">
+            <span class="btn-icon">🔄</span>
+            Réinitialiser
+          </button>
+          
+          <button 
+            type="button"
+            class="btn btn-outline"
+            (click)="onCancel()"
+            [disabled]="saving">
+            <span class="btn-icon">❌</span>
+            Annuler
+          </button>
+          
+          <button 
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="!isFormValid || saving">
+            <span class="btn-icon" *ngIf="!saving">💾</span>
+            <span class="spinner" *ngIf="saving"></span>
+            {{ submitButtonText }}
+          </button>
+        </div>
+
+        <!-- Indicateur de modifications non sauvegardées -->
+        <div class="unsaved-changes-indicator" *ngIf="hasUnsavedChanges && !saving && canSave">
+          <span class="indicator-icon">⚠️</span>
+          <span class="indicator-text">Vous avez des modifications non sauvegardées</span>
+        </div>
+      </form>
+    </div>
+
+    <!-- Message d'erreur de permissions -->
+    <div *ngIf="!canSave && !loading" class="permission-error">
+      <div class="error-icon">🔒</div>
+      <h3>Accès Refusé</h3>
+      <p>Vous n'avez pas les permissions nécessaires pour {{ isEditMode ? 'modifier' : 'créer' }} des types de cargaison.</p>
+      <p class="permission-details">Seuls les administrateurs peuvent effectuer cette action.</p>
+      <button class="btn btn-primary" routerLink="/cargo-types">
+        Retour à la liste
+      </button>
+    </div>
+
+    <!-- Note d'aide -->
+    <div class="help-container" *ngIf="!loading">
+      <div class="help-content">
+        <h4 class="help-title">
+          <span class="help-icon">💡</span>
+          Conseils de saisie
+        </h4>
+        
+        <div class="help-items">
+          <div class="help-item">
+            <span class="help-bullet">•</span>
+            <span class="help-text">Le <strong>code de cargaison</strong> doit être unique et sera utilisé pour identifier le type dans le système</span>
+          </div>
+          
+          <div class="help-item">
+            <span class="help-bullet">•</span>
+            <span class="help-text">La <strong>désignation</strong> doit être claire et descriptive pour faciliter l'identification</span>
+          </div>
+          
+          <div class="help-item">
+            <span class="help-bullet">•</span>
+            <span class="help-text">La description permet d'ajouter des informations complémentaires sur les spécificités du type</span>
+          </div>
+          
+          <div class="help-item">
+            <span class="help-bullet">•</span>
+            <span class="help-text">Tous les champs marqués d'un astérisque (*) sont obligatoires</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,255 @@
+<!-- src/app/features/vessels/components/vessel-stats/vessel-stats.component.html -->
+<div class="vessel-stats-container">
+  <!-- En-tête -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <span class="icon">📊</span>
+        Statistiques des Navires
+      </h1>
+      <p class="page-description">
+        Vue d'ensemble et analyses des navires enregistrés
+      </p>
+    </div>
+    
+    <div class="header-actions">
+      <button 
+        class="btn btn-primary" 
+        (click)="refreshStats()"
+        [disabled]="loading">
+        <span class="btn-icon">🔄</span>
+        Actualiser
+      </button>
+    </div>
+  </div>
+
+  <!-- Dernière mise à jour -->
+  <div class="update-info" *ngIf="lastUpdated">
+    <span class="update-icon">🕒</span>
+    Dernière mise à jour : {{ getFormattedTimestamp() }}
+  </div>
+
+  <!-- Messages d'erreur -->
+  <div *ngIf="error" class="alert alert-error">
+    <span class="alert-icon">❌</span>
+    {{ error }}
+    <button class="alert-close" (click)="error = null">×</button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="loading-spinner"></div>
+    <p>Chargement des statistiques...</p>
+  </div>
+
+  <!-- Contenu principal -->
+  <div *ngIf="vesselStats && !loading" class="stats-content">
+    
+    <!-- Métriques principales -->
+    <div class="main-metrics">
+      <div class="metric-card total">
+        <div class="metric-icon">🚢</div>
+        <div class="metric-info">
+          <div class="metric-value">{{ vesselStats.totalVessels }}</div>
+          <div class="metric-label">Navires au total</div>
+        </div>
+      </div>
+
+      <div class="metric-card" *ngFor="let metric of getAdditionalMetrics()">
+        <div class="metric-icon">{{ metric.icon }}</div>
+        <div class="metric-info">
+          <div class="metric-value">{{ metric.value }}</div>
+          <div class="metric-label">{{ metric.label }}</div>
+          <div class="metric-percentage" [style.color]="metric.color">
+            {{ (metric.value / metric.total * 100) | number:'1.0-0' }}%
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grille principale -->
+    <div class="stats-grid">
+      
+      <!-- Répartition par catégorie -->
+      <div class="stats-section">
+        <h3 class="section-title">
+          <span class="section-icon">📊</span>
+          Répartition par catégorie
+        </h3>
+        
+        <div class="chart-container">
+          <div class="pie-chart">
+            <svg viewBox="0 0 100 100" class="chart-svg">
+              <circle
+                *ngFor="let item of categoryChartData; let i = index"
+                cx="50"
+                cy="50"
+                r="45"
+                fill="transparent"
+                [attr.stroke]="item.color"
+                stroke-width="8"
+                [attr.stroke-dasharray]="getStrokeArray(item.percentage)"
+                [attr.stroke-dashoffset]="getStrokeOffset(getCumulativePercentage(i))"
+                transform="rotate(-90 50 50)">
+              </circle>
+              <text x="50" y="50" text-anchor="middle" dy="0.3em" class="chart-center-text">
+                {{ vesselStats.totalVessels }}
+              </text>
+              <text x="50" y="58" text-anchor="middle" dy="0.3em" class="chart-center-label">
+                Navires
+              </text>
+            </svg>
+          </div>
+          
+          <div class="chart-legend">
+            <div 
+              *ngFor="let item of categoryChartData" 
+              class="legend-item">
+              <div class="legend-color" [style.background-color]="item.color"></div>
+              <div class="legend-info">
+                <div class="legend-label">{{ item.label }}</div>
+                <div class="legend-value">
+                  {{ item.value }} ({{ item.percentage | number:'1.0-0' }}%)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tendances -->
+      <div class="stats-section">
+        <h3 class="section-title">
+          <span class="section-icon">📈</span>
+          Tendances d'activité
+        </h3>
+        
+        <div class="trends-list">
+          <div *ngFor="let trend of getTrendData()" class="trend-item">
+            <div class="trend-period">{{ trend.period }}</div>
+            <div class="trend-metrics">
+              <div class="trend-metric">
+                <span class="metric-icon">➕</span>
+                <span class="metric-text">{{ trend.newVessels }} nouveaux</span>
+              </div>
+              <div class="trend-metric">
+                <span class="metric-icon">✏️</span>
+                <span class="metric-text">{{ trend.updatedVessels }} modifiés</span>
+              </div>
+            </div>
+            <div class="trend-indicator" [class]="'trend-' + trend.trend">
+              <span *ngIf="trend.trend === 'up'">📈</span>
+              <span *ngIf="trend.trend === 'down'">📉</span>
+              <span *ngIf="trend.trend === 'stable'">➡️</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top navires par taille -->
+      <div class="stats-section">
+        <h3 class="section-title">
+          <span class="section-icon">🏆</span>
+          Plus grands navires
+        </h3>
+        
+        <div class="top-vessels-list">
+          <div 
+            *ngFor="let vessel of getTopVesselsBySize(); let i = index" 
+            class="vessel-item"
+            [class]="'rank-' + (i + 1)">
+            <div class="vessel-rank">{{ i + 1 }}</div>
+            <div class="vessel-info">
+              <div class="vessel-name">{{ vessel.name }}</div>
+              <div class="vessel-lloyd">{{ vessel.lloydNumber }}</div>
+            </div>
+            <div class="vessel-length">
+              <span class="length-value">{{ vessel.length }}m</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compatibilité portuaire -->
+      <div class="stats-section">
+        <h3 class="section-title">
+          <span class="section-icon">🏗️</span>
+          Compatibilité portuaire
+        </h3>
+        
+        <div class="compatibility-list">
+          <div 
+            *ngFor="let port of getCompatibilityStats()" 
+            class="port-compatibility">
+            <div class="port-header">
+              <div class="port-name">{{ port.name }}</div>
+              <div class="port-draft">{{ port.maxDraft }}m de tirant</div>
+            </div>
+            
+            <div class="compatibility-bar">
+              <div 
+                class="compatibility-fill"
+                [style.width.%]="port.compatibilityRate"
+                [style.background-color]="port.compatibilityRate > 80 ? '#10b981' : port.compatibilityRate > 60 ? '#f59e0b' : '#ef4444'">
+              </div>
+            </div>
+            
+            <div class="compatibility-stats">
+              <span class="compatible-count">{{ port.compatibleVessels }}/{{ port.totalVessels }}</span>
+              <span class="compatibility-percentage">{{ port.compatibilityRate | number:'1.0-0' }}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Informations système -->
+      <div class="stats-section">
+        <h3 class="section-title">
+          <span class="section-icon">ℹ️</span>
+          Informations système
+        </h3>
+        
+        <div class="system-info">
+          <div class="info-item">
+            <span class="info-label">Dernière synchronisation :</span>
+            <span class="info-value">{{ getFormattedTimestamp() }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Mise à jour automatique :</span>
+            <span class="info-value">
+              <span class="status-indicator active"></span>
+              Activée (5 min)
+            </span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Source des données :</span>
+            <span class="info-value">Service Vessel Management</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Format d'export :</span>
+            <span class="info-value">JSON, CSV, PDF</span>
+          </div>
+        </div>
+        
+        <div class="system-actions">
+          <button class="action-btn" disabled>
+            <span class="btn-icon">📊</span>
+            Rapport détaillé
+          </button>
+          <button class="action-btn" disabled>
+            <span class="btn-icon">📄</span>
+            Exporter PDF
+          </button>
+          <button class="action-btn" disabled>
+            <span class="btn-icon">📈</span>
+            Graphiques avancés
+          </button>
+        </div>
+        
+        <p class="actions-note">
+          <em>Fonctionnalités disponibles dans les prochaines versions</em>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

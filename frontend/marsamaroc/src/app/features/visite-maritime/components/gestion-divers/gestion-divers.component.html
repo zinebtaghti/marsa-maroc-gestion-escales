@@ -1,0 +1,575 @@
+<!-- src/app/features/visite-maritime/components/gestion-divers/gestion-divers.component.html -->
+<div class="gestion-divers-container">
+  <div class="content-wrapper">
+    <!-- Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-info">
+          <div class="breadcrumb">
+            <button class="breadcrumb-btn" (click)="goBack()">
+              <span class="breadcrumb-icon"></span>
+              Déclaration
+            </button>
+            <span class="breadcrumb-separator">›</span>
+            <span class="breadcrumb-current">Marchandises Diverses</span>
+          </div>
+          
+          <h1 class="page-title">
+            <span class="title-icon">{{ getTypeVisiteIcon() }}</span>
+            {{ getVisiteTitle() }}
+          </h1>
+          <p class="page-subtitle">{{ getVisiteSubtitle() }}</p>
+        </div>
+        
+        <div class="header-actions">
+          <button class="btn btn-secondary" (click)="goToVisite()">
+            <span class="btn-icon">👁️</span>
+            Voir Visite
+          </button>
+          
+          <button class="btn btn-outline" (click)="goBack()">
+            <span class="btn-icon">←</span>
+            Retour
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-section" *ngIf="isLoading">
+      <div class="spinner"></div>
+      <p>Chargement des marchandises diverses...</p>
+    </div>
+
+    <!-- Messages -->
+    <div class="error-message" *ngIf="errorMessage">
+      <span class="error-icon">❌</span>
+      {{ errorMessage }}
+    </div>
+
+    <div class="success-message" *ngIf="successMessage">
+      <span class="success-icon">✅</span>
+      {{ successMessage }}
+    </div>
+
+    <!-- Contenu principal -->
+    <div class="main-content" *ngIf="!isLoading && visite">
+      
+      <!-- Informations de la visite -->
+      <div class="visite-info-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="card-icon">ℹ️</span>
+            Informations de la visite
+          </h2>
+        </div>
+        
+        <div class="card-content">
+          <div class="info-grid">
+            <div class="info-item">
+              <label class="info-label">Numéro de visite</label>
+              <span class="info-value">{{ visite.numeroVisite }}</span>
+            </div>
+            
+            <div class="info-item">
+              <label class="info-label">Type de visite</label>
+              <span class="info-value">
+                <span class="type-badge" [class]="'type-' + visite.typeVisite.toLowerCase()">
+                  {{ getTypeVisiteIcon() }} {{ getTypeVisiteLabel() }}
+                </span>
+              </span>
+            </div>
+            
+            <div class="info-item">
+              <label class="info-label">Navire</label>
+              <span class="info-value">
+                {{ visite.navire?.nom || 'N/A' }}
+                <small *ngIf="visite.navire?.numeroLloyd">({{ visite.navire?.numeroLloyd }})</small>
+              </span>
+            </div>
+            
+            <div class="info-item">
+              <label class="info-label">Agent Maritime</label>
+              <span class="info-value">
+                {{ visite.agentMaritime?.raisonSociale || 'N/A' }}
+              </span>
+            </div>
+            
+            <div class="info-item">
+              <label class="info-label">ETA</label>
+              <span class="info-value">{{ formatDate(visite.dateEta) }}</span>
+            </div>
+            
+            <div class="info-item full-width">
+              <label class="info-label">Ports</label>
+              <span class="info-value ports-summary">{{ getPortsSummary() }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alerte si pas de connaissements Divers -->
+      <div class="alert alert-warning" *ngIf="!hasConnaissements()">
+        <span class="alert-icon">⚠️</span>
+        <div class="alert-content">
+          <h4>Aucun connaissement de type "Divers"</h4>
+          <p>Vous devez d'abord créer un connaissement de type "Marchandises Diverses" avant de pouvoir ajouter des marchandises.</p>
+          <button class="btn btn-primary" routerLink="/visite-maritime/declaration/{{ visiteMaritimeId }}/connaissement">
+            <span class="btn-icon">➕</span>
+            Créer un connaissement
+          </button>
+        </div>
+      </div>
+
+      <!-- Alertes de sécurité -->
+      <div class="security-alerts" *ngIf="hasDangerousMarchandise() || hasSpecialMarchandise()">
+        <div class="alert alert-danger" *ngIf="hasDangerousMarchandise()">
+          <span class="alert-icon">⚠️</span>
+          <div class="alert-content">
+            <h4>Marchandises dangereuses détectées</h4>
+            <p>{{ getDangerousCount() }} marchandise(s) dangereuse(s) déclarée(s). Vérifiez les conditions de transport.</p>
+          </div>
+        </div>
+        
+        <div class="alert alert-warning" *ngIf="hasSpecialMarchandise()">
+          <span class="alert-icon">⭐</span>
+          <div class="alert-content">
+            <h4>Marchandises spéciales détectées</h4>
+            <p>{{ getSpecialCount() }} marchandise(s) spéciale(s) déclarée(s). Traitement particulier requis.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section des marchandises diverses -->
+      <div class="divers-section" *ngIf="hasConnaissements()">
+        <div class="section-header">
+          <h2 class="section-title">
+            <span class="section-icon">📦</span>
+            Marchandises Diverses ({{ divers.length }})
+          </h2>
+          <div class="section-actions">
+            <button 
+              class="btn btn-primary" 
+              (click)="startCreating()" 
+              *ngIf="canEdit() && !isCreating"
+            >
+              <span class="btn-icon">➕</span>
+              Ajouter marchandise
+            </button>
+          </div>
+        </div>
+
+        <!-- Statistiques rapides -->
+        <div class="stats-row" *ngIf="divers.length > 0">
+          <div class="stat-item">
+            <div class="stat-icon">📦</div>
+            <div class="stat-content">
+              <div class="stat-number">{{ divers.length }}</div>
+              <div class="stat-label">Marchandises</div>
+            </div>
+          </div>
+          
+          <div class="stat-item" *ngIf="getTotalPoids() > 0">
+            <div class="stat-icon">⚖️</div>
+            <div class="stat-content">
+              <div class="stat-number">{{ getTotalPoids().toFixed(1) }}</div>
+              <div class="stat-label">kg total</div>
+            </div>
+          </div>
+          
+          <div class="stat-item" *ngIf="getTotalVolume() > 0">
+            <div class="stat-icon">📏</div>
+            <div class="stat-content">
+              <div class="stat-number">{{ getTotalVolume().toFixed(2) }}</div>
+              <div class="stat-label">m³ total</div>
+            </div>
+          </div>
+          
+          <div class="stat-item" *ngIf="getCodesUtilises().length > 0">
+            <div class="stat-icon">🏷️</div>
+            <div class="stat-content">
+              <div class="stat-number">{{ getCodesUtilises().length }}</div>
+              <div class="stat-label">Codes différents</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Répartition par nature -->
+        <div class="nature-distribution" *ngIf="divers.length > 0">
+          <div class="distribution-header">
+            <h3>Répartition par nature</h3>
+          </div>
+          <div class="distribution-items">
+            <div 
+              *ngFor="let nature of getNaturesUtilisees()"
+              class="distribution-item"
+              [style.border-left-color]="getNatureMarchandiseColor(nature)"
+            >
+              <span class="nature-icon">{{ getNatureMarchandiseIcon(nature) }}</span>
+              <span class="nature-label">{{ getNatureMarchandiseLabel(nature) }}</span>
+              <span class="nature-count">{{ getCountByNature(nature) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- État vide -->
+        <div class="empty-state" *ngIf="divers.length === 0 && !isCreating">
+          <span class="empty-icon">📦</span>
+          <h3>Aucune marchandise diverse</h3>
+          <p>Aucune marchandise diverse n'a été déclarée pour cette visite.</p>
+          <p><strong>Connaissement disponible :</strong> Vous pouvez maintenant ajouter des marchandises.</p>
+          <button class="btn btn-primary" (click)="startCreating()" *ngIf="canEdit()">
+            <span class="btn-icon">➕</span>
+            Ajouter la première marchandise
+          </button>
+        </div>
+
+        <!-- Formulaire de création/modification -->
+        <div class="form-container" *ngIf="isCreating">
+          <div class="form-header">
+            <h3 class="form-title">
+              <span class="form-icon">{{ isEditing ? '✏️' : '➕' }}</span>
+              {{ formTitle }}
+            </h3>
+            <button class="form-close-btn" (click)="cancelForm()">
+              <span class="close-icon">✕</span>
+            </button>
+          </div>
+          
+          <form [formGroup]="diversForm" (ngSubmit)="onSubmit()" class="creation-form">
+            
+            <!-- Section 1: Informations de base -->
+            <div class="form-section">
+              <h4 class="subsection-title">
+                <span class="subsection-icon">📋</span>
+                Informations de la marchandise
+              </h4>
+              
+              <!-- Connaissement -->
+              <div class="form-group">
+                <label for="connaissementId" class="form-label">
+                  Connaissement *
+                </label>
+                <select
+                  id="connaissementId"
+                  formControlName="connaissementId"
+                  class="form-select"
+                  [class.error]="isFieldInvalid('connaissementId')"
+                >
+                  <option value="">Sélectionnez un connaissement</option>
+                  <option 
+                    *ngFor="let connaissement of filterConnaissements(); trackBy: trackByConnaissement"
+                    [value]="connaissement.id"
+                  >
+                    {{ getConnaissementLabel(connaissement) }}
+                  </option>
+                </select>
+                <div class="field-error" *ngIf="isFieldInvalid('connaissementId')">
+                  {{ getFieldError('connaissementId') }}
+                </div>
+                <div class="field-help">
+                  Sélectionnez le connaissement de type "Divers" auquel rattacher cette marchandise.
+                </div>
+              </div>
+              
+              <!-- Code marchandise -->
+              <div class="form-group">
+                <label for="codeMarchandise" class="form-label">
+                  Code marchandise *
+                </label>
+                <div class="input-group">
+                  <input
+                    id="codeMarchandise"
+                    type="text"
+                    formControlName="codeMarchandise"
+                    class="form-input"
+                    [class.error]="isFieldInvalid('codeMarchandise')"
+                    placeholder="Ex: {{ getExampleCode() }}"
+                    maxlength="50"
+                  />
+                  <button 
+                    type="button" 
+                    class="input-button"
+                    (click)="generateSuggestedCode()"
+                    title="Générer un code suggéré"
+                  >
+                    <span class="button-icon">🎲</span>
+                  </button>
+                </div>
+                <div class="autocomplete-dropdown" *ngIf="filteredCodes$ | async as codes">
+                  <div 
+                    class="autocomplete-item"
+                    *ngFor="let code of codes"
+                    (click)="onCodeMarchandiseSelected(code)"
+                  >
+                    <div class="item-main">{{ code }}</div>
+                  </div>
+                  
+                  <div class="no-results" *ngIf="codes.length === 0 && codeMarchandiseControl?.value?.length >= 2">
+                    Aucun code trouvé
+                  </div>
+                </div>
+                <div class="field-error" *ngIf="isFieldInvalid('codeMarchandise')">
+                  {{ getFieldError('codeMarchandise') }}
+                </div>
+                <div class="field-help">
+                  {{ getCodeHelp() }}
+                </div>
+                
+                <!-- Suggestions de codes -->
+                <div class="suggestions" *ngIf="getSuggestedCodes().length > 0 && !codeMarchandiseControl?.value">
+                  <label class="suggestions-label">Codes fréquents :</label>
+                  <div class="suggestions-list">
+                    <button 
+                      *ngFor="let code of getSuggestedCodes()"
+                      type="button"
+                      class="suggestion-btn"
+                      (click)="onCodeMarchandiseSelected(code)"
+                    >
+                      {{ code }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2: Nature de la marchandise -->
+            <div class="form-section">
+              <h4 class="subsection-title">
+                <span class="subsection-icon">🌱</span>
+                Nature de la marchandise
+              </h4>
+              
+              <div class="nature-selection">
+                <div class="nature-grid">
+                  <div 
+                    *ngFor="let nature of naturesMarchandise"
+                    class="nature-card"
+                    [class.selected]="natureMarchandiseControl?.value === nature.value"
+                    [class.error]="isFieldInvalid('natureMarchandise')"
+                    [style.border-color]="nature.color"
+                    (click)="onNatureMarchandiseChange(nature.value)"
+                  >
+                    <div class="nature-icon" [style.color]="nature.color">{{ nature.icon }}</div>
+                    <div class="nature-content">
+                      <h5 class="nature-label" [style.color]="nature.color">{{ nature.label }}</h5>
+                      <p class="nature-description">{{ nature.description }}</p>
+                    </div>
+                    <div class="nature-indicator" *ngIf="natureMarchandiseControl?.value === nature.value">
+                      <span class="indicator-icon">✓</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="field-error" *ngIf="isFieldInvalid('natureMarchandise')">
+                  {{ getFieldError('natureMarchandise') }}
+                </div>
+                <div class="field-help">
+                  {{ getNatureHelp() }}
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 3: Poids et volume -->
+            <div class="form-section">
+              <h4 class="subsection-title">
+                <span class="subsection-icon">⚖️</span>
+                Poids et volume
+              </h4>
+              
+              <div class="form-grid">
+                <!-- Poids -->
+                <div class="form-group">
+                  <label for="poids" class="form-label">
+                    Poids (kg)
+                  </label>
+                  <input
+                    id="poids"
+                    type="number"
+                    formControlName="poids"
+                    class="form-input"
+                    [class.error]="isFieldInvalid('poids')"
+                    placeholder="Ex: 1500"
+                    min="0"
+                    step="0.1"
+                  />
+                  <div class="field-error" *ngIf="isFieldInvalid('poids')">
+                    {{ getFieldError('poids') }}
+                  </div>
+                  <div class="field-help">
+                    Poids de la marchandise en kilogrammes.
+                  </div>
+                </div>
+                
+                <!-- Volume -->
+                <div class="form-group">
+                  <label for="volume" class="form-label">
+                    Volume (m³)
+                  </label>
+                  <input
+                    id="volume"
+                    type="number"
+                    formControlName="volume"
+                    class="form-input"
+                    [class.error]="isFieldInvalid('volume')"
+                    placeholder="Ex: 10.5"
+                    min="0"
+                    step="0.01"
+                  />
+                  <div class="field-error" *ngIf="isFieldInvalid('volume')">
+                    {{ getFieldError('volume') }}
+                  </div>
+                  <div class="field-help">
+                    Volume de la marchandise en mètres cubes.
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Aide sur les poids et volumes -->
+              <div class="weight-help">
+                <span class="help-icon">ℹ️</span>
+                <span class="help-text">{{ getPoidsVolumeHelp() }}</span>
+              </div>
+            </div>
+
+            <!-- Validation globale -->
+            <div class="form-validation" *ngIf="!isFormValid && (diversForm.touched || isSaving)">
+              <div class="validation-message">
+                <span class="validation-icon">❗</span>
+                <span class="validation-text">{{ getFormValidationMessage() }}</span>
+              </div>
+            </div>
+
+            <!-- Actions du formulaire -->
+            <div class="form-actions">
+              <button 
+                type="button" 
+                class="btn btn-secondary"
+                (click)="cancelForm()"
+                [disabled]="isSaving"
+              >
+                <span class="btn-icon">✕</span>
+                Annuler
+              </button>
+              
+              <button 
+                type="submit" 
+                class="btn btn-primary"
+                [disabled]="!canSubmit"
+              >
+                <span class="btn-icon" *ngIf="!isSaving">{{ isEditing ? '✏️' : '✅' }}</span>
+                <span class="spinner" *ngIf="isSaving"></span>
+                {{ submitButtonText }}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Liste des marchandises diverses -->
+        <div class="divers-list" *ngIf="divers.length > 0">
+          <div 
+            class="divers-card"
+            *ngFor="let item of divers; trackBy: trackByDivers"
+          >
+            <div class="card-header">
+              <div class="header-info">
+                <div class="marchandise-container">
+                  <h4 class="divers-code">{{ item.codeMarchandise }}</h4>
+                  <span class="divers-nature" [class]="getNatureBadgeClass(item.natureMarchandise)">
+                    {{ getNatureMarchandiseIcon(item.natureMarchandise) }}
+                    {{ getNatureMarchandiseLabel(item.natureMarchandise) }}
+                  </span>
+                </div>
+              </div>
+              <div class="header-actions" *ngIf="canEdit()">
+                <button class="action-btn edit-btn" (click)="editDivers(item)" title="Modifier">
+                  <span class="action-icon">✏️</span>
+                </button>
+                <button class="action-btn delete-btn" (click)="deleteDivers(item)" title="Supprimer">
+                  <span class="action-icon">🗑️</span>
+                </button>
+              </div>
+            </div>
+            
+            <div class="card-content">
+              <div class="divers-details">
+                <div class="detail-row">
+                  <div class="detail-item" *ngIf="item.poids">
+                    <label>Poids</label>
+                    <span class="poids">{{ formatPoids(item.poids) }}</span>
+                  </div>
+                  <div class="detail-item" *ngIf="item.volume">
+                    <label>Volume</label>
+                    <span class="volume">{{ formatVolume(item.volume) }}</span>
+                  </div>
+                </div>
+                
+                <div class="detail-row">
+                  <div class="detail-item">
+                    <label>Nature</label>
+                    <span class="nature-detail">
+                      {{ getNatureMarchandiseIcon(item.natureMarchandise) }}
+                      {{ getNatureMarchandiseLabel(item.natureMarchandise) }}
+                    </span>
+                  </div>
+                  <div class="detail-item">
+                    <label>Connaissement</label>
+                    <span class="connaissement-ref">
+                      {{ getConnaissementNumero(item.connaissementId) }}
+                    </span>
+                  </div>
+                </div>
+                
+                <div class="detail-row">
+                  <div class="detail-item">
+                    <label>Créé le</label>
+                    <span class="date-creation">{{ formatDate(item.createdAt) }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Informations d'aide -->
+      <div class="help-container" *ngIf="!isCreating && hasConnaissements()">
+        <div class="help-card">
+          <div class="help-header">
+            <h3 class="help-title">
+              <span class="help-icon">ℹ️</span>
+              À propos des marchandises diverses
+            </h3>
+          </div>
+          
+          <div class="help-content">
+            <div class="help-section">
+              <h4>Qu'est-ce qu'une marchandise diverse ?</h4>
+              <p>
+                Les marchandises diverses incluent tous les types de cargo qui ne sont pas des conteneurs 
+                ou des véhicules RoRo : colis, palettes, produits en vrac, etc.
+              </p>
+            </div>
+            
+            <div class="help-section">
+              <h4>Nature des marchandises :</h4>
+              <p>
+                <strong>✅ Normal :</strong> Marchandises sans restriction particulière<br>
+                <strong>⚠️ Dangereux :</strong> Matières nécessitant des précautions spéciales<br>
+                <strong>⭐ Spécial :</strong> Marchandises avec traitement particulier
+              </p>
+            </div>
+            
+            <div class="help-section">
+              <h4>Codes marchandise :</h4>
+              <p>
+                Utilisez des codes descriptifs pour identifier vos marchandises. 
+                Le système propose des suggestions basées sur vos déclarations précédentes.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

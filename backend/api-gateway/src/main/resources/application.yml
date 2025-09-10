@@ -1,0 +1,152 @@
+server:
+  port: 8079
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        # Route pour Auth Service
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/auth/**
+          filters:
+            - StripPrefix=1
+
+        # Route pour Profile Service
+        - id: profile-service
+          uri: lb://profile-service
+          predicates:
+            - Path=/profile/**
+          filters:
+            - StripPrefix=1
+
+        # Route pour Marchandise Service
+        - id: marchandise-service
+          uri: lb://marchandise-service
+          predicates:
+            - Path=/marchandises/**
+          filters:
+            - StripPrefix=1
+
+        # Route API détaillée pour Marchandise Service
+        - id: marchandise-service-api
+          uri: lb://marchandise-service
+          predicates:
+            - Path=/api/cargo-types/**
+
+        # Route pour Port Service
+        - id: port-service
+          uri: lb://port-service
+          predicates:
+            - Path=/ports/**
+          filters:
+            - StripPrefix=1
+
+        # Routes détaillées pour Port Service
+        - id: port-service-api
+          uri: lb://port-service
+          predicates:
+            - Path=/api/ports/**
+
+        - id: port-service-quais
+          uri: lb://port-service
+          predicates:
+            - Path=/api/quais/**
+
+        - id: port-service-parcs
+          uri: lb://port-service
+          predicates:
+            - Path=/api/parcs/**
+
+        # Route pour Terminal Service (NOUVEAU)
+        - id: terminal-service
+          uri: lb://terminal-service
+          predicates:
+            - Path=/terminals/**
+          filters:
+            - StripPrefix=1
+
+        # Route API détaillée pour Terminal Service
+        - id: terminal-service-api
+          uri: lb://terminal-service
+          predicates:
+            - Path=/api/terminals/**
+
+        # Route pour Vessel Service
+        - id: vessel-service
+          uri: lb://vessel-service
+          predicates:
+            - Path=/vessels/**
+          filters:
+            - StripPrefix=1
+
+        # Route pour Escale Service
+        - id: escale-service
+          uri: lb://escale-service
+          predicates:
+            - Path=/escales/**
+          filters:
+            - StripPrefix=1
+
+      # Configuration du service discovery
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+
+      # Configuration CORS globale
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+
+# Configuration Eureka
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    fetch-registry: true
+    register-with-eureka: true
+  instance:
+    prefer-ip-address: true
+    hostname: localhost
+
+# Configuration Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,gateway
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      enabled: true
+
+# Configuration des logs
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.web: DEBUG
+    reactor.netty: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# Informations de l'application
+info:
+  app:
+    name: API Gateway
+    description: Gateway pour les microservices Marsa Maroc
+    version: 1.0.0
+    services:
+      - auth-service (port 8081)
+      - port-service (port 8082)
+      - vessel-service (port 8083)
+      - terminal-service (port 8084)
+      - marchandise-service (port 8085)
+      - escale-service (port 8086)

@@ -1,0 +1,198 @@
+<div class="register-container">
+  <div class="register-card">
+    <div class="register-header">
+      <h1>Create Account</h1>
+      <p>Join the Marsa Maroc platform</p>
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="firstName">First Name *</label>
+          <input
+            type="text"
+            id="firstName"
+            formControlName="firstName"
+            class="form-control"
+            [class.error]="firstName?.invalid && firstName?.touched"
+            placeholder="Enter your first name"
+          >
+          <div class="error-message" *ngIf="firstName?.invalid && firstName?.touched">
+            <span *ngIf="firstName?.errors?.['required']">First name is required</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="lastName">Last Name *</label>
+          <input
+            type="text"
+            id="lastName"
+            formControlName="lastName"
+            class="form-control"
+            [class.error]="lastName?.invalid && lastName?.touched"
+            placeholder="Enter your last name"
+          >
+          <div class="error-message" *ngIf="lastName?.invalid && lastName?.touched">
+            <span *ngIf="lastName?.errors?.['required']">Last name is required</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="username">Username *</label>
+        <input
+          type="text"
+          id="username"
+          formControlName="username"
+          class="form-control"
+          [class.error]="username?.invalid && username?.touched"
+          placeholder="Enter a username"
+          (blur)="checkUsernameAvailability()"
+        >
+        <div class="error-message" *ngIf="username?.invalid && username?.touched">
+          <span *ngIf="username?.errors?.['required']">Username is required</span>
+          <span *ngIf="username?.errors?.['minlength']">Username must be at least 3 characters</span>
+          <span *ngIf="username?.errors?.['unavailable']">This username is not available</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <input
+          type="email"
+          id="email"
+          formControlName="email"
+          class="form-control"
+          [class.error]="email?.invalid && email?.touched"
+          placeholder="example@email.com"
+          (blur)="checkEmailAvailability()"
+        >
+        <div class="error-message" *ngIf="email?.invalid && email?.touched">
+          <span *ngIf="email?.errors?.['required']">Email is required</span>
+          <span *ngIf="email?.errors?.['email']">Invalid email format</span>
+          <span *ngIf="email?.errors?.['unavailable']">This email is already in use</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="phoneNumber">Phone Number *</label>
+        <input
+          type="tel"
+          id="phoneNumber"
+          formControlName="phoneNumber"
+          class="form-control"
+          [class.error]="phoneNumber?.invalid && phoneNumber?.touched"
+          placeholder="Ex: +212 6 12 34 56 78"
+        >
+        <div class="error-message" *ngIf="phoneNumber?.invalid && phoneNumber?.touched">
+          <span *ngIf="phoneNumber?.errors?.['required']">Phone number is required</span>
+          <span *ngIf="phoneNumber?.errors?.['pattern']">Invalid phone format</span>
+        </div>
+      </div>
+
+      <!-- ⬅️ ADD REQUIRED TERMINAL SELECTION FIELD -->
+      <div class="form-group">
+        <label for="assignedTerminalId">Assigned Terminal *</label>
+        <select
+          id="assignedTerminalId"
+          formControlName="assignedTerminalId"
+          class="form-control select-control"
+          [class.error]="assignedTerminalId?.invalid && assignedTerminalId?.touched"
+        >
+          <option value="">-- Select a Terminal * --</option>
+          <option *ngFor="let terminal of terminals" [value]="terminal.id">
+            {{ terminal.code }} - {{ terminal.designation }} 
+            <span class="port-info">({{ terminal.portCode }} - {{ terminal.portDesignation }})</span>
+          </option>
+        </select>
+        <div class="loading-message" *ngIf="loadingTerminals">
+          <span>Loading terminals...</span>
+        </div>
+        <div class="info-message" *ngIf="!loadingTerminals && terminals.length === 0">
+          <span>No terminals available at the moment</span>
+        </div>
+        <div class="error-message" *ngIf="assignedTerminalId?.invalid && assignedTerminalId?.touched">
+          <span *ngIf="assignedTerminalId?.errors?.['required']">Terminal selection is required</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="password">Password *</label>
+          <input
+            type="password"
+            id="password"
+            formControlName="password"
+            class="form-control"
+            [class.error]="password?.invalid && password?.touched"
+            placeholder="••••••"
+          >
+          <div class="error-message" *ngIf="password?.invalid && password?.touched">
+            <span *ngIf="password?.errors?.['required']">Password is required</span>
+            <span *ngIf="password?.errors?.['minlength']">Password must be at least 6 characters</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password *</label>
+          <input
+            type="password"
+            id="confirmPassword"
+            formControlName="confirmPassword"
+            class="form-control"
+            [class.error]="confirmPassword?.invalid && confirmPassword?.touched"
+            placeholder="••••••"
+          >
+          <div class="error-message" *ngIf="confirmPassword?.invalid && confirmPassword?.touched">
+            <span *ngIf="confirmPassword?.errors?.['required']">Confirmation is required</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="error-message form-error" *ngIf="registerForm.errors?.['passwordMismatch'] && confirmPassword?.touched">
+        Passwords do not match
+      </div>
+
+      <div class="success-message" *ngIf="success">
+        {{ success }}
+      </div>
+
+      <div class="error-message form-error" *ngIf="error">
+        {{ error }}
+      </div>
+
+      <div class="info-note">
+        <p>By creating an account, you will automatically get the <strong>Operator</strong> role. 
+        To obtain administrative privileges, contact your system administrator.</p>
+        <p class="terminal-requirement">
+          <strong>Important:</strong> You must select a terminal to complete your registration. 
+          This terminal will be assigned to your account and determine your work location.
+        </p>
+      </div>
+
+      <button 
+        type="submit" 
+        class="register-button"
+        [disabled]="loading || registerForm.invalid"
+      >
+        <span *ngIf="loading" class="loading-spinner"></span>
+        <span *ngIf="!loading">Create my account</span>
+        <span *ngIf="loading">Creating account...</span>
+      </button>
+
+      <div class="terms-section">
+        <p>By clicking on 'Create my account', you agree to our 
+          <a href="#">Terms of Service</a> and 
+          <a href="#">Privacy Policy</a>
+        </p>
+      </div>
+
+      <div class="login-section">
+        <p>Already have an account?</p>
+        <button type="button" (click)="onBackToLogin()" class="login-link">
+          Sign in now
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

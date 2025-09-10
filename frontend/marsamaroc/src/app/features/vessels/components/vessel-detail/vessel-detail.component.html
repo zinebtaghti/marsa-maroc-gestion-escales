@@ -1,0 +1,165 @@
+<div class="vessel-detail-container">
+  <div class="content-wrapper">
+    <!-- Navigation et actions -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-info">
+          <div class="breadcrumb">
+            <a routerLink="/vessels" class="breadcrumb-link">Navires</a>
+            <span class="breadcrumb-separator">›</span>
+            <span class="breadcrumb-current">Détails</span>
+          </div>
+        </div>
+        
+        <div class="header-actions">
+          <button class="btn btn-secondary" (click)="navigateToList()">
+            <span class="btn-icon">◄</span>
+            Retour à la liste
+          </button>
+          
+          <button 
+            *ngIf="canEdit"
+            class="btn btn-primary" 
+            (click)="navigateToEdit()"
+            [disabled]="loading">
+            <span class="btn-icon">✏️</span>
+            Modifier
+          </button>
+          
+          <button 
+            *ngIf="canDelete"
+            class="btn btn-danger" 
+            (click)="confirmDelete()"
+            [disabled]="loading">
+            <span class="btn-icon">🗑️</span>
+            Supprimer
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages d'erreur -->
+    <div *ngIf="error" class="error-message">
+      <span class="alert-icon"></span>
+      {{ error }}
+      <button class="alert-close" (click)="error = null">×</button>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading-section">
+      <div class="spinner"></div>
+      <p>Chargement des détails du navire...</p>
+    </div>
+
+    <!-- Contenu principal -->
+    <div *ngIf="vessel && !loading" class="detail-content">
+      
+      <!-- Carte d'identité du navire -->
+      <div class="vessel-card">
+        <div class="vessel-header">
+          <div class="vessel-identity">
+            <h1 class="vessel-name">{{ vessel.name }}</h1>
+            <div class="vessel-lloyd">
+              <span class="lloyd-label">Numéro LLOYD:</span>
+              <span class="lloyd-value">{{ vessel.lloydNumber }}</span>
+            </div>
+            <div class="vessel-category">
+              <span class="category-badge" [class]="getSizeCategoryClass()">
+                {{ getSizeCategory() }}
+              </span>
+            </div>
+          </div>
+          
+          <div class="vessel-icon">
+            
+          </div>
+        </div>
+      </div>
+
+      <!-- Grille des sections d'informations -->
+      <div class="info-grid">
+        
+        <!-- Dimensions physiques -->
+        <div class="info-section">
+          <h3 class="section-title">
+            <span class="section-icon"></span>
+            Dimensions physiques
+          </h3>
+          <div class="info-items">
+            <div class="info-item">
+              <label>Longueur</label>
+              <div class="value-with-unit">
+                <span class="value">{{ vessel.length }}</span>
+                <span class="unit">mètres</span>
+              </div>
+            </div>
+            <div class="info-item">
+              <label>Largeur</label>
+              <div class="value-with-unit">
+                <span class="value">{{ vessel.width }}</span>
+                <span class="unit">mètres</span>
+              </div>
+            </div>
+            <div class="info-item">
+              <label>Tirant d'eau maximal</label>
+              <div class="value-with-unit">
+                <span class="value">{{ vessel.maxDraft }}</span>
+                <span class="unit">mètres</span>
+              </div>
+            </div>
+            <div class="info-item">
+              <label>Surface de pont</label>
+              <div class="value-with-unit">
+                <span class="value">{{ calculateSurface() | number:'1.2-2' }}</span>
+                <span class="unit">m²</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Spécifications techniques -->
+        <div class="info-section">
+          <h3 class="section-title">
+            <span class="section-icon"></span>
+            Spécifications techniques
+          </h3>
+          <div class="info-items">
+            <div class="info-item" *ngFor="let spec of getTechnicalSpecs()">
+              <label>{{ spec.label }}</label>
+              <div class="value-with-unit">
+                <span class="value">{{ spec.value }}</span>
+                <span class="unit" *ngIf="spec.unit">{{ spec.unit }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Informations de traçabilité -->
+        <div class="info-section">
+          <h3 class="section-title">
+            <span class="section-icon"></span>
+            Informations de traçabilité
+          </h3>
+          <div class="info-items">
+            <div class="info-item">
+              <label>Créé par</label>
+              <span class="value">{{ vessel.createdBy }}</span>
+            </div>
+            <div class="info-item">
+              <label>Date de création</label>
+              <span class="value">{{ formatDate(vessel.createdAt) }}</span>
+            </div>
+            <div class="info-item" *ngIf="vessel.updatedBy">
+              <label>Modifié par</label>
+              <span class="value">{{ vessel.updatedBy }}</span>
+            </div>
+            <div class="info-item" *ngIf="vessel.updatedAt">
+              <label>Dernière modification</label>
+              <span class="value">{{ formatDate(vessel.updatedAt) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

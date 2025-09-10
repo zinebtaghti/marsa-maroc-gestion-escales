@@ -1,0 +1,317 @@
+/* Reset and base styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  min-height: 100vh;
+}
+
+.register-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.5) 100%), 
+              url('/assets/background.jpg') center/cover no-repeat;
+  position: relative;
+  padding: 40px 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.register-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(15px);
+  border-radius: 8px;
+  padding: 60px 50px;
+  width: 100%;
+  max-width: 650px;
+  position: relative;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.register-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.register-header h1 {
+  color: #2c3e50;
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+}
+
+.register-header p {
+  color: #5a6c7d;
+  font-size: 16px;
+  margin: 0;
+  font-weight: 400;
+}
+
+.register-form {
+  width: 100%;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-bottom: 20px;
+}
+
+.form-group {
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: #2c3e50;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.form-control {
+  width: 100%;
+  padding: 16px 0;
+  border: none;
+  border-bottom: 2px solid #e8ecf0;
+  background: transparent;
+  font-size: 16px;
+  color: #2c3e50;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+.form-control:focus {
+  outline: none;
+  border-bottom-color: #667eea;
+  background: transparent;
+}
+
+.form-control::placeholder {
+  color: #a0aec0;
+  font-style: normal;
+}
+
+.form-control.error {
+  border-bottom-color: #e74c3c;
+}
+
+.error-message {
+  color: #e74c3c;
+  font-size: 13px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.error-message::before {
+  content: '⚠️';
+  font-size: 12px;
+}
+
+.error-message.form-error {
+  background: none;
+  color: #e74c3c;
+  padding: 0;
+  border: none;
+  margin-bottom: 1rem;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.success-message {
+  background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+  color: #155724;
+  padding: 15px 20px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  text-align: center;
+  border: 1px solid #c3e6cb;
+  font-weight: 500;
+}
+
+.info-note {
+  background: rgba(102, 126, 234, 0.1);
+  border: 1px solid rgba(102, 126, 234, 0.2);
+  border-radius: 4px;
+  padding: 20px;
+  margin-bottom: 25px;
+  border-left: 4px solid #667eea;
+}
+
+.info-note p {
+  margin: 0;
+  color: #2c5282;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.info-note strong {
+  color: #667eea;
+  font-weight: 700;
+}
+
+.register-button {
+  width: 100%;
+  background: #2c5282;
+  color: white;
+  border: none;
+  padding: 16px;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: none;
+  letter-spacing: normal;
+  margin-bottom: 1rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.register-button:hover:not(:disabled) {
+  background: #2c5282;
+  transform: translateY(-2px);
+}
+
+.register-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.loading-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  border-top-color: transparent;
+  animation: spin 1s ease-in-out infinite;
+  margin-right: 8px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.terms-section {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.terms-section p {
+  color: #5a6c7d;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.terms-section a {
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.terms-section a:hover {
+  text-decoration: underline;
+}
+
+.login-section {
+  text-align: center;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+}
+
+.login-section p {
+  margin-bottom: 1rem;
+  color: #5a6c7d;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.login-link {
+  background: none;
+  border: none;
+  color: #667eea;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.3s ease;
+  box-shadow: none;
+}
+
+.login-link:hover {
+  color: #764ba2;
+  transform: none;
+  box-shadow: none;
+  text-decoration: underline;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .register-container {
+    padding: 20px 15px;
+  }
+  
+  .register-card {
+    padding: 40px 30px;
+    max-width: 100%;
+  }
+  
+  .register-header h1 {
+    font-size: 2rem;
+  }
+  
+  .register-header p {
+    font-size: 14px;
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .register-container {
+    padding: 15px 10px;
+  }
+  
+  .register-card {
+    padding: 30px 20px;
+  }
+  
+  .register-header h1 {
+    font-size: 1.8rem;
+  }
+  
+  .form-control {
+    padding: 12px 0;
+  }
+  
+  .register-button {
+    padding: 14px;
+    font-size: 14px;
+  }
+}

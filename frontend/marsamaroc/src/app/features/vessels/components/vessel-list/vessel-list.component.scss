@@ -1,0 +1,774 @@
+// src/app/features/vessels/components/vessel-list/vessel-list.component.scss
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.vessel-list-container {
+  // Background EXACT comme l'image - BLEU FONCÉ en haut, bleu ciel en bas
+  background: 
+    linear-gradient(to bottom, 
+      #2C5282 0%, 
+      #2C5282 50%, 
+      #7BB3F0 50%, 
+      #7BB3F0 100%
+    );
+  min-height: 100vh;
+  padding: 40px;
+  margin: 0;
+  position: relative;
+
+  // Motifs de vagues - EXACTEMENT comme votre image
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M30 30c0-11.046-8.954-20-20-20s-20 8.954-20 20 8.954 20 20 20 20-8.954 20-20zm0 0c0 11.046 8.954 20 20 20s20-8.954 20-20-8.954-20-20-20-20 8.954-20 20z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M20 20c0-5.5-4.5-10-10-10s-10 4.5-10 10 4.5 10 10 10 10-4.5 10-10zm10 0c0 5.5 4.5 10 10 10s10-4.5 10-10-4.5-10-10-10-10 4.5-10 10z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 120px 120px, 80px 80px;
+    background-position: 0 0, 40px 40px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  // Effet de vagues subtiles
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.02) 2px, transparent 2px),
+      radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.015) 3px, transparent 3px),
+      radial-gradient(circle at 40% 60%, rgba(255, 255, 255, 0.01) 1px, transparent 1px);
+    background-size: 100px 100px, 150px 150px, 80px 80px;
+    pointer-events: none;
+    z-index: 2;
+  }
+}
+
+// Card principale - COULEUR BLEU CIEL comme l'image (pas blanc!)
+.main-card {
+  background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 
+    0 20px 40px rgba(0, 0, 0, 0.15),
+    0 10px 20px rgba(44, 82, 130, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  position: relative;
+  z-index: 10;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+// Header - COULEUR BLEU CIEL comme l'image
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 40px 48px 32px 48px;
+  background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+  backdrop-filter: blur(20px);
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+
+   .ship-icon {
+  width: 72px;
+  height: 72px;
+  background: linear-gradient(135deg, #4A90C2 0%, #3182CE 100%);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 36px;
+  box-shadow: 
+    0 8px 20px rgba(74, 144, 194, 0.3),
+    0 4px 8px rgba(49, 130, 206, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+
+  .ship-image {
+    width: 48px; /* Ajustez pour que l'image remplisse bien le cadre */
+    height: 48px;
+    object-fit: contain; /* Assure que l'image s'adapte sans déformation */
+  }
+}
+
+    .header-text {
+      .page-title {
+        font-size: 42px;
+        font-weight: 800;
+        color: #1A202C;
+        margin: 0 0 8px 0;
+        letter-spacing: -1px;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+
+      .page-description {
+        font-size: 18px;
+        color: #4A5568;
+        margin: 0;
+        font-weight: 500;
+      }
+    }
+  }
+
+  .header-actions {
+    .btn-primary {
+      background: linear-gradient(135deg, #4A90C2 0%, #3182CE 100%);
+      color: white;
+      border: none;
+      padding: 16px 32px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 
+        0 8px 20px rgba(74, 144, 194, 0.3),
+        0 4px 8px rgba(49, 130, 206, 0.2);
+      text-transform: none;
+      letter-spacing: 0.5px;
+
+      &:hover {
+        background: linear-gradient(135deg, #3182CE 0%, #2C5282 100%);
+        transform: translateY(-3px);
+        box-shadow: 
+          0 12px 28px rgba(74, 144, 194, 0.4),
+          0 6px 12px rgba(49, 130, 206, 0.3);
+      }
+    }
+  }
+}
+
+// Section de recherche - COULEUR BLEU CIEL comme l'image
+.search-section {
+  padding: 0 48px 40px 48px;
+  background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+  backdrop-filter: blur(20px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  .search-container {
+    position: relative;
+    flex: 1;
+    max-width: 600px;
+
+    .search-input {
+      width: 100%;
+      padding: 18px 24px 18px 64px;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      border-radius: 16px;
+      font-size: 16px;
+      color: #4A5568;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      box-shadow: 
+        0 4px 12px rgba(0, 0, 0, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+      &:focus {
+        outline: none;
+        border-color: #4A90C2;
+        background: white;
+        color: #1A202C;
+        box-shadow: 
+          0 0 0 4px rgba(74, 144, 194, 0.1),
+          0 8px 24px rgba(74, 144, 194, 0.15);
+        transform: translateY(-2px);
+      }
+
+      &::placeholder {
+        color: #A0AEC0;
+        font-weight: 400;
+      }
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #4A90C2;
+      font-size: 22px;
+    }
+
+    .search-button {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: linear-gradient(135deg, #4A90C2 0%, #3182CE 100%);
+      color: white;
+      border: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(74, 144, 194, 0.3);
+
+      &:hover {
+        background: linear-gradient(135deg, #3182CE 0%, #2C5282 100%);
+        transform: translateY(-50%) scale(1.05);
+        box-shadow: 0 6px 16px rgba(74, 144, 194, 0.4);
+      }
+    }
+  }
+
+  .results-info {
+    color: #1A202C;
+    font-size: 18px;
+    font-weight: 700;
+    margin-left: 40px;
+    background: rgba(255, 255, 255, 0.6);
+    padding: 12px 24px;
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  }
+}
+
+// Messages d'état
+.alert {
+  margin: 0 48px 20px 48px;
+  padding: 18px 24px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  backdrop-filter: blur(20px);
+
+  &.alert-error {
+    background: linear-gradient(135deg, rgba(254, 242, 242, 0.95) 0%, rgba(254, 226, 226, 0.9) 100%);
+    border: 1px solid #FECACA;
+    color: #C53030;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.15);
+  }
+
+  .alert-close {
+    background: rgba(220, 38, 38, 0.1);
+    border: 1px solid rgba(220, 38, 38, 0.2);
+    color: inherit;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 6px;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+
+    &:hover {
+      background: rgba(220, 38, 38, 0.2);
+      transform: scale(1.1);
+    }
+  }
+}
+
+.loading-container {
+  background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+  backdrop-filter: blur(20px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100px;
+
+  .loading-spinner {
+    width: 56px;
+    height: 56px;
+    border: 5px solid rgba(226, 232, 240, 0.3);
+    border-top: 5px solid #4A90C2;
+    border-right: 5px solid #3182CE;
+    border-radius: 50%;
+    animation: spin 1.2s linear infinite;
+    margin-bottom: 24px;
+  }
+
+  p {
+    color: #4A5568;
+    font-size: 18px;
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+// Tableau - COULEUR BLEU CIEL comme l'image
+.table-container {
+  background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+  backdrop-filter: blur(20px);
+}
+
+.vessels-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: transparent;
+  table-layout: fixed; // ⬅️ Force les largeurs définies
+
+  // Header bleu - Style inchangé, largeurs optimisées
+  thead {
+    background: linear-gradient(135deg, #4A90C2 0%, #3182CE 100%);
+
+    th {
+      padding: 20px 6px; // ⬅️ Padding encore plus réduit pour plus d'espace
+      text-align: left;
+      font-size: 14px; // ⬅️ Légèrement réduit pour plus de place
+      font-weight: 700;
+      color: white;
+      border: none;
+      position: relative;
+      text-transform: uppercase;
+      letter-spacing: 0.3px; // ⬅️ Réduit pour économiser l'espace
+      overflow: hidden;
+      text-overflow: ellipsis;
+
+      // ⬅️ LARGEURS RECALCULÉES pour que tout soit lisible
+      &:nth-child(1) { width: 7%; text-align: center; } // NUMÉRO LLOYD - plus petit
+      &:nth-child(2) { width: 10%; } // NOM - réduit
+      &:nth-child(3) { width: 11%; text-align: center; } // DIMENSIONS - réduit
+      &:nth-child(4) { width: 7%; text-align: center; } // TIRANT D'EAU MAX - plus petit
+      &:nth-child(5) { width: 8%; text-align: center; } // CATÉGORIE - réduit
+      &:nth-child(6) { width: 9%; text-align: center; } // CRÉÉ LE - réduit
+      &:nth-child(7) { width: 18%; text-align: center; } // CRÉÉ PAR - plus large pour UUID
+      &:nth-child(8) { width: 9%; text-align: center; } // MODIFIÉ LE - réduit
+      &:nth-child(9) { width: 18%; text-align: center; } // MODIFIÉ PAR - plus large pour UUID
+      &:nth-child(10) { width: 8%; text-align: center; } // ACTIONS - réduit
+
+      &.sortable {
+        cursor: pointer;
+        user-select: none;
+        transition: all 0.3s ease;
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.15);
+          color: #F7FAFC;
+        }
+      }
+    }
+  }
+
+  tbody {
+    background: transparent;
+
+    .vessel-row {
+      background: rgba(255, 255, 255, 0.8);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+      transition: all 0.4s ease;
+      backdrop-filter: blur(10px);
+
+      // Alternance de couleurs EXACTEMENT comme l'image
+      &:nth-child(even) {
+        background: rgba(255, 255, 255, 0.6);
+      }
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.9) !important;
+        transform: translateX(8px) scale(1.002);
+        box-shadow: 
+          8px 0 24px rgba(74, 144, 194, 0.15),
+          0 4px 12px rgba(0, 0, 0, 0.08);
+      }
+
+      td {
+        padding: 16px 4px; // ⬅️ Padding vertical légèrement réduit, horizontal minimal
+        text-align: left;
+        font-size: 12px; // ⬅️ Police légèrement réduite pour plus de lisibilité
+        color: #1A202C;
+        border: none;
+        vertical-align: middle;
+        font-weight: 500;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        line-height: 1.2; // ⬅️ Hauteur de ligne optimisée
+
+        // ⬅️ Alignements correspondants aux headers
+        &:nth-child(1) { text-align: center; } // LLOYD
+        &:nth-child(3) { text-align: center; } // DIMENSIONS
+        &:nth-child(4) { text-align: center; } // TIRANT D'EAU
+        &:nth-child(5) { text-align: center; } // CATÉGORIE
+        &:nth-child(6) { text-align: center; } // CRÉÉ LE
+        &:nth-child(7) { text-align: center; } // CRÉÉ PAR
+        &:nth-child(8) { text-align: center; } // MODIFIÉ LE
+        &:nth-child(9) { text-align: center; } // MODIFIÉ PAR
+        &:nth-child(10) { text-align: center; } // ACTIONS
+      }
+    }
+  }
+}
+
+// Styles des cellules - EXACTEMENT comme l'image
+.lloyd-number {
+  font-family: 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', monospace;
+  font-weight: 800;
+  font-size: 14px; // ⬅️ Légèrement réduit mais lisible
+  color: #1A202C;
+  letter-spacing: 0.3px;
+}
+
+.vessel-name {
+  .name {
+    color: #4A90C2;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-size: 12px;
+
+    &:hover {
+      color: #3182CE;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+}
+
+.dimensions {
+  font-weight: 600;
+  color: #4A5568;
+  font-size: 11px;
+}
+
+.max-draft {
+  font-weight: 700;
+  color: #1A202C;
+  font-size: 12px;
+}
+
+// Badge catégorie - Taille optimisée
+.category-badge {
+  padding: 6px 10px; // ⬅️ Padding optimisé
+  border-radius: 15px; // ⬅️ Bordure adaptée
+  font-size: 10px; // ⬅️ Police adaptée
+  font-weight: 700;
+  display: inline-block;
+  background: linear-gradient(135deg, #DBEAFE 0%, #BFDBFE 100%);
+  color: #1E40AF;
+  border: 1px solid #93C5FD;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  box-shadow: 0 1px 4px rgba(30, 64, 175, 0.15);
+}
+
+.created-date, .updated-date {
+  color: #4A5568;
+  font-size: 11px;
+  font-weight: 600;
+}
+.created-by, .updated-by {
+  .creator-info, .updater-info {
+    font-size: 10px; // ⬅️ Police plus petite pour les UUIDs
+    font-weight: 600;
+    color: #1A202C;
+    font-family: 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', monospace; // ⬅️ Police monospace pour UUIDs
+  }
+  
+  .no-update, .no-updater {
+    font-size: 11px;
+    color: #9CA3AF;
+    font-style: italic;
+  }
+}
+
+// Actions - EXACTEMENT comme l'image (TOUS LES BOUTONS BLEUS!)
+.actions {
+  .action-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+
+    .btn-action {
+      width: 36px; // ⬅️ Légèrement réduit
+      height: 36px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      
+      background: linear-gradient(135deg, #4A90C2 0%, #3182CE 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(74, 144, 194, 0.3);
+
+      &:hover {
+        background: linear-gradient(135deg, #3182CE 0%, #2C5282 100%);
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 8px 20px rgba(74, 144, 194, 0.4);
+      }
+
+      &:active {
+        transform: translateY(-1px) scale(1.02);
+      }
+    }
+  }
+}
+
+// ⬅️ Hover pour voir le texte complet - Amélioré
+.vessels-table td:hover {
+  overflow: visible;
+  white-space: normal;
+  word-wrap: break-word;
+  position: relative;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.98) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  max-width: none;
+  padding: 12px 8px !important; // ⬅️ Plus de padding au hover
+  font-size: 13px !important; // ⬅️ Police plus grande au hover
+}
+
+// État vide
+.empty-state {
+  text-align: center;
+  padding: 100px 48px;
+  color: #4A5568;
+  background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+  backdrop-filter: blur(20px);
+
+  .empty-icon {
+    font-size: 80px;
+    margin-bottom: 32px;
+    opacity: 0.6;
+    filter: drop-shadow(0 4px 12px rgba(148, 163, 184, 0.3));
+  }
+
+  h3 {
+    margin: 0 0 20px 0;
+    color: #1A202C;
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0 0 40px 0;
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  .btn {
+    background: linear-gradient(135deg, #4A90C2 0%, #3182CE 100%);
+    color: white;
+    border: none;
+    padding: 16px 32px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(74, 144, 194, 0.3);
+    transition: all 0.3s ease;
+
+    &:hover {
+      background: linear-gradient(135deg, #3182CE 0%, #2C5282 100%);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(74, 144, 194, 0.4);
+    }
+  }
+}
+
+// Pagination - COULEUR BLEU CIEL comme l'image
+.pagination-container {
+  background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+  backdrop-filter: blur(20px);
+  padding: 40px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+
+  .pagination-info {
+    color: #1A202C;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    .btn-pagination {
+      padding: 12px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+      color: #6B7280;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+
+      &:hover:not(:disabled) {
+        background: rgba(74, 144, 194, 0.1);
+        border-color: #4A90C2;
+        color: #4A90C2;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(74, 144, 194, 0.2);
+      }
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+    }
+
+    .page-numbers {
+      display: flex;
+      gap: 8px;
+      margin: 0 24px;
+
+      .btn-page {
+        padding: 12px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(10px);
+        color: #6B7280;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        min-width: 44px;
+        text-align: center;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+
+        &:hover {
+          background: rgba(74, 144, 194, 0.1);
+          border-color: #4A90C2;
+          color: #4A90C2;
+          transform: translateY(-2px);
+        }
+
+        &.active {
+          background: linear-gradient(135deg, #4A90C2 0%, #3182CE 100%);
+          color: white;
+          border-color: #4A90C2;
+          box-shadow: 0 4px 12px rgba(74, 144, 194, 0.3);
+          transform: translateY(-2px);
+        }
+      }
+    }
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .vessel-list-container {
+    padding: 20px;
+  }
+
+  .main-card {
+    border-radius: 16px;
+  }
+
+  .page-header {
+    flex-direction: column;
+    gap: 24px;
+    align-items: stretch;
+    padding: 32px 24px;
+
+    .header-left {
+      justify-content: center;
+      
+      .ship-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 30px;
+      }
+
+      .header-text .page-title {
+        font-size: 32px;
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      justify-content: center;
+    }
+  }
+
+  .search-section {
+    flex-direction: column;
+    gap: 20px;
+    align-items: stretch;
+    padding: 0 24px 32px 24px;
+
+    .search-container {
+      max-width: none;
+    }
+
+    .results-info {
+      text-align: center;
+      margin-left: 0;
+    }
+  }
+
+  .vessels-table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+
+    thead th {
+      padding: 20px 16px;
+      font-size: 14px;
+    }
+
+    tbody td {
+      padding: 20px 16px;
+      font-size: 14px;
+    }
+  }
+
+  .actions .action-buttons {
+    .btn-action {
+      width: 40px;
+      height: 40px;
+      font-size: 16px;
+    }
+  }
+
+  .pagination-container {
+    flex-direction: column;
+    gap: 20px;
+    padding: 32px 24px;
+
+    .pagination-controls {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}

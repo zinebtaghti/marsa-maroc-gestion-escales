@@ -1,0 +1,433 @@
+<div class="terminal-form-container">
+  <div class="content-wrapper">
+    <!-- En-tête -->
+    <div class="page-header">
+      <div class="header-content">
+        <h1 class="page-title">
+          <span class="icon"></span>
+          {{ pageTitle }}
+        </h1>
+        <p class="page-subtitle">{{ pageSubtitle }}</p>
+      </div>
+      
+      <div class="header-actions">
+        <button 
+          type="button"
+          class="btn btn-outline"
+          (click)="onCancel()"
+          [disabled]="isSaving">
+           Annuler
+        </button>
+      </div>
+    </div>
+
+    <!-- Message d'erreur global -->
+    <div *ngIf="error" class="error-message">
+      <span class="error-icon"></span>
+      {{ error }}
+    </div>
+
+    <!-- Indicateur de chargement -->
+    <div *ngIf="isLoading" class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>Chargement du terminal...</p>
+    </div>
+
+    <!-- 🔥 INDICATEURS DE CHARGEMENT DES DONNÉES -->
+    <div *ngIf="loadingPorts || loadingCargoTypes" class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>
+        <span *ngIf="loadingPorts">Chargement des ports...</span>
+        <span *ngIf="loadingCargoTypes">Chargement des types de marchandises...</span>
+      </p>
+    </div>
+
+    <!-- 🔥 MESSAGES D'ERREUR POUR LES DONNÉES -->
+    <div *ngIf="portsError" class="error-message">
+      <span class="error-icon"></span>
+      {{ portsError }}
+      <button type="button" class="btn btn-sm btn-outline" (click)="refreshPorts()">
+         Réessayer
+      </button>
+    </div>
+
+    <div *ngIf="cargoTypesError" class="error-message">
+      <span class="error-icon"></span>
+      {{ cargoTypesError }}
+      <button type="button" class="btn btn-sm btn-outline" (click)="refreshCargoTypes()">
+         Réessayer
+      </button>
+    </div>
+
+    <!-- Formulaire -->
+    <form *ngIf="!isLoading" [formGroup]="terminalForm" (ngSubmit)="onSubmit()" class="terminal-form">
+      
+      <!-- Section Informations de base -->
+      <div class="form-section">
+        <h2 class="section-title">
+          <span class="section-icon"></span>
+          Informations générales
+        </h2>
+        
+        <div class="form-grid">
+          <!-- Code -->
+          <div class="form-group">
+            <label for="code" class="form-label required">
+              Code du Terminal
+            </label>
+            <input
+              id="code"
+              type="text"
+              formControlName="code"
+              class="form-control"
+              [class.error]="isFieldInvalid('code')"
+              placeholder="Ex: T01, TCO1, VL01"
+              (blur)="onCodeChange()"
+              [readonly]="isEditMode">
+            <div *ngIf="isFieldInvalid('code')" class="field-error">
+              {{ getCodeError() }}
+            </div>
+            <small class="field-help">
+              Code unique (3-10 caractères, lettres majuscules et chiffres uniquement)
+            </small>
+          </div>
+
+          <!-- Désignation -->
+          <div class="form-group">
+            <label for="designation" class="form-label required">
+              Désignation
+            </label>
+            <input
+              id="designation"
+              type="text"
+              formControlName="designation"
+              class="form-control"
+              [class.error]="isFieldInvalid('designation')"
+              placeholder="Ex: Terminal à Conteneurs 1">
+            <div *ngIf="isFieldInvalid('designation')" class="field-error">
+              {{ getFieldError('designation') }}
+            </div>
+          </div>
+
+          <!-- Port -->
+          <div class="form-group">
+            <label for="portId" class="form-label required">
+              Port
+              <button 
+                type="button" 
+                *ngIf="loadingPorts" 
+                class="btn-icon" 
+                (click)="refreshPorts()"
+                title="Recharger les ports">
+              </button>
+            </label>
+            <select
+              id="portId"
+              formControlName="portId"
+              class="form-control"
+              [class.error]="isFieldInvalid('portId')"
+              [disabled]="loadingPorts">
+              <option value="">
+                {{ loadingPorts ? 'Chargement des ports...' : 'Sélectionner un port' }}
+              </option>
+              <option *ngFor="let port of ports" [value]="port.id">
+                {{ port.designation }} ({{ port.code }})
+              </option>
+            </select>
+            <div *ngIf="isFieldInvalid('portId')" class="field-error">
+              {{ getFieldError('portId') }}
+            </div>
+            <div *ngIf="portsError" class="field-error">
+              {{ portsError }}
+            </div>
+            <!-- Info port sélectionné -->
+            <div *ngIf="getSelectedPortInfo()" class="selected-port-info">
+              <small>
+                Port sélectionné: {{ getSelectedPortInfo()?.designation }}
+                <button type="button" class="link-button" (click)="viewSelectedPort()">
+                  Voir détails
+                </button>
+              </small>
+            </div>
+          </div>
+
+          <!-- Type de cargo -->
+          <div class="form-group">
+            <label for="cargoTypeCode" class="form-label required">
+              Type de Marchandise
+              <button 
+                type="button" 
+                *ngIf="loadingCargoTypes" 
+                class="btn-icon" 
+                (click)="refreshCargoTypes()"
+                title="Recharger les types de cargo">
+              </button>
+            </label>
+            <select
+              id="cargoTypeCode"
+              formControlName="cargoTypeCode"
+              class="form-control"
+              [class.error]="isFieldInvalid('cargoTypeCode')"
+              [disabled]="loadingCargoTypes">
+              <option value="">
+                {{ loadingCargoTypes ? 'Chargement des types...' : 'Sélectionner un type' }}
+              </option>
+              <option *ngFor="let cargoType of cargoTypes" [value]="cargoType.code">
+                 {{ getCargoTypeDisplayName(cargoType.code) }}
+              </option>
+            </select>
+            <div *ngIf="isFieldInvalid('cargoTypeCode')" class="field-error">
+              {{ getFieldError('cargoTypeCode') }}
+            </div>
+            <div *ngIf="cargoTypesError" class="field-error">
+              {{ cargoTypesError }}
+            </div>
+          </div>
+
+          <!-- Statut -->
+          <div class="form-group">
+            <label for="statut" class="form-label required">
+              Statut
+            </label>
+            <select
+              id="statut"
+              formControlName="statut"
+              class="form-control"
+              [class.error]="isFieldInvalid('statut')">
+              <option *ngFor="let status of terminalStatuses" [value]="status">
+                {{ getStatusDisplayName(status) }}
+              </option>
+            </select>
+            <div *ngIf="isFieldInvalid('statut')" class="field-error">
+              {{ getFieldError('statut') }}
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="form-group full-width">
+            <label for="description" class="form-label">
+              Description
+            </label>
+            <textarea
+              id="description"
+              formControlName="description"
+              class="form-control"
+              [class.error]="isFieldInvalid('description')"
+              rows="3"
+              placeholder="Description détaillée du terminal (optionnel)"></textarea>
+            <div *ngIf="isFieldInvalid('description')" class="field-error">
+              {{ getFieldError('description') }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Dimensions -->
+      <div class="form-section">
+        <h2 class="section-title">
+          <span class="section-icon"></span>
+          Dimensions et Capacité
+        </h2>
+        
+        <div class="form-grid">
+          <!-- Longueur -->
+          <div class="form-group">
+            <label for="longueur" class="form-label required">
+              Longueur (m)
+            </label>
+            <input
+              id="longueur"
+              type="number"
+              formControlName="longueur"
+              class="form-control"
+              [class.error]="isFieldInvalid('longueur')"
+              placeholder="500"
+              min="1"
+              max="10000">
+            <div *ngIf="isFieldInvalid('longueur')" class="field-error">
+              {{ getFieldError('longueur') }}
+            </div>
+          </div>
+
+          <!-- Largeur -->
+          <div class="form-group">
+            <label for="largeur" class="form-label required">
+              Largeur (m)
+            </label>
+            <input
+              id="largeur"
+              type="number"
+              formControlName="largeur"
+              class="form-control"
+              [class.error]="isFieldInvalid('largeur')"
+              placeholder="200"
+              min="1"
+              max="10000">
+            <div *ngIf="isFieldInvalid('largeur')" class="field-error">
+              {{ getFieldError('largeur') }}
+            </div>
+          </div>
+
+          <!-- Profondeur -->
+          <div class="form-group">
+            <label for="profondeur" class="form-label required">
+              Profondeur (m)
+            </label>
+            <input
+              id="profondeur"
+              type="number"
+              formControlName="profondeur"
+              class="form-control"
+              [class.error]="isFieldInvalid('profondeur')"
+              placeholder="15"
+              min="1"
+              max="100"
+              step="0.1">
+            <div *ngIf="isFieldInvalid('profondeur')" class="field-error">
+              {{ getFieldError('profondeur') }}
+            </div>
+          </div>
+
+          <!-- Volume calculé -->
+          <div class="form-group">
+            <label class="form-label">Volume Total</label>
+            <div class="calculated-value">
+              <span class="value">{{ formatVolume(calculateVolume()) }}</span>
+              <small class="calculation">L × l × p</small>
+            </div>
+          </div>
+
+          <!-- Capacité maximale -->
+          <div class="form-group full-width">
+            <label for="capaciteMaximale" class="form-label required">
+              Capacité Maximale (tonnes)
+            </label>
+            <input
+              id="capaciteMaximale"
+              type="number"
+              formControlName="capaciteMaximale"
+              class="form-control"
+              [class.error]="isFieldInvalid('capaciteMaximale')"
+              placeholder="50000"
+              min="1"
+              max="10000000">
+            <div *ngIf="isFieldInvalid('capaciteMaximale')" class="field-error">
+              {{ getFieldError('capaciteMaximale') }}
+            </div>
+            <small class="field-help">
+              Capacité maximale de stockage en tonnes
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Équipements -->
+      <div class="form-section">
+        <h2 class="section-title">
+          <span class="section-icon"></span>
+          Équipements et Infrastructure
+        </h2>
+        
+        <div class="form-group">
+          <label for="equipements" class="form-label">
+            Équipements Disponibles
+          </label>
+          <textarea
+            id="equipements"
+            formControlName="equipements"
+            class="form-control"
+            rows="4"
+            placeholder="Ex: Grues portiques, systèmes de manutention, aires de stockage, systèmes de pesage..."></textarea>
+          <small class="field-help">
+            Listez les équipements et infrastructures disponibles dans ce terminal
+          </small>
+        </div>
+      </div>
+
+      <!-- Prévisualisation -->
+      <div *ngIf="terminalForm.valid" class="preview-section">
+        <h2 class="section-title">
+          <span class="section-icon">👁️</span>
+          Aperçu
+        </h2>
+        
+        <div class="preview-card">
+          <div class="preview-header">
+            <div class="preview-title">
+              <strong>{{ previewData.designation || 'Terminal sans nom' }}</strong>
+              <span class="preview-code">({{ previewData.code || 'CODE' }})</span>
+            </div>
+            <span 
+              class="preview-status"
+              [style.background-color]="getStatusColor(previewData.statut)">
+              {{ getStatusDisplayName(previewData.statut) }}
+            </span>
+          </div>
+          
+          <div class="preview-details">
+            <div class="preview-row">
+              <span class="label">Port:</span>
+              <span class="value">{{ previewData.portName }}</span>
+            </div>
+            <div class="preview-row">
+              <span class="label">Type:</span>
+              <span class="value">
+                {{ getCargoTypeDisplayName(previewData.cargoTypeCode) }}
+              </span>
+            </div>
+            <div class="preview-row">
+              <span class="label">Dimensions:</span>
+              <span class="value">
+                {{ previewData.longueur }}m × {{ previewData.largeur }}m × {{ previewData.profondeur }}m
+                ({{ formatVolume(previewData.volume) }})
+              </span>
+            </div>
+            <div class="preview-row">
+              <span class="label">Capacité:</span>
+              <span class="value">{{ formatNumber(previewData.capaciteMaximale) }} tonnes</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions du formulaire -->
+      <div class="form-actions">
+        <div class="actions-left">
+          <button
+            type="button"
+            class="btn btn-outline"
+            (click)="onReset()"
+            [disabled]="isSaving || !terminalForm.dirty">
+             Réinitialiser
+          </button>
+        </div>
+        
+        <div class="actions-right">
+          <button
+            type="button"
+            class="btn btn-outline"
+            (click)="onCancel()"
+            [disabled]="isSaving">
+            Annuler
+          </button>
+          
+          <!-- 🔥 BOUTON SUBMIT RESTAURÉ avec canSave() -->
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="terminalForm.invalid || isSaving || !canSave()">
+            <span *ngIf="isSaving" class="loading-spinner-sm"></span>
+            {{ submitButtonText }}
+          </button>
+          
+          <!-- 🔥 Message d'aide si pas les permissions -->
+          <div *ngIf="!canSave() && authService.isLoggedIn()" 
+               class="permission-warning" 
+               style="color: #f56565; font-size: 12px; margin-top: 5px;">
+            ⚠️ Seuls les administrateurs peuvent créer des terminaux
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,239 @@
+<!-- src/app/features/cargo-types/components/cargo-type-list/cargo-type-list.component.html -->
+<div class="cargo-type-list-container">
+  <!-- Card principale - EXACTEMENT comme navires -->
+  <div class="main-card">
+    
+    <!-- Header - EXACTEMENT comme navires -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-title">
+          <div class="cargo-icon">
+  <img 
+    src="/assets/cargo-types.png" 
+    alt="Cargo icon"
+    class="cargo-image"
+   
+  />
+</div>
+          <div class="header-text">
+            <h1>Types de Cargaison</h1>
+            <p class="subtitle">Gestion des types de marchandises portuaires</p>
+          </div>
+        </div>
+        
+        <div class="header-actions">
+          <!-- Bouton Nouveau Type - Visible seulement si l'utilisateur peut créer -->
+          <button 
+            *ngIf="canCreate" 
+            class="btn btn-primary"
+            routerLink="/cargo-types/create">
+            <span class="icon"></span>
+            Nouveau Type
+          </button>
+          
+          <button 
+            class="btn btn-secondary"
+            (click)="exportToCSV()"
+            title="Exporter en CSV">
+            <span class="icon"></span>
+            Exporter
+          </button>
+          
+          
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtres et recherche - EXACTEMENT comme la barre de recherche navires -->
+    <div class="filters-section">
+      <div class="search-container">
+        <div class="search-box">
+          <span class="search-icon"></span>
+          <input 
+            type="text"
+            [(ngModel)]="searchTerm"
+            (input)="onSearchChange()"
+            placeholder="Rechercher par désignation, code ou description..."
+            class="search-input">
+        </div>
+        
+        <div class="filter-group">
+          <label class="filter-label">Filtrer par code:</label>
+          <select 
+            [(ngModel)]="selectedCodeFilter"
+            (change)="onCodeFilterChange()"
+            class="filter-select">
+            <option value="ALL">Tous les codes</option>
+            <option 
+              *ngFor="let code of cargoTypeCodes" 
+              [value]="code">
+            {{ getCargoTypeLabel(code) }}
+            </option>
+          </select>
+        </div>
+      </div>
+      
+      <!-- Statistiques -->
+      <div class="stats-bar">
+        <div class="stat-item">
+          <span class="stat-number">{{ totalItems }}</span>
+          <span class="stat-label">Type(s) trouvé(s)</span>
+        </div>
+        <div class="stat-item" *ngIf="searchTerm || selectedCodeFilter !== 'ALL'">
+          <span class="stat-number">{{ cargoTypes.length }}</span>
+          <span class="stat-label">Total</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages d'état -->
+    <div *ngIf="loading" class="loading-message">
+      <div class="spinner"></div>
+      <span>Chargement des types de cargaison...</span>
+    </div>
+
+    <div *ngIf="error" class="error-message">
+      <span class="error-icon"></span>
+      <span>{{ error }}</span>
+      <button class="retry-btn" (click)="refreshList()">Réessayer</button>
+    </div>
+
+    <!-- Liste des types de cargaison -->
+    <div *ngIf="!loading && !error" class="cargo-types-grid">
+      
+      <!-- Message si aucun résultat -->
+      <div *ngIf="filteredCargoTypes.length === 0" class="no-results">
+        <div class="no-results-icon"></div>
+        <h3>Aucun type de cargaison trouvé</h3>
+        <p *ngIf="searchTerm || selectedCodeFilter !== 'ALL'">
+          Essayez de modifier vos critères de recherche
+        </p>
+        <p *ngIf="!searchTerm && selectedCodeFilter === 'ALL'">
+          Aucun type de cargaison n'est configuré pour le moment
+        </p>
+        <!-- Bouton créer - Visible seulement si l'utilisateur peut créer -->
+        <button 
+          *ngIf="canCreate" 
+          class="btn btn-primary"
+          routerLink="/cargo-types/create">
+          Créer le premier type
+        </button>
+      </div>
+
+      <!-- Cartes des types de cargaison -->
+      <div class="cargo-type-cards" *ngIf="filteredCargoTypes.length > 0">
+        <div 
+          *ngFor="let cargoType of paginatedCargoTypes"
+          class="cargo-type-card"
+          (click)="onCardClick($event, cargoType)">
+          
+          <!-- Header de la carte -->
+          <div class="card-header">
+            <div class="cargo-type-badge" [style.background-color]="getCargoTypeColor(cargoType.code)">
+           
+              <span class="cargo-code">{{ cargoType.code }}</span>
+            </div>
+            
+            <div class="card-actions" (click)="$event.stopPropagation()">
+              <button 
+                class="action-btn view-btn"
+                [routerLink]="['/cargo-types/view', cargoType.id]"
+                title="Voir les détails">
+                👁️
+              </button>
+              <!-- Bouton Modifier - Visible seulement si l'utilisateur peut modifier -->
+              <button 
+                *ngIf="canEdit"
+                class="action-btn edit-btn"
+                [routerLink]="['/cargo-types/edit', cargoType.id]"
+                title="Modifier">
+                ✏️
+              </button>
+              <!-- Bouton Supprimer - Visible seulement si l'utilisateur peut supprimer -->
+              <button 
+                *ngIf="canDelete"
+                class="action-btn delete-btn"
+                (click)="onDeleteCargoType(cargoType)"
+                title="Supprimer">
+                🗑️
+              </button>
+            </div>
+          </div>
+
+          <!-- Contenu de la carte -->
+          <div class="card-content">
+            <h3 class="cargo-designation">{{ cargoType.designation }}</h3>
+            <p class="cargo-description" *ngIf="cargoType.description">
+              {{ cargoType.description }}
+            </p>
+            <p class="cargo-description empty" *ngIf="!cargoType.description">
+              Aucune description disponible
+            </p>
+          </div>
+
+          <!-- Footer de la carte - Traçabilité visible seulement pour les admins -->
+          <div class="card-footer" *ngIf="canEdit || canDelete">
+            <div class="creation-info">
+              <span class="created-by">Par {{ getCreatorDisplayName(cargoType.createdBy) }}</span>
+              <span class="created-date">{{ formatDate(cargoType.createdAt) }}</span>
+            </div>
+            
+          </div>
+
+          <!-- Footer simplifié pour les opérateurs (sans traçabilité) -->
+          <div class="card-footer simplified" *ngIf="!canEdit && !canDelete">
+            <div class="status-indicator active" title="Type actif">
+              
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pagination - EXACTEMENT comme navires -->
+      <div class="pagination-container" *ngIf="totalPages > 1">
+        <div class="pagination-info">
+          Page {{ currentPage }} sur {{ totalPages }} – {{ totalItems }} type(s) au total
+        </div>
+        
+        <div class="pagination-controls">
+          <button 
+            class="pagination-btn"
+            [disabled]="currentPage === 1"
+            (click)="onPageChange(currentPage - 1)"
+            title="Page précédente">
+            ← Précédent
+          </button>
+          
+          <button 
+            *ngFor="let page of [].constructor(totalPages); let i = index"
+            class="pagination-btn page-number"
+            [class.active]="currentPage === i + 1"
+            [class.hidden]="totalPages > 7 && Math.abs(currentPage - (i + 1)) > 2 && i + 1 !== 1 && i + 1 !== totalPages"
+            (click)="onPageChange(i + 1)">
+            {{ i + 1 }}
+          </button>
+          
+          <button 
+            class="pagination-btn"
+            [disabled]="currentPage === totalPages"
+            (click)="onPageChange(currentPage + 1)"
+            title="Page suivante">
+            Suivant →
+          </button>
+        </div>
+        
+        <div class="items-per-page">
+          <label>Éléments par page:</label>
+          <select [(ngModel)]="itemsPerPage" (change)="onSearchChange()">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+   
+  </div>
+</div>

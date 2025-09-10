@@ -1,0 +1,203 @@
+<nav class="marsa-navbar">
+  <!-- Logo et Titre -->
+  <div class="navbar-brand">
+    <div class="brand-logo" (click)="navigateTo('/home')">
+      <img 
+        src="/assets/Marsamaroc-logo.png" 
+        alt="Marsa Maroc" 
+        class="logo-image"
+        (error)="onLogoError($event)"
+      />
+      <div class="logo-fallback" style="display: none;">
+        <span class="logo-text">MARSA</span>
+        <span class="logo-subtitle">MAROC</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation principale -->
+  <div class="navbar-nav">
+    <div class="nav-items">
+      
+      <!-- Éléments publics -->
+      <ng-container *ngFor="let item of publicItems">
+        <button 
+          [class]="'nav-item public-item ' + (item.isActive ? 'active' : '')"
+          [title]="item.description"
+          (click)="navigateTo(item.route)">
+          
+          <img 
+            [src]="'/assets/' + item.id + '.png'" 
+            class="nav-icon-image" 
+            alt="{{ item.label }} icon"
+            (error)="onImageError($event, item.id)"
+          />
+          <span class="nav-label">{{ item.label }}</span>
+          
+          <div class="active-indicator" *ngIf="item.isActive"></div>
+        </button>
+      </ng-container>
+
+      <!-- Section Métier -->
+      <ng-container *ngIf="businessItems.length > 0">
+        <div class="nav-separator business-separator">
+          <span class="separator-line"></span>
+        </div>
+        
+        <ng-container *ngFor="let item of businessItems">
+          
+          <!-- Items normaux sans sous-menus -->
+          <ng-container *ngIf="!hasChildren(item)">
+            <button 
+              [class]="'nav-item business-item ' + (item.isActive ? 'active' : '')"
+              [title]="item.description"
+              (click)="navigateTo(item.route)">
+              
+              <img 
+                [src]="'/assets/' + item.id + '.png'" 
+                class="nav-icon-image" 
+                alt="{{ item.label }} icon"
+                (error)="onImageError($event, item.id)"
+              />
+              <span class="nav-label">{{ item.label }}</span>
+              
+              <div class="active-indicator business-active" *ngIf="item.isActive"></div>
+            </button>
+          </ng-container>
+
+          <!-- Item Visite Maritime avec sous-menu intégré -->
+          <ng-container *ngIf="hasChildren(item)">
+            <div class="nav-item-group" [class.has-active-child]="item.isActive">
+              
+              <!-- Bouton principal Visite Maritime -->
+              <button 
+                [class]="'nav-item business-item visite-maritime-main ' + (item.isActive ? 'active' : '')"
+                [title]="item.description"
+                (click)="navigateTo(item.route)">
+                
+                <img 
+                  [src]="'/assets/' + item.id + '.png'" 
+                  class="nav-icon-image" 
+                  alt="{{ item.label }} icon"
+                  (error)="onImageError($event, item.id)"
+                />
+                <span class="nav-label">{{ item.label }}</span>
+                
+                <div class="active-indicator business-active" *ngIf="item.isActive"></div>
+              </button>
+
+              <!-- Sous-menus en ligne -->
+              <div class="nav-submenu-inline" *ngIf="item.isActive && getVisibleChildren(item).length > 0">
+                <ng-container *ngFor="let child of getVisibleChildren(item)">
+                  <button 
+                    [class]="'nav-item nav-subitem business-subitem ' + (child.isActive ? 'active' : '')"
+                    [title]="child.description"
+                    (click)="navigateTo(child.route)">
+                    
+                    <img 
+                      [src]="'/assets/' + child.id + '.png'" 
+                      class="nav-subicon-image" 
+                      alt="{{ child.label }} icon"
+                      (error)="onImageError($event, child.id)"
+                    />
+                    <span class="nav-label nav-sublabel">{{ child.label }}</span>
+                    
+                    <div class="active-indicator sub-active" *ngIf="child.isActive"></div>
+                  </button>
+                </ng-container>
+              </div>
+            </div>
+          </ng-container>
+        </ng-container>
+      </ng-container>
+
+      <!-- Section Admin -->
+      <ng-container *ngIf="adminItems.length > 0">
+        <div class="nav-separator admin-separator">
+          <span class="separator-line"></span>
+        </div>
+        
+        <ng-container *ngFor="let item of adminItems">
+          <button 
+            [class]="'nav-item admin-item ' + (item.isActive ? 'active' : '')"
+            [title]="item.description"
+            (click)="navigateTo(item.route)">
+            
+            <img 
+              [src]="'/assets/' + item.id + '.png'" 
+              class="nav-icon-image" 
+              alt="{{ item.label }} icon"
+              (error)="onImageError($event, item.id)"
+            />
+            <span class="nav-label">{{ item.label }}</span>
+            
+            <span class="role-badge admin-badge">ADMIN</span>
+            <div class="active-indicator admin-active" *ngIf="item.isActive"></div>
+          </button>
+        </ng-container>
+      </ng-container>
+    </div>
+  </div>
+
+  <!-- Section utilisateur -->
+  <div class="navbar-user" *ngIf="isLoggedIn">
+    <div class="user-info">
+      <div class="user-avatar" 
+           [title]="userDisplayName"
+           [style.background-color]="userRoleColor"
+           [class.admin-avatar]="isCurrentUserAdmin()"
+           [class.operator-avatar]="isCurrentUserOperator()">
+        <img 
+          *ngIf="hasValidProfilePicture()" 
+          [appSecureImage]="profilePicture!" 
+          [alt]="userDisplayName"
+          class="avatar-image"
+          (error)="onProfileImageError()"
+          (load)="onProfileImageLoad()"
+        />
+        <span *ngIf="!hasValidProfilePicture()" class="avatar-initials">
+          {{ userInitials }}
+        </span>
+      </div>
+      
+      <div class="user-details">
+        <span class="user-name">{{ userDisplayName }}</span>
+        <span class="user-role" [style.color]="userRoleColor">
+          {{ userRole }}
+        </span>
+      </div>
+      
+      <div class="user-menu">
+        <button class="user-menu-toggle" title="Menu utilisateur">
+          <div class="menu-icon"></div>
+        </button>
+        
+        <div class="user-dropdown">
+          <button class="dropdown-item" (click)="navigateToProfile()">
+            <div class="dropdown-icon profile-icon"></div>
+            <span>Profil</span>
+          </button>
+          
+          <div class="dropdown-divider"></div>
+          
+          <button class="dropdown-item logout-btn" (click)="logout()">
+            <div class="dropdown-icon logout-icon"></div>
+            <span>Déconnexion</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section connexion -->
+  <div class="navbar-auth" *ngIf="!isLoggedIn">
+    <button class="auth-btn login-btn" routerLink="/login">
+      <div class="auth-icon login-icon"></div>
+      <span>Connexion</span>
+    </button>
+    
+    <div class="auth-info">
+      <span class="info-text">Pas de compte ? Contactez votre administrateur</span>
+    </div>
+  </div>
+</nav>

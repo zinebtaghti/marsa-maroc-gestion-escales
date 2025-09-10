@@ -1,0 +1,309 @@
+<!-- src/app/features/agent-maritime/components/agent-maritime-list/agent-maritime-list.component.html -->
+<div class="agent-maritime-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-info">
+        <h1 class="page-title">
+          <span class="title-icon"></span>
+          Agents Maritimes
+        </h1>
+        <p class="page-subtitle">
+          Gestion des agents maritimes et consignataires
+        </p>
+      </div>
+      
+      <div class="header-actions">
+        <button class="btn btn-primary" (click)="navigateToCreate()">
+          <span class="btn-icon"></span>
+          Nouvel Agent
+        </button>
+        
+        <button class="btn btn-secondary" (click)="loadAgents()">
+          <span class="btn-icon"></span>
+          Actualiser
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Messages d'erreur -->
+  <div class="error-message" *ngIf="errorMessage">
+    <span class="error-icon">❌</span>
+    {{ errorMessage }}
+    <button class="error-close" (click)="clearError()">✕</button>
+  </div>
+
+ 
+
+  <!-- Section de recherche et filtres -->
+  <div class="search-container">
+    <form [formGroup]="searchForm" class="search-form">
+      
+      <!-- Recherche principale -->
+      <div class="search-section">
+        <h3 class="section-title">
+          <span class="section-icon"></span>
+          Recherche et filtres
+        </h3>
+        
+        <div class="search-grid">
+          <!-- Barre de recherche -->
+          <div class="search-group">
+            <label for="searchTerm" class="search-label">Rechercher un agent</label>
+            <div class="search-input-container">
+              <input
+                id="searchTerm"
+                type="text"
+                formControlName="searchTerm"
+                class="search-input"
+                placeholder="Nom, code, email ou ville..."
+              />
+              <button 
+                type="button" 
+                class="search-clear" 
+                *ngIf="searchForm.get('searchTerm')?.value"
+                (click)="clearSearch()"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <!-- Filtres rapides -->
+          <div class="search-group">
+            <label class="search-label">Filtres rapides</label>
+            <div class="quick-filters">
+              <button 
+                type="button" 
+                class="quick-filter-btn"
+                [class.active]="showOnlyActive"
+                (click)="toggleActiveFilter()"
+              >
+                <span class="filter-icon"></span>
+                Actifs seulement
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Résultats -->
+  <div class="results-container">
+    <!-- Header des résultats -->
+    <div class="results-header">
+      <div class="results-info">
+        <h3 class="results-title">
+          <span class="results-icon"></span>
+          Agents Maritimes
+          <span class="results-count" *ngIf="!isLoading">
+            ({{ filteredAgents.length }} agent{{ filteredAgents.length > 1 ? 's' : '' }})
+          </span>
+        </h3>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-section" *ngIf="isLoading">
+      <div class="spinner"></div>
+      <p>Chargement des agents maritimes...</p>
+    </div>
+
+    <!-- Tableau des résultats -->
+    <div class="results-table-container" *ngIf="!isLoading && filteredAgents.length > 0">
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th (click)="sortBy('code')" class="sortable">
+              <span>Code</span>
+              <span class="sort-icon">{{ getSortIcon('code') }}</span>
+            </th>
+            <th (click)="sortBy('nom')" class="sortable">
+              <span>Nom / Raison Sociale</span>
+              <span class="sort-icon">{{ getSortIcon('nom') }}</span>
+            </th>
+            <th>Contact</th>
+            <th>Adresse</th>
+            <th (click)="sortBy('actif')" class="sortable">
+              <span>Statut</span>
+              <span class="sort-icon">{{ getSortIcon('actif') }}</span>
+            </th>
+            <th (click)="sortBy('createdAt')" class="sortable">
+              <span>Créé le</span>
+              <span class="sort-icon">{{ getSortIcon('createdAt') }}</span>
+            </th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr 
+            *ngFor="let agent of paginatedAgents; trackBy: trackByAgentId"
+            class="table-row"
+            [class.agent-active]="agent.actif"
+            [class.agent-inactive]="!agent.actif"
+            (click)="navigateToDetail(agent)"
+          >
+            <!-- Code -->
+            <td class="code-cell">
+              <span class="code-value">{{ agent.code }}</span>
+            </td>
+
+            <!-- Nom -->
+            <td class="nom-cell">
+              <div class="nom-info">
+                <span class="nom-main">{{ agent.nom }}</span>
+              </div>
+            </td>
+
+            <!-- Contact -->
+            <td class="contact-cell">
+              <div class="contact-info" *ngIf="hasContactInfo(agent); else noContact">
+                <div class="contact-item" *ngIf="agent.telephone">
+                  <span class="contact-icon">📞</span>
+                  <span class="contact-value">{{ agent.telephone }}</span>
+                </div>
+                <div class="contact-item" *ngIf="agent.email">
+                  <span class="contact-icon">📧</span>
+                  <span class="contact-value">{{ agent.email }}</span>
+                </div>
+              </div>
+              <ng-template #noContact>
+                <span class="no-contact">Aucun contact</span>
+              </ng-template>
+            </td>
+
+            <!-- Adresse -->
+            <td class="adresse-cell">
+              <div class="adresse-info" *ngIf="getAgentAddress(agent); else noAddress">
+                <span class="adresse-value">{{ getAgentAddress(agent) }}</span>
+              </div>
+              <ng-template #noAddress>
+                <span class="no-address">—</span>
+              </ng-template>
+            </td>
+
+            <!-- Statut -->
+            <td class="statut-cell">
+              <span 
+                class="statut-badge"
+                [class]="getStatusBadgeClass(agent)"
+              >
+                {{ getStatusText(agent) }}
+              </span>
+            </td>
+
+            <!-- Date de création -->
+            <td class="date-cell">
+              <span class="date-value">{{ formatDate(agent.createdAt) }}</span>
+            </td>
+
+            <!-- Actions -->
+            <td class="actions-cell">
+              <div class="action-buttons">
+                <button 
+                  class="action-btn view-btn"
+                  (click)="navigateToDetail(agent); $event.stopPropagation()"
+                  title="Voir les détails"
+                >
+                  <span class="action-icon">👁️</span>
+                </button>
+                
+                <button 
+                  class="action-btn edit-btn"
+                  (click)="navigateToEdit(agent, $event)"
+                  title="Modifier"
+                >
+                  <span class="action-icon">✏️</span>
+                </button>
+                
+                <button 
+                  class="action-btn toggle-btn"
+                  [class.activate-btn]="!agent.actif"
+                  [class.deactivate-btn]="agent.actif"
+                  (click)="toggleAgentStatus(agent, $event)"
+                  [title]="agent.actif ? 'Désactiver' : 'Activer'"
+                >
+                  <span class="action-icon">{{ agent.actif ? '🔒' : '🔓' }}</span>
+                </button>
+                
+                <button 
+                  class="action-btn delete-btn"
+                  (click)="deleteAgent(agent, $event)"
+                  title="Supprimer"
+                >
+                  <span class="action-icon">🗑️</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Aucun résultat -->
+    <div class="no-results-section" *ngIf="!isLoading && filteredAgents.length === 0">
+      <div class="no-results-content">
+        <span class="no-results-icon">🏢</span>
+        <h3>Aucun agent maritime trouvé</h3>
+        <p *ngIf="searchForm.get('searchTerm')?.value || showOnlyActive">
+          Aucun agent ne correspond aux critères de recherche.
+          <button class="link-btn" (click)="clearSearch(); showOnlyActive = false; filterAgents()">
+            Réinitialiser les filtres
+          </button>
+        </p>
+        <p *ngIf="!searchForm.get('searchTerm')?.value && !showOnlyActive">
+          Aucun agent maritime n'est enregistré dans le système.
+        </p>
+        
+        <div class="no-results-actions">
+          <button class="btn btn-primary" (click)="navigateToCreate()">
+            <span class="btn-icon">➕</span>
+            Créer le premier agent
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination-container" *ngIf="!isLoading && filteredAgents.length > itemsPerPage">
+    <div class="pagination-info">
+      <span>
+        {{ (currentPage - 1) * itemsPerPage + 1 }} - 
+        {{ getPaginationEnd() }} 
+        sur {{ filteredAgents.length }} agent{{ filteredAgents.length > 1 ? 's' : '' }}
+      </span>
+    </div>
+    
+    <div class="pagination-controls">
+      <button 
+        class="btn-pagination"
+        [disabled]="currentPage <= 1"
+        (click)="previousPage()"
+      >
+        ‹ Précédent
+      </button>
+      
+      <div class="page-numbers">
+        <button 
+          *ngFor="let page of pageNumbers"
+          class="btn-page"
+          [class.active]="page === currentPage"
+          (click)="goToPage(page)"
+        >
+          {{ page }}
+        </button>
+      </div>
+      
+      <button 
+        class="btn-pagination"
+        [disabled]="currentPage >= totalPages"
+        (click)="nextPage()"
+      >
+        Suivant ›
+      </button>
+    </div>
+  </div>
+</div>

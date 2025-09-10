@@ -1,0 +1,251 @@
+<!-- src/app/features/terminals/components/quai-management/quai-management.component.html -->
+<div class="quai-management-container">
+  <!-- En-tête avec navigation -->
+  <div class="page-header">
+    <div class="breadcrumb">
+      <a routerLink="/terminals" class="breadcrumb-link">🏭 Terminaux</a>
+      <span class="breadcrumb-separator">›</span>
+      <a [routerLink]="['/terminals', terminalId]" class="breadcrumb-link">
+        {{ terminal?.designation || 'Terminal' }}
+      </a>
+      <span class="breadcrumb-separator">›</span>
+      <span class="breadcrumb-current">Gestion des Quais</span>
+    </div>
+    
+    <div class="header-actions">
+      <button 
+        class="btn btn-outline"
+        (click)="goToTerminal()"
+        title="Retour au terminal">
+        ← Terminal
+      </button>
+      
+      <button 
+        class="btn btn-outline"
+        (click)="goToParcManagement()"
+        title="Gérer les parcs">
+        📦 Parcs
+      </button>
+      
+      <button 
+        *ngIf="canCreate"
+        class="btn btn-primary"
+        (click)="openCreateModal()">
+        ➕ Nouveau Quai
+      </button>
+    </div>
+  </div>
+
+  <!-- Informations du terminal -->
+  <div *ngIf="terminal" class="terminal-info">
+    <div class="terminal-summary">
+      <div class="terminal-details">
+        <h2>{{ terminal.designation }}</h2>
+        <p class="terminal-code">{{ terminal.code }}</p>
+        <p class="terminal-port">{{ terminal.portDesignation }}</p>
+      </div>
+      <div class="terminal-stats">
+        <div class="stat-item">
+          <span class="stat-value">{{ quais.length }}</span>
+          <span class="stat-label">Quais</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">{{ getTotalParcs() }}</span>
+          <span class="stat-label">Parcs</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="error" class="error-message">
+    <span class="error-icon">❌</span>
+    {{ error }}
+    <div class="error-actions">
+      <button class="btn btn-sm btn-outline" (click)="goToTerminal()">
+        ← Retour au terminal
+      </button>
+      <button class="btn btn-sm btn-outline" (click)="loadData()">
+        🔄 Réessayer
+      </button>
+    </div>
+  </div>
+
+  <!-- Indicateur de chargement -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="loading-spinner"></div>
+    <p>Chargement des quais...</p>
+  </div>
+
+  <!-- Section des filtres -->
+  <div *ngIf="!loading && !error" class="filters-section">
+    <div class="search-bar">
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        (input)="onSearchChange()"
+        placeholder="Rechercher un quai..."
+        class="search-input">
+      <button 
+        *ngIf="searchTerm"
+        class="clear-search-btn"
+        (click)="clearSearch()"
+        title="Effacer la recherche">
+        ❌
+      </button>
+    </div>
+    
+    <div class="results-info">
+      <span>{{ filteredQuais.length }} quai(s) trouvé(s)</span>
+      <span *ngIf="filteredQuais.length !== quais.length">
+        sur {{ quais.length }} au total
+      </span>
+    </div>
+  </div>
+
+  <!-- Liste des quais -->
+  <div *ngIf="!loading && !error" class="quais-grid">
+    <!-- Carte de quai -->
+    <div 
+      *ngFor="let quai of filteredQuais" 
+      class="quai-card">
+      
+      <div class="quai-header">
+        <div class="quai-info">
+          <h3 class="quai-designation">{{ quai.designation }}</h3>
+          <span class="quai-code">{{ quai.code }}</span>
+        </div>
+        
+        <div class="quai-actions">
+          <button 
+            class="btn-icon"
+            (click)="manageParcsForQuai(quai)"
+            title="Gérer les parcs">
+            📦
+          </button>
+          
+          <button 
+            *ngIf="canEdit"
+            class="btn-icon"
+            (click)="editQuai(quai)"
+            title="Modifier">
+            ✏️
+          </button>
+          
+          <button 
+            *ngIf="canDelete"
+            class="btn-icon btn-danger"
+            (click)="deleteQuai(quai)"
+            title="Supprimer">
+            🗑️
+          </button>
+        </div>
+      </div>
+
+      <div class="quai-stats">
+        <div class="stat">
+          <span class="stat-icon">📦</span>
+          <span class="stat-text">
+            {{ getParcsCountForQuai(quai.id) }} parc(s)
+          </span>
+        </div>
+      </div>
+
+      <div class="quai-meta">
+        <small class="created-info">
+          Créé le {{ formatDate(quai.createdAt) }}
+          <span *ngIf="quai.createdBy">par {{ quai.createdBy }}</span>
+        </small>
+        <small *ngIf="quai.updatedAt && quai.updatedAt !== quai.createdAt" class="updated-info">
+          Modifié le {{ formatDate(quai.updatedAt) }}
+          <span *ngIf="quai.updatedBy">par {{ quai.updatedBy }}</span>
+        </small>
+      </div>
+    </div>
+
+    <!-- Message si aucun quai -->
+    <div *ngIf="filteredQuais.length === 0" class="no-quais">
+      <div class="no-quais-content">
+        <span class="no-quais-icon">🏗️</span>
+        <h3>{{ searchTerm ? 'Aucun quai trouvé' : 'Aucun quai configuré' }}</h3>
+        <p *ngIf="searchTerm">
+          Aucun quai ne correspond à votre recherche "{{ searchTerm }}".
+        </p>
+        <p *ngIf="!searchTerm">
+          Ce terminal n'a pas encore de quais configurés.
+        </p>
+        <button 
+          *ngIf="canCreate && !searchTerm"
+          class="btn btn-primary"
+          (click)="openCreateModal()">
+          ➕ Créer le premier quai
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de création/modification -->
+<div *ngIf="showModal" class="modal-overlay" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ modalTitle }}</h2>
+      <button class="modal-close" (click)="closeModal()">❌</button>
+    </div>
+
+    <form [formGroup]="quaiForm" (ngSubmit)="onSubmit()" class="modal-form">
+      <!-- Code -->
+      <div class="form-group">
+        <label for="code" class="form-label required">Code du Quai</label>
+        <input
+          id="code"
+          type="text"
+          formControlName="code"
+          class="form-control"
+          [class.error]="isFieldInvalid('code')"
+          placeholder="Ex: Q01, Q02"
+          [readonly]="isEditMode">
+        <div *ngIf="isFieldInvalid('code')" class="field-error">
+          {{ getFieldError('code') }}
+        </div>
+        <small class="field-help">
+          Format: Q suivi de 2-3 chiffres (ex: Q01, Q12)
+        </small>
+      </div>
+
+      <!-- Désignation -->
+      <div class="form-group">
+        <label for="designation" class="form-label required">Désignation</label>
+        <input
+          id="designation"
+          type="text"
+          formControlName="designation"
+          class="form-control"
+          [class.error]="isFieldInvalid('designation')"
+          placeholder="Ex: Quai Nord, Quai de Chargement A">
+        <div *ngIf="isFieldInvalid('designation')" class="field-error">
+          {{ getFieldError('designation') }}
+        </div>
+      </div>
+
+      <!-- Actions du modal -->
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="btn btn-outline"
+          (click)="closeModal()"
+          [disabled]="isSubmitting">
+          Annuler
+        </button>
+        
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="quaiForm.invalid || isSubmitting">
+          <span *ngIf="isSubmitting" class="loading-spinner-sm"></span>
+          {{ submitButtonText }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
