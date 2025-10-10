@@ -134,6 +134,7 @@ L’interface propose :
 ### 🎬 Démonstration vidéo
 Vous pouvez visualiser une courte démonstration de l’application ci-dessous :
 
+
 ### 🧠 Méthodologie
 Le projet a été conduit selon la méthodologie Agile Scrum, avec une organisation en 7 sprints :
 1. Authentification et utilisateurs
