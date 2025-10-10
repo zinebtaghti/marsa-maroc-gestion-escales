@@ -45,8 +45,12 @@ Ce projet s’inscrit dans la démarche de **transformation numérique** de Mars
 
 ## 🧩 Architecture du système
 
-Le système repose sur une **architecture microservices** combinée à une organisation **MVC (Model-View-Controller)** afin de garantir la modularité, la maintenabilité et l’évolutivité du projet.
-![archi_systeme](https://github.com/user-attachments/assets/317e7cd5-225a-41b5-bc66-f0f9d093df24)
+Le système repose sur une <strong>architecture microservices</strong> combinée à une organisation <strong>MVC (Model-View-Controller)</strong> afin de garantir la modularité, la maintenabilité et l’évolutivité du projet.<br>
+
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/317e7cd5-225a-41b5-bc66-f0f9d093df24" alt="archi_systeme" width="600">
+</div>
+
 
 
 ## 🚀 Fonctionnalités principales
