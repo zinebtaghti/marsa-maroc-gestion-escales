@@ -99,7 +99,7 @@ Le système repose sur une <strong>architecture microservices</strong> combinée
 
 1. **Cloner le projet :**
    ```bash
-   git clone https://github.com/zinebtaghti/marsa-maroc-escale.git
+   git clone https://github.com/zinebtaghti/marsa-maroc-gestion-escales.git
    cd marsa-maroc-escale
    
 2. **Configurer la base de données:**
