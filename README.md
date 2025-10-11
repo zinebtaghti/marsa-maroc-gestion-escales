@@ -133,6 +133,7 @@ L’interface propose :
 - Un aperçu de la météo portuaire via OpenWeatherMap
 ### 🎬 Démonstration vidéo
 Vous pouvez visualiser une courte démonstration de l’application ci-dessous :
+https://github.com/user-attachments/assets/775d3a9c-ffa8-43fa-825b-c8fbefef7e32
 
 
 ### 🧠 Méthodologie
